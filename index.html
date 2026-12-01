@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marquee Arcade — Cinema Game Hub &amp; Tollywood Quiz</title>
+  <meta
+    name="description"
+    content="Step under the cinema marquee lights and play Tollywood Quiz (1990s to present) along with upcoming film trivia games, badges, and local high scores."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div class="marquee-lights" aria-hidden="true"></div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <button type="button" class="brand-btn" id="brand-home" aria-label="Marquee Arcade Home">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <line x1="7" y1="4" x2="7" y2="20"></line>
+            <line x1="17" y1="4" x2="17" y2="20"></line>
+            <line x1="2" y1="9" x2="7" y2="9"></line>
+            <line x1="2" y1="15" x2="7" y2="15"></line>
+            <line x1="17" y1="9" x2="22" y2="9"></line>
+            <line x1="17" y1="15" x2="22" y2="15"></line>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-title">MARQUEE ARCADE</span>
+          <span class="brand-sub">Cinema Game Hub</span>
+        </span>
+      </button>
+
+      <nav class="header-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-tab active" id="nav-hub">Game Hub</button>
+        <button type="button" class="nav-tab" id="nav-hof">Hall of Fame</button>
+      </nav>
+
+      <div class="header-controls">
+        <button type="button" class="icon-btn" id="btn-sound-toggle" aria-label="Toggle Sound FX"></button>
+        <button type="button" class="player-chip" id="btn-profile" title="Edit Player Nickname">
+          <span class="player-avatar" id="player-avatar-letter">C</span>
+          <span id="player-name-label">Cinema Buff</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container" id="app-root" aria-live="polite"></main>
+
+  <div class="modal-backdrop" id="profile-modal" hidden role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="modal-box">
+      <h2 id="profile-modal-title">Player Nickname</h2>
+      <p>Your name appears on the local Hall of Fame marquee whenever you finish a game.</p>
+      <label class="sr-only" for="nickname-input">Nickname</label>
+      <input
+        type="text"
+        id="nickname-input"
+        class="text-input"
+        maxlength="20"
+        placeholder="e.g., Mass Fan"
+      />
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btn-cancel-profile">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-save-profile">Save Name</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+// Extensible Game Hub Registry — add future games here
+export const GAMES_REGISTRY = [
+  {
+    id: 'tollywood-quiz',
+    title: 'Tollywood Quiz',
+    status: 'live',
+    eraLabel: '1990s – Present',
+    tagline: 'Test your Telugu cinema mastery across 90s classics, iconic dialogues, soundtracks, and pan-India blockbusters.',
+    tags: ['3 Difficulty Modes', 'Timed or Untimed', '50:50 & Skip'],
+    baseVotes: 0,
+  },
+  {
+    id: 'dialogue-scramble',
+    title: 'Dialogue Scramble',
+    status: 'coming_soon',
+    eraLabel: 'Coming Next',
+    tagline: 'Unscramble legendary Telugu punch dialogues word-by-word before the projector reel runs out.',
+    tags: ['Word Puzzle', 'Daily Challenge'],
+    baseVotes: 142,
+  },
+  {
+    id: 'tollywood-beat-drop',
+    title: 'Guess the Song',
+    status: 'coming_soon',
+    eraLabel: 'In Production',
+    tagline: 'Identify iconic Ilaiyaraaja, Keeravani, Mani Sharma, DSP, and Thaman tracks from lyric & rhythm clues.',
+    tags: ['Music Trivia', 'Audio Clues'],
+    baseVotes: 189,
+  },
+  {
+    id: 'frame-by-frame',
+    title: 'Poster Blur',
+    status: 'coming_soon',
+    eraLabel: 'In Production',
+    tagline: 'Guess the Tollywood blockbuster in as few reveals as possible as the theatrical poster sharpens.',
+    tags: ['Visual Quiz', '6 Guesses'],
+    baseVotes: 96,
+  },
+  {
+    id: 'box-office-clash',
+    title: 'Box Office Clash',
+    status: 'coming_soon',
+    eraLabel: 'Concept Reel',
+    tagline: 'Higher-or-lower showdown comparing release years, 100-day center runs, and milestone blockbusters.',
+    tags: ['Endless Mode', 'Streak Survival'],
+    baseVotes: 78,
+  },
+];

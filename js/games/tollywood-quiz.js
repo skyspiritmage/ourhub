@@ -1,0 +1,747 @@
+import {
+  TOLLYWOOD_QUESTIONS,
+  DIFFICULTY_CONFIG,
+  ERA_LABELS,
+  CATEGORY_LABELS,
+} from '../data/tollywood-questions.js';
+import { recordTollywoodResult } from '../storage.js';
+import {
+  playClick,
+  playCorrect,
+  playWrong,
+  playLifeline,
+  playFanfare,
+} from '../sound.js';
+
+function shuffle(list) {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function getFilteredPool({ era, category, difficulty }) {
+  const base = TOLLYWOOD_QUESTIONS.filter((q) => {
+    const eraOk = era === 'all' || q.era === era;
+    const catOk = category === 'all' || q.category === category;
+    return eraOk && catOk;
+  });
+
+  // Prioritize questions matching the selected difficulty, then fill from remaining pool
+  const exact = shuffle(base.filter((q) => q.difficulty === difficulty));
+  const others = shuffle(base.filter((q) => q.difficulty !== difficulty));
+  return [...exact, ...others];
+}
+
+function prepareQuestion(q) {
+  const indexed = q.options.map((text, idx) => ({
+    text,
+    isCorrect: idx === q.answer,
+  }));
+  const shuffled = shuffle(indexed);
+  return {
+    ...q,
+    shuffledOptions: shuffled.map((o) => o.text),
+    correctIndex: shuffled.findIndex((o) => o.isCorrect),
+  };
+}
+
+function getVerdict(accuracy) {
+  if (accuracy >= 90) {
+    return {
+      title: 'Industry Hit',
+      sub: 'All-time box-office record! You know Tollywood from 90s classics to pan-India blockbusters.',
+    };
+  }
+  if (accuracy >= 75) {
+    return {
+      title: 'Super Hit',
+      sub: 'Housefull theater energy! That was a crowd-pleasing performance.',
+    };
+  }
+  if (accuracy >= 55) {
+    return {
+      title: 'Decent Grosser',
+      sub: 'Solid 50-day run! A couple more rewatches and you will be unstoppable.',
+    };
+  }
+  return {
+    title: 'Morning Show Warmup',
+    sub: 'Every superstar starts with a debut. Queue up another round and build your streak!',
+  };
+}
+
+export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
+  const config = {
+    difficulty: 'fan',
+    era: 'all',
+    category: 'all',
+    length: 10,
+    timerEnabled: false,
+  };
+
+  let phase = 'lobby'; // lobby | playing | results
+  let questions = [];
+  let currentIndex = 0;
+  let score = 0;
+  let streak = 0;
+  let bestStreak = 0;
+  let correctCount = 0;
+  let lifelines = { fiftyFifty: 1, skips: 1 };
+  let lifelinesUsed = 0;
+  let eliminatedIndices = new Set();
+  let answered = false;
+  let timeLeft = 0;
+  let maxTime = 18;
+  let timerId = null;
+  let questionStartedAt = 0;
+  let totalTimeSpent = 0;
+  let reviewLog = [];
+  let categoryCounts = { movies: 0, dialogues: 0, music: 0, trivia: 0 };
+  let lastResult = null;
+
+  function clearTimer() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function handleKeyDown(e) {
+    if (phase !== 'playing') return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+
+    if (!answered && ['1', '2', '3', '4'].includes(e.key)) {
+      const idx = Number(e.key) - 1;
+      if (!eliminatedIndices.has(idx)) {
+        selectOption(idx);
+      }
+    } else if (answered && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      advanceQuestion();
+    }
+  }
+
+  window.addEventListener('keydown', handleKeyDown);
+
+  function startRound() {
+    playClick();
+    const diff = DIFFICULTY_CONFIG[config.difficulty];
+    const pool = getFilteredPool(config);
+    const count = Math.min(config.length, pool.length);
+    questions = pool.slice(0, count).map(prepareQuestion);
+
+    phase = 'playing';
+    currentIndex = 0;
+    score = 0;
+    streak = 0;
+    bestStreak = 0;
+    correctCount = 0;
+    lifelines = { fiftyFifty: diff.fiftyFifty, skips: diff.skips };
+    lifelinesUsed = 0;
+    totalTimeSpent = 0;
+    reviewLog = [];
+    categoryCounts = { movies: 0, dialogues: 0, music: 0, trivia: 0 };
+    lastResult = null;
+
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    clearTimer();
+    const diff = DIFFICULTY_CONFIG[config.difficulty];
+    maxTime = diff.timer;
+    timeLeft = maxTime;
+    questionStartedAt = Date.now();
+    answered = false;
+    eliminatedIndices = new Set();
+
+    renderPlaying();
+
+    if (config.timerEnabled) {
+      timerId = setInterval(() => {
+        timeLeft = Math.max(0, +(timeLeft - 0.1).toFixed(1));
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          clearTimer();
+          handleTimeout();
+        }
+      }, 100);
+    }
+  }
+
+  function updateTimerUI() {
+    const numEl = container.querySelector('#quiz-timer-num');
+    const fillEl = container.querySelector('#quiz-timer-fill');
+    if (!numEl || !fillEl) return;
+    const secs = Math.ceil(timeLeft);
+    numEl.textContent = `${secs}s`;
+    const pct = Math.max(0, (timeLeft / maxTime) * 100);
+    fillEl.style.width = `${pct}%`;
+    const isUrgent = timeLeft <= 5;
+    numEl.classList.toggle('urgent', isUrgent);
+    fillEl.classList.toggle('urgent', isUrgent);
+  }
+
+  function selectOption(chosenIdx) {
+    if (answered) return;
+    clearTimer();
+    answered = true;
+
+    const q = questions[currentIndex];
+    const diff = DIFFICULTY_CONFIG[config.difficulty];
+    const elapsed = config.timerEnabled
+      ? Math.max(0.2, maxTime - timeLeft)
+      : Math.max(0.2, (Date.now() - questionStartedAt) / 1000);
+    totalTimeSpent += elapsed;
+
+    const isRight = chosenIdx === q.correctIndex;
+    let earned = 0;
+
+    if (isRight) {
+      streak += 1;
+      bestStreak = Math.max(bestStreak, streak);
+      correctCount += 1;
+      categoryCounts[q.category] = (categoryCounts[q.category] || 0) + 1;
+      const mult = 1 + Math.min(streak - 1, 5) * diff.streakStep;
+      const timeBonus = config.timerEnabled ? Math.round(timeLeft * diff.timeBonusPerSec) : 0;
+      earned = Math.round((diff.basePoints + timeBonus) * mult);
+      score += earned;
+      playCorrect(streak);
+    } else {
+      streak = 0;
+      playWrong();
+    }
+
+    reviewLog.push({
+      prompt: q.prompt,
+      quote: q.quote || null,
+      chosen: q.shuffledOptions[chosenIdx],
+      correct: q.shuffledOptions[q.correctIndex],
+      status: isRight ? 'ok' : 'miss',
+      earned,
+      fact: q.fact,
+    });
+
+    renderPlaying({
+      chosenIdx,
+      isRight,
+      earned,
+      timedOut: false,
+    });
+  }
+
+  function handleTimeout() {
+    if (answered) return;
+    answered = true;
+    totalTimeSpent += maxTime;
+    streak = 0;
+    playWrong();
+
+    const q = questions[currentIndex];
+    reviewLog.push({
+      prompt: q.prompt,
+      quote: q.quote || null,
+      chosen: 'Time expired',
+      correct: q.shuffledOptions[q.correctIndex],
+      status: 'miss',
+      earned: 0,
+      fact: q.fact,
+    });
+
+    renderPlaying({
+      chosenIdx: -1,
+      isRight: false,
+      earned: 0,
+      timedOut: true,
+    });
+  }
+
+  function useFiftyFifty() {
+    if (answered || lifelines.fiftyFifty <= 0 || eliminatedIndices.size > 0) return;
+    const q = questions[currentIndex];
+    const wrongIndices = [0, 1, 2, 3].filter((i) => i !== q.correctIndex);
+    const toRemove = shuffle(wrongIndices).slice(0, 2);
+    toRemove.forEach((i) => eliminatedIndices.add(i));
+    lifelines.fiftyFifty -= 1;
+    lifelinesUsed += 1;
+    playLifeline();
+    renderPlaying();
+  }
+
+  function useSkip() {
+    if (answered || lifelines.skips <= 0) return;
+    clearTimer();
+    lifelines.skips -= 1;
+    lifelinesUsed += 1;
+    playLifeline();
+
+    const q = questions[currentIndex];
+    reviewLog.push({
+      prompt: q.prompt,
+      quote: q.quote || null,
+      chosen: 'Skipped (lifeline)',
+      correct: q.shuffledOptions[q.correctIndex],
+      status: 'skip',
+      earned: 0,
+      fact: q.fact,
+    });
+
+    advanceQuestion();
+  }
+
+  function advanceQuestion() {
+    playClick();
+    if (currentIndex + 1 < questions.length) {
+      currentIndex += 1;
+      loadQuestion();
+    } else {
+      finishRound();
+    }
+  }
+
+  function finishRound() {
+    clearTimer();
+    phase = 'results';
+    const total = questions.length;
+    const accuracy = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+    const avgTime = total > 0 ? (totalTimeSpent / total).toFixed(1) : '0.0';
+
+    const recorded = recordTollywoodResult({
+      score,
+      accuracy,
+      difficulty: config.difficulty,
+      era: config.era,
+      correct: correctCount,
+      total,
+      bestStreak,
+      lifelinesUsed,
+      categoryCounts,
+    });
+
+    lastResult = {
+      ...recorded,
+      accuracy,
+      avgTime,
+      total,
+    };
+
+    if (accuracy >= 60) playFanfare();
+    if (onStateChange) onStateChange(recorded.state);
+    renderResults();
+  }
+
+  function getDifficultySpec(d) {
+    const timePart = config.timerEnabled ? `${d.timer}s timer + speed bonus` : 'No timer';
+    return `${timePart} · ${d.fiftyFifty}× 50:50 · ${d.skips}× Skip`;
+  }
+
+  function renderLobby() {
+    clearTimer();
+    phase = 'lobby';
+    const pool = getFilteredPool(config);
+    const available = pool.length;
+    const effectiveLen = Math.min(config.length, available);
+
+    container.innerHTML = `
+      <div class="quiz-shell">
+        <div class="panel-card">
+          <div class="lobby-header">
+            <div>
+              <div class="eyebrow-label">Now Showing · Game #01</div>
+              <h1>Tollywood Quiz</h1>
+            </div>
+            <button type="button" class="btn btn-ghost" id="btn-quiz-back">← Back to Hub</button>
+          </div>
+
+          <div class="config-group">
+            <span class="config-label">1. Timer Mode</span>
+            <div class="pill-selector">
+              <button type="button" class="choice-pill ${!config.timerEnabled ? 'selected' : ''}" data-timer="off">
+                No Timer (Relaxed Mode)
+              </button>
+              <button type="button" class="choice-pill ${config.timerEnabled ? 'selected' : ''}" data-timer="on">
+                Timed Challenge (+Speed Bonus)
+              </button>
+            </div>
+          </div>
+
+          <div class="config-group">
+            <span class="config-label">2. Select Difficulty</span>
+            <div class="difficulty-grid">
+              ${Object.values(DIFFICULTY_CONFIG)
+                .map(
+                  (d) => `
+                <button type="button" class="diff-card ${config.difficulty === d.id ? 'selected' : ''}" data-diff="${d.id}">
+                  <div class="diff-name">${escapeHtml(d.label)}</div>
+                  <div class="diff-spec">${escapeHtml(getDifficultySpec(d))}</div>
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="config-group">
+            <span class="config-label">3. Cinema Era (1990s Onward)</span>
+            <div class="pill-selector">
+              ${Object.entries(ERA_LABELS)
+                .map(
+                  ([key, label]) => `
+                <button type="button" class="choice-pill ${config.era === key ? 'selected' : ''}" data-era="${key}">
+                  ${escapeHtml(label)}
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="config-group">
+            <span class="config-label">4. Category Focus</span>
+            <div class="pill-selector">
+              ${Object.entries(CATEGORY_LABELS)
+                .map(
+                  ([key, label]) => `
+                <button type="button" class="choice-pill ${config.category === key ? 'selected' : ''}" data-cat="${key}">
+                  ${escapeHtml(label)}
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="config-group">
+            <span class="config-label">5. Round Length</span>
+            <div class="pill-selector">
+              ${[8, 10, 15]
+                .map(
+                  (len) => `
+                <button type="button" class="choice-pill ${config.length === len ? 'selected' : ''}" data-len="${len}">
+                  ${len} Questions
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="lobby-footer">
+            <div class="pool-info">
+              Matching reel: <strong>${available}</strong> questions · Playing <strong>${effectiveLen}</strong>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-start-quiz" ${available === 0 ? 'disabled' : ''}>
+              Roll the Reel · Start Quiz
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    container.querySelector('#btn-quiz-back').addEventListener('click', () => {
+      playClick();
+      onBackToHub();
+    });
+
+    container.querySelectorAll('[data-timer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playClick();
+        config.timerEnabled = btn.dataset.timer === 'on';
+        renderLobby();
+      });
+    });
+
+    container.querySelectorAll('[data-diff]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playClick();
+        config.difficulty = btn.dataset.diff;
+        renderLobby();
+      });
+    });
+
+    container.querySelectorAll('[data-era]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playClick();
+        config.era = btn.dataset.era;
+        renderLobby();
+      });
+    });
+
+    container.querySelectorAll('[data-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playClick();
+        config.category = btn.dataset.cat;
+        renderLobby();
+      });
+    });
+
+    container.querySelectorAll('[data-len]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playClick();
+        config.length = Number(btn.dataset.len);
+        renderLobby();
+      });
+    });
+
+    container.querySelector('#btn-start-quiz').addEventListener('click', startRound);
+  }
+
+  function renderPlaying(feedback = null) {
+    const q = questions[currentIndex];
+    const diff = DIFFICULTY_CONFIG[config.difficulty];
+    const multiplier = (1 + Math.min(streak, 5) * diff.streakStep).toFixed(1);
+    const pct = config.timerEnabled
+      ? Math.max(0, (timeLeft / maxTime) * 100)
+      : Math.round(((currentIndex + (answered ? 1 : 0)) / questions.length) * 100);
+    const isUrgent = config.timerEnabled && timeLeft <= 5;
+
+    container.innerHTML = `
+      <div class="quiz-shell">
+        <div class="panel-card">
+          <div class="quiz-hud">
+            <div class="hud-item">
+              <span class="hud-label">Reel</span>
+              <span class="hud-value">${currentIndex + 1} / ${questions.length}</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">Score</span>
+              <span class="hud-value gold">${score.toLocaleString()}</span>
+            </div>
+            <div class="streak-badge ${streak >= 2 ? 'hot' : ''}">
+              <span>🔥 ${streak} streak</span>
+              <span>· ${multiplier}×</span>
+            </div>
+            <div class="timer-box">
+              ${
+                config.timerEnabled
+                  ? `<span class="hud-label">Time</span><span class="timer-num ${isUrgent ? 'urgent' : ''}" id="quiz-timer-num">${Math.ceil(timeLeft)}s</span>`
+                  : `<span class="hud-label">Mode</span><span class="meta-chip">Untimed</span>`
+              }
+            </div>
+          </div>
+
+          <div class="timer-track">
+            <div class="timer-fill ${isUrgent ? 'urgent' : ''}" id="quiz-timer-fill" style="width: ${pct}%"></div>
+          </div>
+
+          <div class="question-meta">
+            <span class="ticket-stamp">
+              ${escapeHtml(ERA_LABELS[q.era] || q.era)} · ${escapeHtml(CATEGORY_LABELS[q.category] || q.category)}
+            </span>
+            <span class="meta-chip">${escapeHtml(diff.label)}${config.timerEnabled ? ' · Timed' : ' · Untimed'}</span>
+          </div>
+
+          ${q.quote ? `<blockquote class="dialogue-quote">${escapeHtml(q.quote)}</blockquote>` : ''}
+          <h2 class="question-text">${escapeHtml(q.prompt)}</h2>
+
+          <div class="options-grid">
+            ${q.shuffledOptions
+              .map((opt, idx) => {
+                let cls = 'option-btn';
+                if (eliminatedIndices.has(idx)) cls += ' eliminated';
+                if (feedback) {
+                  if (idx === q.correctIndex) cls += ' correct';
+                  else if (idx === feedback.chosenIdx && !feedback.isRight) cls += ' wrong';
+                }
+                const disabled = answered || eliminatedIndices.has(idx);
+                return `
+                  <button type="button" class="${cls}" data-opt="${idx}" ${disabled ? 'disabled' : ''}>
+                    <span class="option-key">${idx + 1}</span>
+                    <span>${escapeHtml(opt)}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+
+          ${
+            feedback
+              ? `
+            <div class="feedback-box ${feedback.isRight ? 'correct' : 'wrong'}">
+              <div class="feedback-headline">
+                ${
+                  feedback.isRight
+                    ? `Whistle Podu! +${feedback.earned} pts`
+                    : feedback.timedOut
+                      ? `Time’s up! Correct answer: ${escapeHtml(q.shuffledOptions[q.correctIndex])}`
+                      : `Not quite! Correct answer: ${escapeHtml(q.shuffledOptions[q.correctIndex])}`
+                }
+              </div>
+              <p class="feedback-fact">${escapeHtml(q.fact)}</p>
+            </div>
+          `
+              : ''
+          }
+
+          <div class="stage-footer">
+            <div class="lifelines-bar">
+              <button
+                type="button"
+                class="lifeline-btn"
+                id="btn-fifty"
+                ${answered || lifelines.fiftyFifty <= 0 || eliminatedIndices.size > 0 ? 'disabled' : ''}
+              >
+                50:50 <span class="lifeline-count">${lifelines.fiftyFifty}</span>
+              </button>
+              <button
+                type="button"
+                class="lifeline-btn"
+                id="btn-skip"
+                ${answered || lifelines.skips <= 0 ? 'disabled' : ''}
+              >
+                Skip <span class="lifeline-count">${lifelines.skips}</span>
+              </button>
+              <button type="button" class="btn btn-ghost" id="btn-quit-round">Quit</button>
+            </div>
+
+            ${
+              answered
+                ? `
+              <button type="button" class="btn btn-primary" id="btn-next-q">
+                ${currentIndex + 1 < questions.length ? 'Next Scene →' : 'See Box Office Verdict →'}
+              </button>
+            `
+                : `<span class="section-meta">Keys 1–4 to answer</span>`
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-opt]').forEach((btn) => {
+      btn.addEventListener('click', () => selectOption(Number(btn.dataset.opt)));
+    });
+
+    const fiftyBtn = container.querySelector('#btn-fifty');
+    if (fiftyBtn) fiftyBtn.addEventListener('click', useFiftyFifty);
+
+    const skipBtn = container.querySelector('#btn-skip');
+    if (skipBtn) skipBtn.addEventListener('click', useSkip);
+
+    const quitBtn = container.querySelector('#btn-quit-round');
+    if (quitBtn) {
+      quitBtn.addEventListener('click', () => {
+        playClick();
+        clearTimer();
+        renderLobby();
+      });
+    }
+
+    const nextBtn = container.querySelector('#btn-next-q');
+    if (nextBtn) nextBtn.addEventListener('click', advanceQuestion);
+  }
+
+  function renderResults() {
+    const { accuracy, avgTime, total, newlyUnlocked } = lastResult;
+    const verdict = getVerdict(accuracy);
+
+    container.innerHTML = `
+      <div class="quiz-shell">
+        <div class="panel-card">
+          <div class="verdict-banner">
+            <div class="eyebrow-label">Box Office Verdict · ${escapeHtml(DIFFICULTY_CONFIG[config.difficulty].label)} · ${config.timerEnabled ? 'Timed' : 'Untimed'}</div>
+            <h1 class="verdict-title">${escapeHtml(verdict.title)}</h1>
+            <p class="verdict-sub">${escapeHtml(verdict.sub)}</p>
+          </div>
+
+          <div class="result-metrics">
+            <div class="stat-tile">
+              <div class="stat-label">Final Score</div>
+              <div class="stat-value">${score.toLocaleString()}</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Accuracy</div>
+              <div class="stat-value">${accuracy}%</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Best Streak</div>
+              <div class="stat-value">${bestStreak}</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Avg Time</div>
+              <div class="stat-value">${avgTime}s</div>
+            </div>
+          </div>
+
+          ${
+            newlyUnlocked.length > 0
+              ? `
+            <div class="new-badges-banner">
+              <h3>New Badges Unlocked</h3>
+              <div class="unlocked-row">
+                ${newlyUnlocked
+                  .map(
+                    (b) => `
+                  <span class="badge-pill">${b.icon} ${escapeHtml(b.name)}</span>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+          `
+              : ''
+          }
+
+          <div class="section-head">
+            <h2 class="section-title">Scene-by-Scene Review</h2>
+            <span class="section-meta">${correctCount} of ${total} correct</span>
+          </div>
+
+          <div class="review-list">
+            ${reviewLog
+              .map(
+                (item, i) => `
+              <div class="review-item ${item.status}">
+                <div class="review-q">${i + 1}. ${escapeHtml(item.prompt)}</div>
+                <div class="review-a">
+                  Your answer: <strong>${escapeHtml(item.chosen)}</strong>
+                  ${item.status !== 'ok' ? ` · Correct: <strong>${escapeHtml(item.correct)}</strong>` : ` · +${item.earned} pts`}
+                </div>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+
+          <div class="lobby-footer">
+            <button type="button" class="btn btn-ghost" id="btn-res-hub">← Back to Hub</button>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary" id="btn-res-settings">Change Settings</button>
+              <button type="button" class="btn btn-primary" id="btn-res-replay">Play Again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    container.querySelector('#btn-res-hub').addEventListener('click', () => {
+      playClick();
+      onBackToHub();
+    });
+    container.querySelector('#btn-res-settings').addEventListener('click', () => {
+      playClick();
+      renderLobby();
+    });
+    container.querySelector('#btn-res-replay').addEventListener('click', startRound);
+  }
+
+  renderLobby();
+
+  return {
+    destroy() {
+      clearTimer();
+      window.removeEventListener('keydown', handleKeyDown);
+    },
+  };
+}

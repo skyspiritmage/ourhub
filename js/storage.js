@@ -1,0 +1,198 @@
+// LocalStorage persistence for Player Profile, High Scores, Badges & Hub Votes
+const STORAGE_KEY = 'marquee_arcade_state_v1';
+
+export const BADGE_CATALOG = [
+  {
+    id: 'first_day_first_show',
+    name: 'First Day First Show',
+    icon: '🎟️',
+    desc: 'Complete your first Tollywood Quiz round.',
+  },
+  {
+    id: 'nineties_nostalgia',
+    name: '90s Golden Reel',
+    icon: '🎞️',
+    desc: 'Score 80%+ in a 1990s Classics round.',
+  },
+  {
+    id: 'mass_rampage',
+    name: 'Mass Rampage',
+    icon: '🔥',
+    desc: 'Finish a Mass Mode round with 70%+ accuracy.',
+  },
+  {
+    id: 'whistle_podu_streak',
+    name: 'Whistle Podu Streak',
+    icon: '⚡',
+    desc: 'Hit a 5+ correct answer streak in one round.',
+  },
+  {
+    id: 'dialogue_baadshah',
+    name: 'Dialogue Baadshah',
+    icon: '🎙️',
+    desc: 'Answer 5 Iconic Dialogue questions correctly overall.',
+  },
+  {
+    id: 'sangeetha_samrat',
+    name: 'Sangeetha Samrat',
+    icon: '🎵',
+    desc: 'Answer 5 Music & Songs questions correctly overall.',
+  },
+  {
+    id: 'no_lifelines',
+    name: 'Pure Fan Instinct',
+    icon: '🏆',
+    desc: 'Score 80%+ in a round without using any lifelines.',
+  },
+  {
+    id: 'hundred_day_run',
+    name: '100-Day Industry Hit',
+    icon: '👑',
+    desc: 'Score 2,000+ points in a single Tollywood Quiz round.',
+  },
+];
+
+function defaultState() {
+  return {
+    nickname: 'Cinema Buff',
+    soundEnabled: true,
+    highScores: [], // { id, gameId, nickname, score, accuracy, difficulty, era, correct, total, bestStreak, date }
+    badges: [], // badge ids
+    stats: {
+      gamesPlayed: 0,
+      totalCorrect: 0,
+      totalAnswered: 0,
+      bestScore: 0,
+      bestStreak: 0,
+      categoryCorrect: {
+        movies: 0,
+        dialogues: 0,
+        music: 0,
+        trivia: 0,
+      },
+    },
+    votedGames: [],
+  };
+}
+
+export function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const base = defaultState();
+    return {
+      ...base,
+      ...parsed,
+      stats: {
+        ...base.stats,
+        ...(parsed.stats || {}),
+        categoryCorrect: {
+          ...base.stats.categoryCorrect,
+          ...((parsed.stats && parsed.stats.categoryCorrect) || {}),
+        },
+      },
+    };
+  } catch {
+    return defaultState();
+  }
+}
+
+export function saveState(state) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota / privacy mode errors gracefully
+  }
+}
+
+export function updateNickname(nickname) {
+  const clean = (nickname || '').trim().slice(0, 20) || 'Cinema Buff';
+  const state = loadState();
+  state.nickname = clean;
+  saveState(state);
+  return state;
+}
+
+export function toggleSoundSetting() {
+  const state = loadState();
+  state.soundEnabled = !state.soundEnabled;
+  saveState(state);
+  return state;
+}
+
+export function toggleGameVote(gameId) {
+  const state = loadState();
+  const idx = state.votedGames.indexOf(gameId);
+  if (idx >= 0) {
+    state.votedGames.splice(idx, 1);
+  } else {
+    state.votedGames.push(gameId);
+  }
+  saveState(state);
+  return state;
+}
+
+export function recordTollywoodResult(result) {
+  const state = loadState();
+  const {
+    score,
+    accuracy,
+    difficulty,
+    era,
+    correct,
+    total,
+    bestStreak,
+    lifelinesUsed,
+    categoryCounts,
+  } = result;
+
+  state.stats.gamesPlayed += 1;
+  state.stats.totalCorrect += correct;
+  state.stats.totalAnswered += total;
+  state.stats.bestScore = Math.max(state.stats.bestScore, score);
+  state.stats.bestStreak = Math.max(state.stats.bestStreak, bestStreak);
+
+  for (const [cat, count] of Object.entries(categoryCounts || {})) {
+    state.stats.categoryCorrect[cat] = (state.stats.categoryCorrect[cat] || 0) + count;
+  }
+
+  const entry = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    gameId: 'tollywood-quiz',
+    nickname: state.nickname,
+    score,
+    accuracy,
+    difficulty,
+    era,
+    correct,
+    total,
+    bestStreak,
+    date: new Date().toISOString(),
+  };
+
+  state.highScores.push(entry);
+  state.highScores.sort((a, b) => b.score - a.score || b.accuracy - a.accuracy);
+  state.highScores = state.highScores.slice(0, 25);
+
+  const newlyUnlocked = [];
+  const grant = (id) => {
+    if (!state.badges.includes(id)) {
+      state.badges.push(id);
+      const badge = BADGE_CATALOG.find((b) => b.id === id);
+      if (badge) newlyUnlocked.push(badge);
+    }
+  };
+
+  grant('first_day_first_show');
+  if (era === '90s' && accuracy >= 80) grant('nineties_nostalgia');
+  if (difficulty === 'mass' && accuracy >= 70) grant('mass_rampage');
+  if (bestStreak >= 5) grant('whistle_podu_streak');
+  if (state.stats.categoryCorrect.dialogues >= 5) grant('dialogue_baadshah');
+  if (state.stats.categoryCorrect.music >= 5) grant('sangeetha_samrat');
+  if (lifelinesUsed === 0 && accuracy >= 80) grant('no_lifelines');
+  if (score >= 2000) grant('hundred_day_run');
+
+  saveState(state);
+  return { state, newlyUnlocked, entry };
+}

@@ -1,0 +1,53 @@
+/* Cinema Marquee Design Tokens */
+:root {
+  /* Surfaces — deep velvet theater dark */
+  --bg-obsidian: #0c090a;
+  --bg-velvet: #151012;
+  --bg-surface: #1e1619;
+  --bg-surface-hover: #281d21;
+  --bg-elevated: #2c2024;
+
+  /* Typography colors */
+  --text-ivory: #f6efe4;
+  --text-warm: #d4c8bc;
+  --text-muted: #9b8e84;
+
+  /* Cinema Marquee Accents */
+  --gold: #dfa643;
+  --gold-bright: #f2cb7c;
+  --gold-dim: rgba(223, 166, 67, 0.16);
+  --crimson: #c42b38;
+  --crimson-deep: #921b26;
+  --crimson-dim: rgba(196, 43, 56, 0.18);
+
+  /* Semantic feedback */
+  --success: #2f9e66;
+  --success-dim: rgba(47, 158, 102, 0.16);
+  --danger: #d9414e;
+  --danger-dim: rgba(217, 65, 78, 0.16);
+
+  /* Hairlines & borders */
+  --border-subtle: rgba(246, 239, 228, 0.08);
+  --border-brass: rgba(223, 166, 67, 0.24);
+  --border-brass-strong: rgba(223, 166, 67, 0.48);
+
+  /* Typography */
+  --font-display: 'Cinzel', 'Georgia', 'Palatino Linotype', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing & Radius */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-elevated: 0 20px 48px rgba(0, 0, 0, 0.6);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 160ms;
+  --t-med: 260ms;
+}
