@@ -3,7 +3,11 @@
 // Eras: 90s | 2000s | 2010s+
 // Difficulties: casual | fan | mass
 
-export const TOLLYWOOD_QUESTIONS = [
+import { EXTRA_CURATED_QUESTIONS } from './tollywood-curated-extra.js';
+import { TOLLYWOOD_MOVIES } from './tollywood-movies.js';
+import { generateQuestionsFromMovies } from './question-generator.js';
+
+export const CORE_CURATED_QUESTIONS = [
   // ===================== 1990s ERA =====================
   {
     id: 'q90_01',
@@ -508,6 +512,18 @@ export const TOLLYWOOD_QUESTIONS = [
     answer: 0,
     fact: 'Arjun Reddy became a landmark youth film and launched Sandeep Reddy Vanga into pan-India cinema.',
   },
+];
+
+export const CURATED_QUESTIONS = [
+  ...CORE_CURATED_QUESTIONS,
+  ...EXTRA_CURATED_QUESTIONS,
+];
+
+export const GENERATED_QUESTIONS = generateQuestionsFromMovies(TOLLYWOOD_MOVIES);
+
+export const TOLLYWOOD_QUESTIONS = [
+  ...CURATED_QUESTIONS,
+  ...GENERATED_QUESTIONS,
 ];
 
 export const DIFFICULTY_CONFIG = {

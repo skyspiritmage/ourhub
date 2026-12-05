@@ -4,7 +4,11 @@ import {
   ERA_LABELS,
   CATEGORY_LABELS,
 } from '../data/tollywood-questions.js';
-import { recordTollywoodResult } from '../storage.js';
+import {
+  recordTollywoodResult,
+  getSeenQuestionIds,
+  markQuestionsSeen,
+} from '../storage.js';
 import {
   playClick,
   playCorrect,
@@ -37,10 +41,20 @@ function getFilteredPool({ era, category, difficulty }) {
     return eraOk && catOk;
   });
 
-  // Prioritize questions matching the selected difficulty, then fill from remaining pool
-  const exact = shuffle(base.filter((q) => q.difficulty === difficulty));
-  const others = shuffle(base.filter((q) => q.difficulty !== difficulty));
-  return [...exact, ...others];
+  const seenSet = new Set(getSeenQuestionIds());
+  const unseen = base.filter((q) => !seenSet.has(q.id));
+  const seen = base.filter((q) => seenSet.has(q.id));
+
+  // Prioritize unseen questions matching difficulty, then unseen others, then previously seen
+  const exactUnseen = shuffle(unseen.filter((q) => q.difficulty === difficulty));
+  const otherUnseen = shuffle(unseen.filter((q) => q.difficulty !== difficulty));
+  const exactSeen = shuffle(seen.filter((q) => q.difficulty === difficulty));
+  const otherSeen = shuffle(seen.filter((q) => q.difficulty !== difficulty));
+
+  return {
+    pool: [...exactUnseen, ...otherUnseen, ...exactSeen, ...otherSeen],
+    freshCount: unseen.length,
+  };
 }
 
 function prepareQuestion(q) {
@@ -137,7 +151,7 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
   function startRound() {
     playClick();
     const diff = DIFFICULTY_CONFIG[config.difficulty];
-    const pool = getFilteredPool(config);
+    const { pool } = getFilteredPool(config);
     const count = Math.min(config.length, pool.length);
     questions = pool.slice(0, count).map(prepareQuestion);
 
@@ -317,6 +331,11 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
     const accuracy = total > 0 ? Math.round((correctCount / total) * 100) : 0;
     const avgTime = total > 0 ? (totalTimeSpent / total).toFixed(1) : '0.0';
 
+    markQuestionsSeen(
+      questions.map((q) => q.id),
+      Math.max(400, TOLLYWOOD_QUESTIONS.length - 40)
+    );
+
     const recorded = recordTollywoodResult({
       score,
       accuracy,
@@ -349,7 +368,7 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
   function renderLobby() {
     clearTimer();
     phase = 'lobby';
-    const pool = getFilteredPool(config);
+    const { pool, freshCount } = getFilteredPool(config);
     const available = pool.length;
     const effectiveLen = Math.min(config.length, available);
 
@@ -425,7 +444,7 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
           <div class="config-group">
             <span class="config-label">5. Round Length</span>
             <div class="pill-selector">
-              ${[8, 10, 15]
+              ${[8, 10, 15, 20]
                 .map(
                   (len) => `
                 <button type="button" class="choice-pill ${config.length === len ? 'selected' : ''}" data-len="${len}">
@@ -439,7 +458,7 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
 
           <div class="lobby-footer">
             <div class="pool-info">
-              Matching reel: <strong>${available}</strong> questions · Playing <strong>${effectiveLen}</strong>
+              Matching reel: <strong>${available}</strong> questions (${freshCount} fresh) · Playing <strong>${effectiveLen}</strong>
             </div>
             <button type="button" class="btn btn-primary" id="btn-start-quiz" ${available === 0 ? 'disabled' : ''}>
               Roll the Reel · Start Quiz

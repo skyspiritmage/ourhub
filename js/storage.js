@@ -72,6 +72,7 @@ function defaultState() {
       },
     },
     votedGames: [],
+    seenQuestionIds: [],
   };
 }
 
@@ -196,3 +197,18 @@ export function recordTollywoodResult(result) {
   saveState(state);
   return { state, newlyUnlocked, entry };
 }
+
+export function getSeenQuestionIds() {
+  const state = loadState();
+  return Array.isArray(state.seenQuestionIds) ? state.seenQuestionIds : [];
+}
+
+export function markQuestionsSeen(ids, maxKeep = 450) {
+  if (!Array.isArray(ids) || ids.length === 0) return;
+  const state = loadState();
+  const existing = Array.isArray(state.seenQuestionIds) ? state.seenQuestionIds : [];
+  const next = [...existing.filter((id) => !ids.includes(id)), ...ids];
+  state.seenQuestionIds = next.slice(-maxKeep);
+  saveState(state);
+}
+
