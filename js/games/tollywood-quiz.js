@@ -123,6 +123,44 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
   let reviewLog = [];
   let categoryCounts = { movies: 0, dialogues: 0, music: 0, trivia: 0 };
   let lastResult = null;
+  let activeScorePop = null;
+  let scorePopTimer = null;
+
+  function clearScoreFloat() {
+    if (scorePopTimer) {
+      clearTimeout(scorePopTimer);
+      scorePopTimer = null;
+    }
+    if (activeScorePop && activeScorePop.parentNode) {
+      activeScorePop.parentNode.removeChild(activeScorePop);
+    }
+    activeScorePop = null;
+  }
+
+  function showScoreFloat({ earned, isRight, timedOut }) {
+    clearScoreFloat();
+    if (!isRight && !timedOut) return;
+
+    const pop = document.createElement('div');
+    pop.className = `score-float-pop ${isRight ? 'correct' : 'timeout'}`;
+    pop.setAttribute('aria-hidden', 'true');
+
+    if (isRight) {
+      const sub = streak >= 2 ? `<span class="score-float-sub">🔥 ${streak} Streak</span>` : '';
+      pop.innerHTML = `<span class="score-float-value">+${earned} pts</span>${sub}`;
+    } else {
+      pop.innerHTML = `<span class="score-float-value">Time’s up</span>`;
+    }
+
+    document.body.appendChild(pop);
+    activeScorePop = pop;
+    pop.addEventListener('animationend', () => {
+      if (activeScorePop === pop) clearScoreFloat();
+    });
+    scorePopTimer = setTimeout(() => {
+      if (activeScorePop === pop) clearScoreFloat();
+    }, 1200);
+  }
 
   function clearTimer() {
     if (timerId) {
@@ -173,6 +211,7 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
 
   function loadQuestion() {
     clearTimer();
+    clearScoreFloat();
     const diff = DIFFICULTY_CONFIG[config.difficulty];
     maxTime = diff.timer;
     timeLeft = maxTime;
@@ -253,6 +292,7 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
       earned,
       timedOut: false,
     });
+    showScoreFloat({ earned, isRight, timedOut: false });
   }
 
   function handleTimeout() {
@@ -279,6 +319,7 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
       earned: 0,
       timedOut: true,
     });
+    showScoreFloat({ earned: 0, isRight: false, timedOut: true });
   }
 
   function useFiftyFifty() {
@@ -367,6 +408,7 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
 
   function renderLobby() {
     clearTimer();
+    clearScoreFloat();
     phase = 'lobby';
     const { pool, freshCount } = getFilteredPool(config);
     const available = pool.length;
@@ -584,25 +626,6 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
               .join('')}
           </div>
 
-          ${
-            feedback
-              ? `
-            <div class="feedback-box ${feedback.isRight ? 'correct' : 'wrong'}">
-              <div class="feedback-headline">
-                ${
-                  feedback.isRight
-                    ? `Whistle Podu! +${feedback.earned} pts`
-                    : feedback.timedOut
-                      ? `Time’s up! Correct answer: ${escapeHtml(q.shuffledOptions[q.correctIndex])}`
-                      : `Not quite! Correct answer: ${escapeHtml(q.shuffledOptions[q.correctIndex])}`
-                }
-              </div>
-              <p class="feedback-fact">${escapeHtml(q.fact)}</p>
-            </div>
-          `
-              : ''
-          }
-
           <div class="stage-footer">
             <div class="lifelines-bar">
               <button
@@ -760,6 +783,7 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
   return {
     destroy() {
       clearTimer();
+      clearScoreFloat();
       window.removeEventListener('keydown', handleKeyDown);
     },
   };
