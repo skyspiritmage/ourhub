@@ -897,42 +897,76 @@ button:focus-visible, input:focus-visible {
   border-color: var(--danger);
 }
 
-.feedback-box {
-  padding: 16px 18px;
-  border-radius: var(--radius-md);
-  margin-bottom: 18px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-  animation: fadeSlideIn 220ms var(--ease-out);
+.score-float-pop {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 999;
+  pointer-events: none;
+  user-select: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 24px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-brass-strong);
+  background: rgba(21, 16, 18, 0.92);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 28px rgba(223, 166, 67, 0.25);
+  backdrop-filter: blur(8px);
+  animation: scorePopFloat 1050ms var(--ease-out) forwards;
 }
 
-.feedback-box.correct {
-  border-color: rgba(47, 158, 102, 0.45);
-  background: rgba(47, 158, 102, 0.1);
-}
-
-.feedback-box.wrong {
-  border-color: rgba(217, 65, 78, 0.45);
-  background: rgba(217, 65, 78, 0.1);
-}
-
-.feedback-headline {
+.score-float-pop.correct .score-float-value {
+  font-family: var(--font-mono);
+  font-size: clamp(1.5rem, 3.2vw, 2.1rem);
   font-weight: 700;
-  font-size: 0.95rem;
-  margin-bottom: 4px;
+  letter-spacing: 0.02em;
+  color: var(--gold-bright);
+  text-shadow: 0 0 18px rgba(242, 203, 124, 0.45);
 }
 
-.feedback-box.correct .feedback-headline {
+.score-float-pop.correct .score-float-sub {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: #7ee2ae;
 }
 
-.feedback-box.wrong .feedback-headline {
+.score-float-pop.timeout {
+  border-color: rgba(217, 65, 78, 0.55);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(217, 65, 78, 0.22);
+}
+
+.score-float-pop.timeout .score-float-value {
+  font-family: var(--font-sans);
+  font-size: 1.15rem;
+  font-weight: 700;
   color: #ff949e;
 }
 
-.feedback-fact {
-  font-size: 0.88rem;
-  color: var(--text-warm);
+@keyframes scorePopFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -35%) scale(0.72);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -52%) scale(1.06);
+  }
+  32% {
+    opacity: 1;
+    transform: translate(-50%, -55%) scale(1);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -68%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -95%) scale(0.96);
+  }
 }
 
 .stage-footer {
@@ -941,6 +975,7 @@ button:focus-visible, input:focus-visible {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  min-height: 58px;
   padding-top: 14px;
   border-top: 1px solid var(--border-subtle);
 }
