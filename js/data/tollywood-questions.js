@@ -563,16 +563,16 @@ export const DIFFICULTY_CONFIG = {
 };
 
 export const ERA_LABELS = {
-  all: 'All (1990s–Now)',
-  '90s': '1990s Classics',
-  '2000s': '2000s Mass Era',
-  '2010s+': '2010s–2020s Pan-India',
+  all: 'All Eras',
+  '90s': '1990s',
+  '2000s': '2000s',
+  '2010s+': '2010s–Now',
 };
 
 export const CATEGORY_LABELS = {
-  all: 'All Topics',
-  movies: 'Movies & Stars',
-  dialogues: 'Iconic Dialogues',
-  music: 'Music & Songs',
-  trivia: 'Directors & Trivia',
+  all: 'All',
+  movies: 'Movies',
+  dialogues: 'Dialogues',
+  music: 'Music',
+  trivia: 'Trivia',
 };
