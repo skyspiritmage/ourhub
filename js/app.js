@@ -151,7 +151,7 @@ function renderHub() {
             <span class="section-meta">5-song burst</span>
           </div>
           <h3>Guess the Song</h3>
-          <p>Play a song clip and search the movie dropdown — 3 clues with simple 300 / 200 / 100 scoring.</p>
+          <p>Play a song clip and search the movie dropdown — 3 clues with simple 100 / 50 / 10 scoring.</p>
           <div class="live-card-foot">
             <span class="section-meta">${TOLLYWOOD_SONGS.length} tracks · Searchable Dropdown</span>
             <button type="button" class="btn btn-primary btn-sm" data-launch="tollywood-beat-drop">Play →</button>

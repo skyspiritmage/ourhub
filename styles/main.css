@@ -1534,7 +1534,7 @@ button:focus-visible, input:focus-visible {
 
 .movie-submit-btn {
   height: 46px;
-  padding: 0 22px;
+  padding: 0 20px;
   flex-shrink: 0;
 }
 
@@ -1542,6 +1542,13 @@ button:focus-visible, input:focus-visible {
   opacity: 0.4;
   cursor: not-allowed;
   transform: none;
+}
+
+.movie-clue-btn {
+  height: 46px;
+  padding: 0 16px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .movie-dropdown {
@@ -1693,14 +1700,15 @@ button:focus-visible, input:focus-visible {
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   .movie-combo-bar {
     flex-wrap: wrap;
   }
   .movie-combo-input {
     flex: 1 1 calc(100% - 54px);
   }
-  .movie-submit-btn {
-    width: 100%;
+  .movie-submit-btn,
+  .movie-clue-btn {
+    flex: 1 1 calc(50% - 4px);
   }
 }

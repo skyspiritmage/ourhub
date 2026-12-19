@@ -1,7 +1,7 @@
 // Guess the Song — Audio-First Movie Guessing Game (Non-MCQ Searchable Dropdown)
 // Plays progressive 30s audio previews via Apple iTunes Search API (JSONP for reliable
 // cross-origin playback in all browsers) with automatic lyric-hook fallback.
-// Simple scoring: Clue 1 (6s) = 300 pts · Clue 2 (15s) = 200 pts · Clue 3 (30s) = 100 pts.
+// Simple scoring: Clue 1 (6s) = 100 pts · Clue 2 (15s) = 50 pts · Clue 3 (30s) = 10 pts.
 
 import { TOLLYWOOD_SONGS, SONG_CLUE_CONFIG } from '../data/tollywood-songs.js';
 import { TOLLYWOOD_MOVIES } from '../data/tollywood-movies.js';
@@ -705,7 +705,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
       bestStreak = Math.max(bestStreak, streak);
       correctCount += 1;
       if (clueLevel === 1) firstClueHits += 1;
-      earned = clueCfg.points; // Simple fixed points: 300 / 200 / 100
+      earned = clueCfg.points; // Simple fixed points: 100 / 50 / 10
       score += earned;
       playCorrect(streak);
     } else {
@@ -852,7 +852,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
             <button type="button" class="btn btn-primary btn-block" id="btn-start-song" ${available === 0 ? 'disabled' : ''}>
               Start Round
             </button>
-            <div class="lobby-hint">Clue 1: 300 · Clue 2: 200 · Clue 3: 100 · ${effectiveLen} of ${available} songs</div>
+            <div class="lobby-hint">Clue 1: 100 · Clue 2: 50 · Clue 3: 10 · ${effectiveLen} of ${available} songs</div>
           </div>
         </div>
       </div>
@@ -1003,13 +1003,6 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
                     : `Clue ${clueLevel} of 3 · ${clueCfg.points} pts`
                 }
               </span>
-              ${
-                !roundDone
-                  ? `<button type="button" class="text-action accent-link" id="btn-next-clue">${
-                      nextClue ? `More clue (${nextClue.points} pts) →` : 'Give up'
-                    }</button>`
-                  : ''
-              }
             </div>
 
             ${
@@ -1079,7 +1072,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
                   id="movie-search-input"
                   class="movie-combo-input"
                   value="${escapeSongHtml(searchQuery)}"
-                  placeholder="Type or pick a movie (${ALL_MOVIES.length} movies)…"
+                  placeholder="Type or pick a movie…"
                   autocomplete="off"
                   spellcheck="false"
                   aria-label="Search and select a Telugu movie"
@@ -1087,6 +1080,14 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
                 <button type="button" class="movie-combo-chevron" id="btn-toggle-dropdown" aria-label="Toggle movie list">▾</button>
                 <button type="button" class="btn btn-primary movie-submit-btn" id="btn-submit-guess" ${canSubmit ? '' : 'disabled'}>
                   Guess
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-secondary movie-clue-btn"
+                  id="btn-next-clue"
+                  title="${nextClue ? `Unlock Clue ${nextClue.level} (${nextClue.points} pts)` : 'Reveal the movie'}"
+                >
+                  ${nextClue ? `Clue (${nextClue.points})` : 'Give Up'}
                 </button>
               </div>
               <div class="movie-dropdown" id="movie-dropdown-list" hidden role="listbox"></div>
@@ -1237,7 +1238,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   function renderResults() {
     const { accuracy, total, newlyUnlocked } = lastResult;
     const verdict = getSongVerdict(accuracy);
-    const maxScore = total * 300;
+    const maxScore = total * 100;
 
     container.innerHTML = `
       <div class="quiz-shell">
