@@ -10,6 +10,7 @@ function emptyDrafts() {
     questions: [],
     songs: [],
     movies: [],
+    posters: [],
   };
 }
 
@@ -24,6 +25,7 @@ export function loadDevDrafts() {
       questions: Array.isArray(parsed.questions) ? parsed.questions : [],
       songs: Array.isArray(parsed.songs) ? parsed.songs : [],
       movies: Array.isArray(parsed.movies) ? parsed.movies : [],
+      posters: Array.isArray(parsed.posters) ? parsed.posters : [],
     };
   } catch {
     return emptyDrafts();
@@ -52,4 +54,9 @@ export function getActiveDraftSongs() {
 export function getActiveDraftMovies() {
   const d = loadDevDrafts();
   return d.includeInLiveGames ? d.movies : [];
+}
+
+export function getActiveDraftPosters() {
+  const d = loadDevDrafts();
+  return d.includeInLiveGames ? d.posters : [];
 }

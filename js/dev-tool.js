@@ -10,9 +10,11 @@ import {
 } from './data/tollywood-questions.js';
 import { EXTRA_CURATED_QUESTIONS } from './data/tollywood-curated-extra.js';
 import { TOLLYWOOD_SONGS, SONG_CLUE_CONFIG } from './data/tollywood-songs.js';
+import { TOLLYWOOD_POSTERS, POSTER_BLUR_CONFIG } from './data/tollywood-posters.js';
 import { TOLLYWOOD_MOVIES } from './data/tollywood-movies.js';
 import { TOLLYWOOD_MOVIE_TITLES } from './data/tollywood-movie-titles.js';
 import { resolvePreviewUrl, clearPreviewCache } from './audio-resolver.js';
+import { resolvePosterUrl, clearPosterCache } from './poster-resolver.js';
 import { loadDevDrafts, saveDevDrafts } from './dev-drafts.js';
 
 const REPO_EDIT_BASE = 'https://github.com/skyspiritmage/ourhub/edit/main/';
@@ -35,8 +37,8 @@ const rootEl = document.getElementById('dev-root');
 
 let drafts = loadDevDrafts();
 let activeTab = 'audit'; // audit | browse | add | export
-let browseSub = 'questions'; // questions | songs | movies
-let addSub = 'question'; // question | song | movie
+let browseSub = 'questions'; // questions | songs | posters | movies
+let addSub = 'question'; // question | song | poster | movie
 
 // Browse filters
 const browseFilter = {
@@ -47,9 +49,10 @@ const browseFilter = {
   limit: 50,
 };
 
-// Audio verifier state
-const audioResults = new Map(); // songId -> { status: 'testing'|'ok'|'fail', provider, trackName, collectionName, url, reason }
-let audioFilter = 'all'; // all | untested | ok | fail
+// Audio & poster verifier state
+const audioResults = new Map();
+const posterResults = new Map();
+let audioFilter = 'all';
 let audioSearch = '';
 let batchRunning = false;
 let batchAbort = false;
@@ -57,8 +60,9 @@ let previewAudio = null;
 let playingSongId = null;
 
 // Form feedback messages
-let formBanner = null; // { type: 'ok'|'err'|'warn', text: string }
-let formAudioTest = null; // { status, text, url }
+let formBanner = null;
+let formAudioTest = null;
+let formPosterTest = null;
 
 function stopPreviewAudio() {
   if (previewAudio) {
@@ -118,11 +122,22 @@ function getAllSongs() {
   ];
 }
 
+function getAllPosters() {
+  return [
+    ...TOLLYWOOD_POSTERS.map((p) => ({ ...p, _source: 'repo' })),
+    ...(drafts.posters || []).map((p) => ({ ...p, _source: 'draft' })),
+  ];
+}
+
 function getAllMovieTitles() {
   const map = new Map();
   for (const s of getAllSongs()) {
     const k = norm(s.movie);
     if (k && !map.has(k)) map.set(k, s.movie.trim());
+  }
+  for (const p of getAllPosters()) {
+    const k = norm(p.movie);
+    if (k && !map.has(k)) map.set(k, p.movie.trim());
   }
   for (const m of TOLLYWOOD_MOVIES) {
     const k = norm(m.title);
@@ -143,6 +158,7 @@ function getAllMovieTitles() {
 function runIntegrityAudit() {
   const questions = getAllQuestions();
   const songs = getAllSongs();
+  const posters = getAllPosters();
   const movies = getAllMovieTitles();
   const movieNormSet = new Set(movies.map(norm));
 
@@ -195,7 +211,22 @@ function runIntegrityAudit() {
     }
   }
 
-  // 3. Audit Movies
+  // 3. Audit Posters
+  const pIssues = [];
+  const seenPIds = new Set();
+  for (const p of posters) {
+    if (!p.id) pIssues.push('Poster missing id');
+    else if (seenPIds.has(p.id)) pIssues.push(`Duplicate poster ID: ${p.id}`);
+    seenPIds.add(p.id);
+    if (!p.movie || !movieNormSet.has(norm(p.movie))) {
+      pIssues.push(`${p.id}: movie "${p.movie}" missing from dropdown`);
+    }
+    if (!p.wikiTitle && !p.posterUrl) {
+      pIssues.push(`${p.id}: missing wikiTitle or posterUrl`);
+    }
+  }
+
+  // 4. Audit Movies
   const mIssues = [];
   const seenRawMovies = new Set();
   for (const t of TOLLYWOOD_MOVIE_TITLES) {
@@ -210,6 +241,7 @@ function runIntegrityAudit() {
   return {
     questions: { count: questions.length, issues: qIssues },
     songs: { count: songs.length, issues: sIssues },
+    posters: { count: posters.length, issues: pIssues },
     movies: { count: movies.length, issues: mIssues },
   };
 }
@@ -322,6 +354,39 @@ function generateFullMoviesFile() {
 
 export const TOLLYWOOD_MOVIE_TITLES = ${JSON.stringify(combined, null, 2)};
 `;
+}
+
+function generateFullPostersFile() {
+  const combined = [...TOLLYWOOD_POSTERS, ...(drafts.posters || [])];
+  return `// Verified Telugu Cinema Poster Bank for "Poster Blur" (1990s – Present)
+// Exported via Marquee Arcade Internal Data Studio (${combined.length} posters)
+
+export const TOLLYWOOD_POSTERS = ${JSON.stringify(combined, null, 2)};
+
+export const POSTER_BLUR_CONFIG = ${JSON.stringify(POSTER_BLUR_CONFIG, null, 2)};
+`;
+}
+
+async function testSinglePoster(entry) {
+  posterResults.set(entry.id, { status: 'testing' });
+  render();
+  clearPosterCache(entry.id);
+  const res = await resolvePosterUrl(entry, { bypassCache: true });
+  if (res.url) {
+    posterResults.set(entry.id, {
+      status: 'ok',
+      url: res.url,
+      source: res.source,
+      pageTitle: res.pageTitle,
+    });
+  } else {
+    posterResults.set(entry.id, {
+      status: 'fail',
+      url: null,
+      reason: res.reason || 'Poster not found',
+    });
+  }
+  render();
 }
 
 function renderAuditTab(audit) {
@@ -629,6 +694,69 @@ function renderBrowseTab() {
         </table>
       </div>
     `;
+  } else if (browseSub === 'posters') {
+    const posters = getAllPosters();
+    const qLower = browseFilter.query.trim().toLowerCase();
+    const filtered = posters.filter((p) => {
+      if (browseFilter.era !== 'all' && p.era !== browseFilter.era) return false;
+      if (qLower) {
+        const hay = `${p.movie} ${p.year} ${p.wikiTitle || ''}`.toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+
+    bodyHtml = `
+      <div class="dev-toolbar">
+        <input type="text" class="dev-input grow" id="browse-search" value="${esc(browseFilter.query)}" placeholder="Search posters by movie title or year…" />
+        <select class="dev-select" id="browse-era">
+          ${Object.entries(ERA_LABELS).map(([k, v]) => `<option value="${k}" ${browseFilter.era === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="dev-table-wrap">
+        <table class="dev-table">
+          <thead>
+            <tr>
+              <th>Movie</th>
+              <th>Wikipedia Slug / URL</th>
+              <th>Preview</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered
+              .map((p) => {
+                const res = posterResults.get(p.id);
+                return `
+                <tr>
+                  <td>
+                    <strong>${esc(p.movie)}</strong>
+                    ${p._source === 'draft' ? `<span class="dev-pill info" style="margin-left:6px;">draft</span>` : ''}
+                    <div style="font-size:0.78rem; color:var(--text-muted);">${p.year} · ${esc(p.era)}</div>
+                  </td>
+                  <td style="font-family:var(--font-mono); font-size:0.76rem;">${esc(p.posterUrl || p.wikiTitle || '')}</td>
+                  <td>
+                    ${
+                      !res
+                        ? `<span class="dev-pill">Untested</span>`
+                        : res.status === 'testing'
+                          ? `<span class="dev-pill info">Testing…</span>`
+                          : res.status === 'ok'
+                            ? `<img src="${esc(res.url)}" alt="${esc(p.movie)}" referrerpolicy="no-referrer" style="width:42px; height:60px; object-fit:cover; border-radius:4px; border:1px solid var(--border-mid);" />`
+                            : `<span class="dev-pill err">✕ ${esc(res.reason)}</span>`
+                    }
+                  </td>
+                  <td>
+                    <button type="button" class="btn btn-secondary btn-sm" data-test-poster="${esc(p.id)}">Test</button>
+                  </td>
+                </tr>
+              `;
+              })
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
   } else {
     const qLower = browseFilter.query.trim().toLowerCase();
     const filtered = qLower
@@ -654,10 +782,13 @@ function renderBrowseTab() {
     `;
   }
 
+  const postersCount = getAllPosters().length;
+
   return `
     <div class="dev-subtabs">
       <button type="button" class="dev-subtab ${browseSub === 'questions' ? 'active' : ''}" data-browse-sub="questions">Quiz Questions (${questions.length})</button>
       <button type="button" class="dev-subtab ${browseSub === 'songs' ? 'active' : ''}" data-browse-sub="songs">Songs (${songs.length})</button>
+      <button type="button" class="dev-subtab ${browseSub === 'posters' ? 'active' : ''}" data-browse-sub="posters">Posters (${postersCount})</button>
       <button type="button" class="dev-subtab ${browseSub === 'movies' ? 'active' : ''}" data-browse-sub="movies">Dropdown Movies (${movies.length.toLocaleString()})</button>
     </div>
     <div class="dev-card">
@@ -798,6 +929,54 @@ function renderAddTab() {
         </div>
       </form>
     `;
+  } else if (addSub === 'poster') {
+    formHtml = `
+      <form id="form-add-poster">
+        <div class="dev-form-grid">
+          <div class="dev-field">
+            <label for="fp-movie">Movie Title * (autocomplete from 1,985+ movies)</label>
+            <input type="text" id="fp-movie" class="dev-input" list="dev-movies-datalist-p" required placeholder="e.g., Baahubali: The Beginning" />
+            <datalist id="dev-movies-datalist-p">
+              ${movies.map((m) => `<option value="${esc(m)}"></option>`).join('')}
+            </datalist>
+          </div>
+          <div class="dev-field">
+            <label for="fp-year">Release Year *</label>
+            <input type="number" id="fp-year" class="dev-input" min="1950" max="2030" value="2024" required />
+          </div>
+          <div class="dev-field">
+            <label for="fp-era">Era *</label>
+            <select id="fp-era" class="dev-select">
+              <option value="90s">1990s</option>
+              <option value="2000s">2000s</option>
+              <option value="2010s+" selected>2010s–Now</option>
+            </select>
+          </div>
+          <div class="dev-field">
+            <label for="fp-wiki">Wikipedia Page Slug (optional)</label>
+            <input type="text" id="fp-wiki" class="dev-input" placeholder="e.g., RRR or Kalki_2898_AD" />
+          </div>
+          <div class="dev-field full">
+            <label for="fp-url">Direct Poster Image URL (optional override)</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="url" id="fp-url" class="dev-input grow" placeholder="https://… (leave blank to auto-fetch from Wikipedia)" />
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-test-form-poster">Test Poster</button>
+            </div>
+            ${
+              formPosterTest
+                ? `<div class="dev-alert ${formPosterTest.status === 'ok' ? 'ok' : formPosterTest.status === 'testing' ? 'warn' : 'err'}" style="display:flex; align-items:center; gap:12px;">
+                    ${formPosterTest.url ? `<img src="${esc(formPosterTest.url)}" alt="Preview" referrerpolicy="no-referrer" style="width:48px; height:70px; object-fit:cover; border-radius:4px;" />` : ''}
+                    <span>${esc(formPosterTest.text)}</span>
+                   </div>`
+                : ''
+            }
+          </div>
+        </div>
+        <div style="margin-top:16px;">
+          <button type="submit" class="btn btn-primary btn-sm">+ Add Poster to Staging</button>
+        </div>
+      </form>
+    `;
   } else {
     formHtml = `
       <form id="form-add-movies">
@@ -812,12 +991,14 @@ function renderAddTab() {
     `;
   }
 
-  const totalDrafts = drafts.questions.length + drafts.songs.length + drafts.movies.length;
+  const posterDrafts = drafts.posters || [];
+  const totalDrafts = drafts.questions.length + drafts.songs.length + posterDrafts.length + drafts.movies.length;
 
   return `
     <div class="dev-subtabs">
       <button type="button" class="dev-subtab ${addSub === 'question' ? 'active' : ''}" data-add-sub="question">+ Quiz Question</button>
       <button type="button" class="dev-subtab ${addSub === 'song' ? 'active' : ''}" data-add-sub="song">+ Song</button>
+      <button type="button" class="dev-subtab ${addSub === 'poster' ? 'active' : ''}" data-add-sub="poster">+ Poster</button>
       <button type="button" class="dev-subtab ${addSub === 'movie' ? 'active' : ''}" data-add-sub="movie">+ Movie Titles</button>
     </div>
 
@@ -839,14 +1020,14 @@ function renderAddTab() {
       <div class="dev-toggle-row">
         <label>
           <input type="checkbox" id="chk-include-drafts" ${drafts.includeInLiveGames ? 'checked' : ''} />
-          Playtest staged drafts live in this browser (Tollywood Quiz & Guess the Song)
+          Playtest staged drafts live in this browser (Quiz, Guess the Song & Poster Blur)
         </label>
         <a href="index.html" class="btn btn-secondary btn-sm" style="text-decoration:none;">Open Game →</a>
       </div>
 
       ${
         totalDrafts === 0
-          ? `<div class="empty-state">No staged entries yet. Add questions, songs, or movies above to test and export them.</div>`
+          ? `<div class="empty-state">No staged entries yet. Add questions, songs, posters, or movies above to test and export them.</div>`
           : `
         ${
           drafts.questions.length > 0
@@ -887,6 +1068,25 @@ function renderAddTab() {
             : ''
         }
         ${
+          posterDrafts.length > 0
+            ? `
+          <div style="margin-bottom:14px;">
+            <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); margin-bottom:8px;">Staged Posters (${posterDrafts.length})</div>
+            ${posterDrafts
+              .map(
+                (p, idx) => `
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--border-subtle); border-radius:var(--radius-sm); margin-bottom:6px;">
+                <div style="font-size:0.84rem;"><strong>${esc(p.movie)}</strong> (${p.year}) · ${esc(p.posterUrl || p.wikiTitle)}</div>
+                <button type="button" class="text-action muted" data-del-p="${idx}">Remove</button>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        `
+            : ''
+        }
+        ${
           drafts.movies.length > 0
             ? `
           <div>
@@ -911,6 +1111,7 @@ function renderAddTab() {
 }
 
 function renderExportTab() {
+  const posterDrafts = drafts.posters || [];
   const qSnippet =
     drafts.questions.length > 0
       ? drafts.questions.map((q) => `  ${JSON.stringify(q, null, 2).replace(/\n/g, '\n  ')},`).join('\n')
@@ -920,6 +1121,11 @@ function renderExportTab() {
     drafts.songs.length > 0
       ? drafts.songs.map((s) => `  ${JSON.stringify(s, null, 2).replace(/\n/g, '\n  ')},`).join('\n')
       : '// No staged songs yet — add them in the "Add Manually" tab.';
+
+  const pSnippet =
+    posterDrafts.length > 0
+      ? posterDrafts.map((p) => `  ${JSON.stringify(p, null, 2).replace(/\n/g, '\n  ')},`).join('\n')
+      : '// No staged posters yet — add them in the "Add Manually" tab.';
 
   const mSnippet =
     drafts.movies.length > 0
@@ -960,7 +1166,22 @@ function renderExportTab() {
     <div class="dev-card">
       <div class="dev-card-head">
         <div>
-          <h2>3. Staged Movie Titles (${drafts.movies.length})</h2>
+          <h2>3. Staged Posters (${posterDrafts.length})</h2>
+          <p style="font-size:0.8rem; color:var(--text-muted);">Target file: <code>js/data/tollywood-posters.js</code></p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-p">Copy Snippet</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-dl-p">Download Full File</button>
+          <a href="${REPO_EDIT_BASE}js/data/tollywood-posters.js" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="text-decoration:none;">Edit on GitHub ↗</a>
+        </div>
+      </div>
+      <div class="dev-code-box" id="code-p">${esc(pSnippet)}</div>
+    </div>
+
+    <div class="dev-card">
+      <div class="dev-card-head">
+        <div>
+          <h2>4. Staged Movie Titles (${drafts.movies.length})</h2>
           <p style="font-size:0.8rem; color:var(--text-muted);">Target file: <code>js/data/tollywood-movie-titles.js</code></p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -992,28 +1213,32 @@ function renderExportTab() {
 
 function render() {
   const audit = runIntegrityAudit();
-  const totalDrafts = drafts.questions.length + drafts.songs.length + drafts.movies.length;
+  const totalDrafts =
+    drafts.questions.length +
+    drafts.songs.length +
+    (drafts.posters || []).length +
+    drafts.movies.length;
 
   rootEl.innerHTML = `
     <div class="dev-top-bar">
       <div>
         <h1>Internal Data Studio</h1>
-        <p>Verify quiz & song integrity, test live audio clips, and add new questions, songs, or movies manually.</p>
+        <p>Verify quiz, song & poster integrity, test live audio/posters, and add new entries manually.</p>
       </div>
     </div>
 
     <div class="dev-stat-row">
       <div class="stat-tile">
-        <div class="stat-label">Quiz Questions</div>
-        <div class="stat-value">${audit.questions.count.toLocaleString()}</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-label">Guess the Song Tracks</div>
-        <div class="stat-value">${audit.songs.count}</div>
+        <div class="stat-label">Questions / Songs / Posters</div>
+        <div class="stat-value">${audit.questions.count} · ${audit.songs.count} · ${audit.posters.count}</div>
       </div>
       <div class="stat-tile">
         <div class="stat-label">Dropdown Movies</div>
         <div class="stat-value">${audit.movies.count.toLocaleString()}</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Audit Errors</div>
+        <div class="stat-value">${audit.questions.issues.length + audit.songs.issues.length + audit.posters.issues.length + audit.movies.issues.length}</div>
       </div>
       <div class="stat-tile highlight">
         <div class="stat-label">Staged Drafts</div>
@@ -1336,6 +1561,76 @@ function bindEvents() {
     });
   }
 
+  rootEl.querySelectorAll('[data-test-poster]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const entry = getAllPosters().find((p) => p.id === btn.dataset.testPoster);
+      if (entry) testSinglePoster(entry);
+    });
+  });
+
+  const pForm = rootEl.querySelector('#form-add-poster');
+  if (pForm) {
+    const testFormPosterBtn = rootEl.querySelector('#btn-test-form-poster');
+    if (testFormPosterBtn) {
+      testFormPosterBtn.addEventListener('click', async () => {
+        const movie = rootEl.querySelector('#fp-movie').value.trim();
+        const year = Number(rootEl.querySelector('#fp-year').value) || 2024;
+        const wikiTitle = rootEl.querySelector('#fp-wiki').value.trim();
+        const posterUrl = rootEl.querySelector('#fp-url').value.trim();
+        if (!movie && !wikiTitle && !posterUrl) {
+          formPosterTest = { status: 'fail', text: 'Enter a movie title, Wikipedia slug, or URL first.', url: null };
+          render();
+          return;
+        }
+        formPosterTest = { status: 'testing', text: 'Resolving poster…', url: null };
+        render();
+        const res = await resolvePosterUrl(
+          { id: `probe_p_${Date.now()}`, movie, year, wikiTitle: wikiTitle || undefined, posterUrl: posterUrl || undefined },
+          { bypassCache: true }
+        );
+        if (res.url) {
+          formPosterTest = { status: 'ok', text: `Loaded via ${res.source} (${res.pageTitle})`, url: res.url };
+        } else {
+          formPosterTest = { status: 'fail', text: `Poster not found: ${res.reason || 'try entering a Wikipedia slug or direct URL'}`, url: null };
+        }
+        render();
+      });
+    }
+
+    pForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const movie = rootEl.querySelector('#fp-movie').value.trim();
+      const year = Number(rootEl.querySelector('#fp-year').value);
+      const era = rootEl.querySelector('#fp-era').value;
+      const wikiTitle = rootEl.querySelector('#fp-wiki').value.trim();
+      const posterUrl = rootEl.querySelector('#fp-url').value.trim();
+
+      const dup = getAllPosters().find((p) => norm(p.movie) === norm(movie));
+      if (dup) {
+        formBanner = { type: 'err', text: `Poster for "${movie}" already exists (${dup.id}).` };
+        render();
+        return;
+      }
+
+      const id = `p_custom_${Date.now().toString(36)}`;
+      const entry = { id, movie, year, era, wikiTitle: wikiTitle || movie.replace(/\s+/g, '_') };
+      if (posterUrl) entry.posterUrl = posterUrl;
+
+      if (!Array.isArray(drafts.posters)) drafts.posters = [];
+      drafts.posters.push(entry);
+
+      const existingMovies = new Set(getAllMovieTitles().map(norm));
+      if (!existingMovies.has(norm(movie))) {
+        drafts.movies.push(movie);
+      }
+
+      saveDevDrafts(drafts);
+      formPosterTest = null;
+      formBanner = { type: 'ok', text: `Added poster for "${movie}" to local staging!` };
+      render();
+    });
+  }
+
   const chkInclude = rootEl.querySelector('#chk-include-drafts');
   if (chkInclude) {
     chkInclude.addEventListener('change', (e) => {
@@ -1347,8 +1642,14 @@ function bindEvents() {
   const clearDraftsBtn = rootEl.querySelector('#btn-clear-drafts');
   if (clearDraftsBtn) {
     clearDraftsBtn.addEventListener('click', () => {
-      if (!window.confirm('Clear all locally staged questions, songs, and movies?')) return;
-      drafts = { includeInLiveGames: drafts.includeInLiveGames, questions: [], songs: [], movies: [] };
+      if (!window.confirm('Clear all locally staged questions, songs, posters, and movies?')) return;
+      drafts = {
+        includeInLiveGames: drafts.includeInLiveGames,
+        questions: [],
+        songs: [],
+        posters: [],
+        movies: [],
+      };
       saveDevDrafts(drafts);
       formBanner = null;
       render();
@@ -1365,6 +1666,13 @@ function bindEvents() {
   rootEl.querySelectorAll('[data-del-s]').forEach((btn) => {
     btn.addEventListener('click', () => {
       drafts.songs.splice(Number(btn.dataset.delS), 1);
+      saveDevDrafts(drafts);
+      render();
+    });
+  });
+  rootEl.querySelectorAll('[data-del-p]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      (drafts.posters || []).splice(Number(btn.dataset.delP), 1);
       saveDevDrafts(drafts);
       render();
     });
@@ -1387,6 +1695,11 @@ function bindEvents() {
   if (copyS) copyS.addEventListener('click', () => copyToClipboard(rootEl.querySelector('#code-s').textContent, copyS));
   const dlS = rootEl.querySelector('#btn-dl-s');
   if (dlS) dlS.addEventListener('click', () => downloadTextFile('tollywood-songs.js', generateFullSongsFile()));
+
+  const copyP = rootEl.querySelector('#btn-copy-p');
+  if (copyP) copyP.addEventListener('click', () => copyToClipboard(rootEl.querySelector('#code-p').textContent, copyP));
+  const dlP = rootEl.querySelector('#btn-dl-p');
+  if (dlP) dlP.addEventListener('click', () => downloadTextFile('tollywood-posters.js', generateFullPostersFile()));
 
   const copyM = rootEl.querySelector('#btn-copy-m');
   if (copyM) copyM.addEventListener('click', () => copyToClipboard(rootEl.querySelector('#code-m').textContent, copyM));
@@ -1411,6 +1724,7 @@ function bindEvents() {
           includeInLiveGames: parsed.includeInLiveGames !== false,
           questions: Array.isArray(parsed.questions) ? parsed.questions : [],
           songs: Array.isArray(parsed.songs) ? parsed.songs : [],
+          posters: Array.isArray(parsed.posters) ? parsed.posters : [],
           movies: Array.isArray(parsed.movies) ? parsed.movies : [],
         };
         saveDevDrafts(drafts);

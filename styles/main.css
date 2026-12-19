@@ -1724,6 +1724,60 @@ button:focus-visible, input:focus-visible {
   }
 }
 
+/* Poster Blur Stage */
+.live-games-grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.poster-deck {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 18px 20px 20px;
+  margin-bottom: 22px;
+}
+
+.poster-frame {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 2 / 3;
+  margin: 0 auto;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #06090e;
+  border: 1px solid var(--border-mid);
+  box-shadow: var(--shadow-elevated);
+  display: grid;
+  place-items: center;
+  user-select: none;
+}
+
+.poster-blur-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  will-change: filter, transform;
+  transition: filter 420ms var(--ease-out), transform 420ms var(--ease-out);
+}
+
+.poster-placeholder {
+  padding: 24px 18px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.poster-placeholder.error {
+  color: #ffb3ba;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 860px) {
   .hero-marquee {
@@ -1738,6 +1792,7 @@ button:focus-visible, input:focus-visible {
   }
   .hof-layout,
   .live-games-grid,
+  .live-games-grid-3,
   .upcoming-grid,
   .config-row-2 {
     grid-template-columns: 1fr;
