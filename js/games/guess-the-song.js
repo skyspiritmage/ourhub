@@ -1,5 +1,7 @@
-// Guess the Song — Progressive Audio Preview + Lyric Fallback Movie Game
-// Uses Apple iTunes Search API (30s previews, country=IN) with seamless Romanized lyric fallback.
+// Guess the Song — Audio-First Movie Guessing Game (Non-MCQ Searchable Dropdown)
+// Plays progressive 30s audio previews via Apple iTunes Search API (JSONP for reliable
+// cross-origin playback in all browsers) with automatic lyric-hook fallback.
+// Simple scoring: Clue 1 (6s) = 300 pts · Clue 2 (15s) = 200 pts · Clue 3 (30s) = 100 pts.
 
 import { TOLLYWOOD_SONGS, SONG_CLUE_CONFIG } from '../data/tollywood-songs.js';
 import { TOLLYWOOD_MOVIES } from '../data/tollywood-movies.js';
@@ -17,6 +19,7 @@ import {
 } from '../sound.js';
 
 const previewCache = new Map(); // songId -> { url: string | null }
+let jsonpCounter = 0;
 
 function shuffleSongs(list) {
   const arr = [...list];
@@ -35,57 +38,27 @@ function escapeSongHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-function buildMovieDistractorPools() {
-  const byEra = { '90s': new Set(), '2000s': new Set(), '2010s+': new Set() };
-  const all = new Set();
+function normalizeText(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+}
 
-  for (const s of TOLLYWOOD_SONGS) {
-    if (byEra[s.era]) byEra[s.era].add(s.movie);
-    all.add(s.movie);
-  }
+// Unified sorted list of all Tollywood movies for the searchable dropdown
+function buildAllMoviesList() {
+  const map = new Map();
   for (const m of TOLLYWOOD_MOVIES) {
-    if (byEra[m.era]) byEra[m.era].add(m.title);
-    all.add(m.title);
+    const key = normalizeText(m.title);
+    if (!map.has(key)) map.set(key, m.title);
   }
-
-  return {
-    byEra: {
-      '90s': [...byEra['90s']],
-      '2000s': [...byEra['2000s']],
-      '2010s+': [...byEra['2010s+']],
-    },
-    all: [...all],
-  };
+  for (const s of TOLLYWOOD_SONGS) {
+    const key = normalizeText(s.movie);
+    if (!map.has(key)) map.set(key, s.movie);
+  }
+  return [...map.values()].sort((a, b) => a.localeCompare(b));
 }
 
-const DISTRACTOR_POOLS = buildMovieDistractorPools();
-
-function prepareSongRoundItem(song) {
-  const targetLower = song.movie.toLowerCase();
-  const eraCandidates = shuffleSongs(
-    (DISTRACTOR_POOLS.byEra[song.era] || []).filter((t) => t.toLowerCase() !== targetLower)
-  );
-  const distractors = eraCandidates.slice(0, 3);
-
-  if (distractors.length < 3) {
-    const used = new Set([targetLower, ...distractors.map((d) => d.toLowerCase())]);
-    const extras = shuffleSongs(DISTRACTOR_POOLS.all.filter((t) => !used.has(t.toLowerCase())));
-    while (distractors.length < 3 && extras.length > 0) {
-      distractors.push(extras.pop());
-    }
-  }
-
-  const options = shuffleSongs([
-    { text: song.movie, isCorrect: true },
-    ...distractors.map((text) => ({ text, isCorrect: false })),
-  ]);
-
-  return {
-    ...song,
-    shuffledOptions: options.map((o) => o.text),
-    correctIndex: options.findIndex((o) => o.isCorrect),
-  };
-}
+const ALL_MOVIES = buildAllMoviesList();
 
 function getFilteredSongPool(era) {
   const base = TOLLYWOOD_SONGS.filter((s) => era === 'all' || s.era === era);
@@ -98,42 +71,113 @@ function getFilteredSongPool(era) {
   };
 }
 
+// JSONP query against Apple iTunes Search API (avoids browser CORS issues with fetch)
+function queryItunesJsonp(term, country = 'IN') {
+  return new Promise((resolve) => {
+    if (typeof document === 'undefined') {
+      resolve([]);
+      return;
+    }
+
+    jsonpCounter += 1;
+    const cbName = `__marqueeItunesCb_${Date.now()}_${jsonpCounter}`;
+    const script = document.createElement('script');
+    let settled = false;
+
+    const cleanup = () => {
+      if (script.parentNode) script.parentNode.removeChild(script);
+      try {
+        delete window[cbName];
+      } catch {
+        window[cbName] = undefined;
+      }
+    };
+
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve([]);
+    }, 5000);
+
+    window[cbName] = (data) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cleanup();
+      resolve(Array.isArray(data && data.results) ? data.results : []);
+    };
+
+    script.onerror = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cleanup();
+      resolve([]);
+    };
+
+    const params = new URLSearchParams({
+      term,
+      media: 'music',
+      entity: 'song',
+      limit: '8',
+      callback: cbName,
+    });
+    if (country) params.set('country', country);
+
+    script.src = `https://itunes.apple.com/search?${params.toString()}`;
+    document.head.appendChild(script);
+  });
+}
+
+function pickBestPreview(results, song) {
+  if (!Array.isArray(results) || results.length === 0) return null;
+  const withAudio = results.filter((r) => r && r.previewUrl);
+  if (withAudio.length === 0) return null;
+
+  const songToken = normalizeText(song.songTitle).slice(0, 6);
+  const movieToken = normalizeText(song.movie).slice(0, 6);
+
+  const exactBoth = withAudio.find((r) => {
+    const t = normalizeText(r.trackName);
+    const c = normalizeText(r.collectionName);
+    return t.includes(songToken) && c.includes(movieToken);
+  });
+  if (exactBoth) return exactBoth.previewUrl;
+
+  const trackMatch = withAudio.find((r) => normalizeText(r.trackName).includes(songToken));
+  if (trackMatch) return trackMatch.previewUrl;
+
+  const movieMatch = withAudio.find((r) => normalizeText(r.collectionName).includes(movieToken));
+  if (movieMatch) return movieMatch.previewUrl;
+
+  return withAudio[0].previewUrl;
+}
+
 async function resolvePreviewUrl(song) {
   if (previewCache.has(song.id)) {
     return previewCache.get(song.id);
   }
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 4500);
+  const primaryTerm = song.itunesQuery || `${song.songTitle} ${song.movie}`;
+  let results = await queryItunesJsonp(primaryTerm, 'IN');
+  let url = pickBestPreview(results, song);
 
-  try {
-    const query = encodeURIComponent(song.itunesQuery || `${song.songTitle} ${song.movie}`);
-    const url = `https://itunes.apple.com/search?term=${query}&media=music&entity=song&country=IN&limit=5`;
-    const res = await fetch(url, { signal: controller.signal });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    const results = Array.isArray(data.results) ? data.results : [];
-
-    // Prefer a result whose trackName or collectionName matches our song/movie
-    const songKey = song.songTitle.toLowerCase().split(/\s+/)[0];
-    const match =
-      results.find(
-        (r) =>
-          r.previewUrl &&
-          ((r.trackName || '').toLowerCase().includes(songKey) ||
-            (r.collectionName || '').toLowerCase().includes(song.movie.toLowerCase().split(/\s+/)[0]))
-      ) || results.find((r) => r.previewUrl);
-
-    const resolved = { url: match ? match.previewUrl : null };
-    previewCache.set(song.id, resolved);
-    return resolved;
-  } catch {
-    const fallback = { url: null };
-    previewCache.set(song.id, fallback);
-    return fallback;
-  } finally {
-    clearTimeout(timeout);
+  // Fallback: try song title + movie on global iTunes catalog
+  if (!url) {
+    results = await queryItunesJsonp(`${song.songTitle} ${song.movie}`, 'US');
+    url = pickBestPreview(results, song);
   }
+
+  // Second fallback: song title + composer on IN catalog
+  if (!url && song.composer) {
+    results = await queryItunesJsonp(`${song.songTitle} ${song.composer}`, 'IN');
+    url = pickBestPreview(results, song);
+  }
+
+  const resolved = { url: url || null };
+  previewCache.set(song.id, resolved);
+  return resolved;
 }
 
 function getSongVerdict(accuracy) {
@@ -152,12 +196,12 @@ function getSongVerdict(accuracy) {
   if (accuracy >= 50) {
     return {
       title: 'Melody Buff',
-      sub: 'Solid rhythm! Queue another quick burst to push for Clue 1 hits.',
+      sub: 'Solid rhythm! Play another quick burst to nail more Clue 1 hits.',
     };
   }
   return {
     title: 'Soundcheck Warmup',
-    sub: 'Great warm-up — replay a round and unlock higher-point early guesses.',
+    sub: 'Nice warm-up — queue up another 5-song burst and build your ear.',
   };
 }
 
@@ -179,15 +223,24 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   let bestStreak = 0;
   let correctCount = 0;
   let firstClueHits = 0;
-  let answered = false;
-  let lastFeedback = null;
+  let roundDone = false;
+  let roundWon = false;
+  let wrongGuesses = [];
   let reviewLog = [];
   let lastResult = null;
 
-  // Audio playback state
-  let audioEl = null;
+  // Searchable dropdown state
+  let searchQuery = '';
+  let dropdownOpen = false;
+  let highlightedIdx = 0;
+
+  // Reusable audio element (primed on click so autoplay works smoothly)
+  const SILENT_WAV_URI =
+    'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+  let sharedAudio = null;
   let audioStatus = 'idle'; // idle | loading | ready | unavailable | silent
   let isPlayingAudio = false;
+  let autoplayBlocked = false;
   let audioProgressPct = 0;
   let audioLoadToken = 0;
   let lyricManuallyShown = false;
@@ -207,19 +260,14 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     activeScorePop = null;
   }
 
-  function showScoreFloat({ earned, isRight }) {
+  function showScoreFloat(earned) {
     clearScoreFloat();
-    if (!isRight) return;
+    if (!earned || earned <= 0) return;
 
     const pop = document.createElement('div');
     pop.className = 'score-float-pop correct';
     pop.setAttribute('aria-hidden', 'true');
-    const sub =
-      clueLevel === 1
-        ? `<span class="score-float-sub">Clue 1 Hit${streak >= 2 ? ` · 🔥 ${streak}` : ''}</span>`
-        : streak >= 2
-          ? `<span class="score-float-sub">🔥 ${streak} Streak</span>`
-          : '';
+    const sub = clueLevel === 1 ? `<span class="score-float-sub">Clue 1 Hit</span>` : '';
     pop.innerHTML = `<span class="score-float-value">+${earned} pts</span>${sub}`;
 
     document.body.appendChild(pop);
@@ -232,82 +280,15 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     }, 1200);
   }
 
-  function stopAudio() {
-    if (audioEl) {
-      try {
-        audioEl.pause();
-        audioEl.src = '';
-      } catch {
-        // Ignore cleanup errors
-      }
-      audioEl = null;
-    }
-    isPlayingAudio = false;
-    audioProgressPct = 0;
-  }
-
   function getMaxClipSeconds() {
+    if (roundDone) return 30;
     const clue = SONG_CLUE_CONFIG[clueLevel - 1] || SONG_CLUE_CONFIG[0];
-    return answered ? 30 : clue.durationSec;
+    return clue.durationSec;
   }
 
-  function syncAudioUI() {
-    const btn = container.querySelector('#btn-audio-play');
-    const fill = container.querySelector('#audio-progress-fill');
-    const label = container.querySelector('#audio-time-label');
-    const maxSec = getMaxClipSeconds();
-
-    if (btn) {
-      btn.setAttribute('aria-label', isPlayingAudio ? 'Pause clip' : 'Play clip');
-      btn.classList.toggle('playing', isPlayingAudio);
-      btn.innerHTML = isPlayingAudio
-        ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`
-        : `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`;
-    }
-    if (fill) {
-      fill.style.width = `${Math.min(100, Math.max(0, audioProgressPct))}%`;
-    }
-    if (label) {
-      const cur = audioEl ? Math.min(maxSec, audioEl.currentTime || 0) : 0;
-      label.textContent = `${Math.floor(cur)}s / ${maxSec}s`;
-    }
-  }
-
-  function toggleAudioPlayback(forceRestart = false) {
-    if (!audioEl || audioStatus !== 'ready') return;
-    if (isPlayingAudio && !forceRestart) {
-      audioEl.pause();
-      isPlayingAudio = false;
-      syncAudioUI();
-      return;
-    }
-
-    const maxSec = getMaxClipSeconds();
-    if (forceRestart || audioEl.currentTime >= maxSec - 0.15) {
-      audioEl.currentTime = 0;
-    }
-
-    const playPromise = audioEl.play();
-    if (playPromise && typeof playPromise.then === 'function') {
-      playPromise
-        .then(() => {
-          isPlayingAudio = true;
-          syncAudioUI();
-        })
-        .catch(() => {
-          // Browser autoplay policy blocked playback; user can tap Play manually
-          isPlayingAudio = false;
-          syncAudioUI();
-        });
-    } else {
-      isPlayingAudio = true;
-      syncAudioUI();
-    }
-  }
-
-  function attachAudioElement(previewUrl) {
-    stopAudio();
-    const audio = new Audio(previewUrl);
+  function ensureAudioElement() {
+    if (sharedAudio) return sharedAudio;
+    const audio = new Audio();
     audio.preload = 'auto';
     audio.addEventListener('timeupdate', () => {
       const maxSec = getMaxClipSeconds();
@@ -322,7 +303,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
             audioProgressPct = 0;
             syncAudioUI();
           }
-        }, 350);
+        }, 300);
         return;
       }
       audioProgressPct = (audio.currentTime / maxSec) * 100;
@@ -334,35 +315,162 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
       syncAudioUI();
     });
     audio.addEventListener('error', () => {
-      audioStatus = 'unavailable';
-      isPlayingAudio = false;
-      renderPlaying();
+      if (audio.src && audioStatus === 'ready') {
+        audioStatus = 'unavailable';
+        isPlayingAudio = false;
+        renderPlaying();
+      }
     });
-    audioEl = audio;
+    sharedAudio = audio;
+    return audio;
   }
 
-  function handleKeyDown(e) {
-    if (phase !== 'playing') return;
-    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  function stopAudio(resetSrc = false) {
+    if (sharedAudio) {
+      try {
+        if (sharedAudio.src !== SILENT_WAV_URI || resetSrc) {
+          sharedAudio.pause();
+        }
+        if (resetSrc) {
+          sharedAudio.removeAttribute('src');
+          sharedAudio.load();
+        }
+      } catch {
+        // Ignore cleanup errors
+      }
+    }
+    isPlayingAudio = false;
+    audioProgressPct = 0;
+  }
 
-    if (!answered && ['1', '2', '3', '4'].includes(e.key)) {
-      selectOption(Number(e.key) - 1);
-    } else if (e.key === ' ' && !answered && audioStatus === 'ready') {
-      e.preventDefault();
-      toggleAudioPlayback();
-    } else if (answered && e.key === 'Enter') {
-      e.preventDefault();
-      advanceSong();
+  function syncAudioUI() {
+    const btn = container.querySelector('#btn-audio-play');
+    const fill = container.querySelector('#audio-progress-fill');
+    const label = container.querySelector('#audio-time-label');
+    const eq = container.querySelector('#audio-eq');
+    const maxSec = getMaxClipSeconds();
+
+    if (btn) {
+      btn.setAttribute('aria-label', isPlayingAudio ? 'Pause song' : 'Play song');
+      btn.classList.toggle('playing', isPlayingAudio);
+      btn.classList.toggle('needs-play', !isPlayingAudio && autoplayBlocked);
+      btn.innerHTML = isPlayingAudio
+        ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`
+        : `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`;
+    }
+    if (eq) {
+      eq.classList.toggle('active', isPlayingAudio);
+    }
+    if (fill) {
+      fill.style.width = `${Math.min(100, Math.max(0, audioProgressPct))}%`;
+    }
+    if (label) {
+      const cur = sharedAudio ? Math.min(maxSec, sharedAudio.currentTime || 0) : 0;
+      label.textContent = `${Math.floor(cur)}s / ${maxSec}s`;
     }
   }
 
-  window.addEventListener('keydown', handleKeyDown);
+  function toggleAudioPlayback(forceRestart = false) {
+    if (!sharedAudio || audioStatus !== 'ready') return;
+    if (isPlayingAudio && !forceRestart) {
+      sharedAudio.pause();
+      isPlayingAudio = false;
+      syncAudioUI();
+      return;
+    }
+
+    const maxSec = getMaxClipSeconds();
+    if (forceRestart || sharedAudio.currentTime >= maxSec - 0.15) {
+      sharedAudio.currentTime = 0;
+    }
+
+    const playPromise = sharedAudio.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => {
+          autoplayBlocked = false;
+          isPlayingAudio = true;
+          syncAudioUI();
+        })
+        .catch(() => {
+          autoplayBlocked = true;
+          isPlayingAudio = false;
+          syncAudioUI();
+        });
+    } else {
+      autoplayBlocked = false;
+      isPlayingAudio = true;
+      syncAudioUI();
+    }
+  }
+
+  function getFilteredMovies(query) {
+    const blocked = new Set(wrongGuesses.map(normalizeText));
+    const available = ALL_MOVIES.filter((title) => !blocked.has(normalizeText(title)));
+    const q = normalizeText(query);
+    if (!q) return available;
+
+    const starts = [];
+    const contains = [];
+    for (const title of available) {
+      const norm = normalizeText(title);
+      if (norm.startsWith(q)) starts.push(title);
+      else if (norm.includes(q)) contains.push(title);
+    }
+    return [...starts, ...contains];
+  }
+
+  function findExactMovieMatch(query) {
+    const q = normalizeText(query);
+    if (!q) return null;
+    return ALL_MOVIES.find((title) => normalizeText(title) === q) || null;
+  }
+
+  function handleGlobalClick(e) {
+    if (phase !== 'playing' || !dropdownOpen) return;
+    const combo = container.querySelector('.movie-combo');
+    if (combo && !combo.contains(e.target)) {
+      dropdownOpen = false;
+      updateDropdownDOM();
+    }
+  }
+
+  function handleGlobalKeyDown(e) {
+    if (phase !== 'playing') return;
+    const isInput = e.target && e.target.id === 'movie-search-input';
+    if (roundDone && e.key === 'Enter') {
+      e.preventDefault();
+      advanceSong();
+      return;
+    }
+    if (!isInput && e.key === ' ' && audioStatus === 'ready') {
+      e.preventDefault();
+      toggleAudioPlayback();
+    }
+  }
+
+  document.addEventListener('click', handleGlobalClick);
+  window.addEventListener('keydown', handleGlobalKeyDown);
 
   function startRound() {
     playClick();
+    // Unlock audio element synchronously inside user click gesture
+    const audio = ensureAudioElement();
+    try {
+      audio.src = SILENT_WAV_URI;
+      const p = audio.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          if (audio.src === SILENT_WAV_URI) audio.pause();
+        }).catch(() => {});
+      }
+    } catch {
+      // Ignore unlock errors
+    }
+
     const { pool } = getFilteredSongPool(config.era);
     const count = Math.min(config.length, pool.length);
-    rounds = pool.slice(0, count).map(prepareSongRoundItem);
+    rounds = pool.slice(0, count);
 
     phase = 'playing';
     currentIndex = 0;
@@ -382,8 +490,13 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     stopAudio();
     clearScoreFloat();
     clueLevel = 1;
-    answered = false;
-    lastFeedback = null;
+    roundDone = false;
+    roundWon = false;
+    autoplayBlocked = false;
+    wrongGuesses = [];
+    searchQuery = '';
+    dropdownOpen = false;
+    highlightedIdx = 0;
     lyricManuallyShown = false;
 
     const song = rounds[currentIndex];
@@ -407,8 +520,10 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     if (token !== audioLoadToken || phase !== 'playing') return;
 
     if (url) {
+      const audio = ensureAudioElement();
+      audio.src = url;
+      audio.load();
       audioStatus = 'ready';
-      attachAudioElement(url);
       renderPlaying();
       toggleAudioPlayback(true);
     } else {
@@ -417,36 +532,66 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     }
   }
 
-  function unlockNextClue() {
-    if (answered || clueLevel >= 3) return;
+  function revealNextClueOrGiveUp() {
+    if (roundDone) return;
     playClick();
-    clueLevel += 1;
-    renderPlaying();
-    if (audioStatus === 'ready') {
-      toggleAudioPlayback(true);
+    if (clueLevel < 3) {
+      clueLevel += 1;
+      dropdownOpen = false;
+      renderPlaying();
+      if (audioStatus === 'ready') {
+        toggleAudioPlayback(true);
+      }
+    } else {
+      finishSingleSong(false, 'Skipped');
     }
   }
 
-  function selectOption(chosenIdx) {
-    if (answered) return;
-    answered = true;
-    if (audioEl && isPlayingAudio) {
-      audioEl.pause();
-      isPlayingAudio = false;
-    }
+  function submitMovieGuess(rawMovie) {
+    if (roundDone) return;
+    const matched = findExactMovieMatch(rawMovie);
+    if (!matched) return;
+    if (wrongGuesses.some((g) => normalizeText(g) === normalizeText(matched))) return;
 
     const song = rounds[currentIndex];
-    const isRight = chosenIdx === song.correctIndex;
+    const isRight = normalizeText(matched) === normalizeText(song.movie);
+
+    if (isRight) {
+      finishSingleSong(true, matched);
+    } else {
+      playWrong();
+      wrongGuesses.push(matched);
+      searchQuery = '';
+      dropdownOpen = false;
+      highlightedIdx = 0;
+
+      if (clueLevel < 3) {
+        clueLevel += 1;
+        renderPlaying();
+        if (audioStatus === 'ready') {
+          toggleAudioPlayback(true);
+        }
+      } else {
+        finishSingleSong(false, matched);
+      }
+    }
+  }
+
+  function finishSingleSong(won, finalGuess) {
+    roundDone = true;
+    roundWon = won;
+    dropdownOpen = false;
+
+    const song = rounds[currentIndex];
     const clueCfg = SONG_CLUE_CONFIG[clueLevel - 1] || SONG_CLUE_CONFIG[0];
     let earned = 0;
 
-    if (isRight) {
+    if (won) {
       streak += 1;
       bestStreak = Math.max(bestStreak, streak);
       correctCount += 1;
       if (clueLevel === 1) firstClueHits += 1;
-      const streakBonus = streak >= 2 ? Math.min(streak - 1, 4) * 25 : 0;
-      earned = clueCfg.points + streakBonus;
+      earned = clueCfg.points; // Simple fixed points: 300 / 200 / 100
       score += earned;
       playCorrect(streak);
     } else {
@@ -459,15 +604,14 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
       movie: song.movie,
       year: song.year,
       composer: song.composer,
-      chosen: song.shuffledOptions[chosenIdx],
-      status: isRight ? 'ok' : 'miss',
+      chosen: finalGuess,
+      status: won ? 'ok' : 'miss',
       clueUsed: clueLevel,
       earned,
     });
 
-    lastFeedback = { chosenIdx, isRight, earned };
     renderPlaying();
-    showScoreFloat({ earned, isRight });
+    if (won) showScoreFloat(earned);
   }
 
   function advanceSong() {
@@ -515,11 +659,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   }
 
   function getLobbySummary() {
-    const parts = [
-      `${config.length} songs`,
-      config.silentMode ? 'Lyrics only' : 'Audio + Lyric fallback',
-    ];
-    return parts.join(' · ');
+    return `${config.length} songs · ${config.silentMode ? 'Lyrics only' : 'Audio clips'}`;
   }
 
   function renderLobby() {
@@ -598,7 +738,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
             <button type="button" class="btn btn-primary btn-block" id="btn-start-song" ${available === 0 ? 'disabled' : ''}>
               Start Round
             </button>
-            <div class="lobby-hint">Guess the movie · Clue 1 = 300 pts · ${effectiveLen} of ${available} songs</div>
+            <div class="lobby-hint">Clue 1: 300 · Clue 2: 200 · Clue 3: 100 · ${effectiveLen} of ${available} songs</div>
           </div>
         </div>
       </div>
@@ -642,26 +782,89 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     container.querySelector('#btn-start-song').addEventListener('click', startRound);
   }
 
+  function updateDropdownDOM(scrollToActive = false) {
+    const listEl = container.querySelector('#movie-dropdown-list');
+    const submitBtn = container.querySelector('#btn-submit-guess');
+    if (submitBtn) {
+      submitBtn.disabled = !findExactMovieMatch(searchQuery);
+    }
+    if (!listEl) return;
+
+    if (!dropdownOpen) {
+      listEl.hidden = true;
+      return;
+    }
+
+    const matches = getFilteredMovies(searchQuery);
+    if (highlightedIdx >= matches.length) highlightedIdx = Math.max(0, matches.length - 1);
+
+    listEl.hidden = false;
+    if (matches.length === 0) {
+      listEl.innerHTML = `<div class="movie-dropdown-empty">No matching movies found</div>`;
+      return;
+    }
+
+    listEl.innerHTML = matches
+      .map(
+        (title, idx) => `
+      <button
+        type="button"
+        class="movie-option ${idx === highlightedIdx ? 'highlighted' : ''}"
+        data-movie-pick="${escapeSongHtml(title)}"
+      >
+        ${escapeSongHtml(title)}
+      </button>
+    `
+      )
+      .join('');
+
+    listEl.querySelectorAll('[data-movie-pick]').forEach((btn) => {
+      btn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        searchQuery = btn.dataset.moviePick;
+        dropdownOpen = false;
+        const inputEl = container.querySelector('#movie-search-input');
+        if (inputEl) inputEl.value = searchQuery;
+        updateDropdownDOM();
+      });
+    });
+
+    if (scrollToActive) {
+      const activeOpt = listEl.querySelector('.movie-option.highlighted');
+      if (activeOpt && typeof activeOpt.scrollIntoView === 'function') {
+        activeOpt.scrollIntoView({ block: 'nearest' });
+      }
+    }
+  }
+
   function renderPlaying() {
+    const prevInput = document.activeElement && document.activeElement.id === 'movie-search-input'
+      ? document.activeElement
+      : null;
+    const prevSelStart = prevInput ? prevInput.selectionStart : null;
+    const prevSelEnd = prevInput ? prevInput.selectionEnd : null;
+
     const song = rounds[currentIndex];
     const clueCfg = SONG_CLUE_CONFIG[clueLevel - 1] || SONG_CLUE_CONFIG[0];
     const nextClue = SONG_CLUE_CONFIG[clueLevel] || null;
-    const roundPct = Math.round(((currentIndex + (answered ? 1 : 0)) / rounds.length) * 100);
+    const roundPct = Math.round(((currentIndex + (roundDone ? 1 : 0)) / rounds.length) * 100);
     const maxSec = getMaxClipSeconds();
     const showLyric =
       audioStatus === 'silent' ||
       audioStatus === 'unavailable' ||
       lyricManuallyShown ||
       clueLevel >= 2 ||
-      answered;
+      roundDone;
 
     const hints = [];
-    if (clueLevel >= 2 || answered) {
+    if (clueLevel >= 2 || roundDone) {
       hints.push(`Music: ${song.composer}`);
     }
-    if (clueLevel >= 3 || answered) {
+    if (clueLevel >= 3 || roundDone) {
       hints.push(`${song.lead} · ${song.year}`);
     }
+
+    const canSubmit = !roundDone && Boolean(findExactMovieMatch(searchQuery));
 
     container.innerHTML = `
       <div class="quiz-shell">
@@ -669,7 +872,6 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
           <div class="quiz-hud">
             <span class="hud-progress">${currentIndex + 1} / ${rounds.length}</span>
             <div class="hud-group">
-              ${streak >= 2 ? `<span class="streak-inline">🔥 ${streak}</span>` : ''}
               <span class="hud-score">${score.toLocaleString()} pts</span>
             </div>
           </div>
@@ -682,14 +884,16 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
             <div class="song-deck-top">
               <span class="song-clue-tag">
                 ${
-                  answered
+                  roundDone
                     ? `♪ ${escapeSongHtml(song.songTitle)} (${song.year})`
                     : `Clue ${clueLevel} of 3 · ${clueCfg.points} pts`
                 }
               </span>
               ${
-                !answered && nextClue
-                  ? `<button type="button" class="text-action accent-link" id="btn-next-clue">More clue (${nextClue.points} pts) →</button>`
+                !roundDone
+                  ? `<button type="button" class="text-action accent-link" id="btn-next-clue">${
+                      nextClue ? `More clue (${nextClue.points} pts) →` : 'Give up'
+                    }</button>`
                   : ''
               }
             </div>
@@ -698,13 +902,16 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
               audioStatus === 'ready'
                 ? `
               <div class="audio-bar">
-                <button type="button" class="audio-play-btn ${isPlayingAudio ? 'playing' : ''}" id="btn-audio-play" aria-label="${isPlayingAudio ? 'Pause clip' : 'Play clip'}">
+                <button type="button" class="audio-play-btn ${isPlayingAudio ? 'playing' : ''}" id="btn-audio-play" aria-label="${isPlayingAudio ? 'Pause song' : 'Play song'}">
                   ${
                     isPlayingAudio
                       ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`
                       : `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`
                   }
                 </button>
+                <div class="eq-bars ${isPlayingAudio ? 'active' : ''}" id="audio-eq" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
                 <div class="audio-scrubber">
                   <div class="audio-scrubber-fill" id="audio-progress-fill" style="width: ${audioProgressPct}%"></div>
                 </div>
@@ -712,15 +919,17 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
               </div>
             `
                 : audioStatus === 'loading'
-                  ? `<div class="audio-status-line">Loading preview clip…</div>`
-                  : ''
+                  ? `<div class="audio-status-line">Loading song clip…</div>`
+                  : audioStatus === 'unavailable'
+                    ? `<div class="audio-status-line">Audio preview unavailable for this track — lyric clue shown below</div>`
+                    : ''
             }
 
             ${
               showLyric
                 ? `<blockquote class="song-lyric-line">“${escapeSongHtml(song.lyricHook)}”</blockquote>`
-                : !answered && audioStatus === 'ready'
-                  ? `<button type="button" class="text-action muted" id="btn-show-lyric" style="margin-top:8px;">Muted? Show lyric line</button>`
+                : !roundDone && audioStatus === 'ready'
+                  ? `<button type="button" class="text-action muted" id="btn-show-lyric" style="margin-top:10px;">Can’t hear audio? Show lyric</button>`
                   : ''
             }
 
@@ -731,33 +940,57 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
             }
           </div>
 
-          <h2 class="question-text song-prompt">Which movie is this song from?</h2>
+          ${
+            roundDone
+              ? `
+            <div class="song-reveal-banner ${roundWon ? 'correct' : 'wrong'}">
+              <div class="song-reveal-label">${roundWon ? 'Correct movie' : 'The movie was'}</div>
+              <div class="song-reveal-movie">${escapeSongHtml(song.movie)}</div>
+            </div>
+          `
+              : `
+            <h2 class="question-text song-prompt">Which movie is this song from?</h2>
 
-          <div class="options-grid">
-            ${song.shuffledOptions
-              .map((opt, idx) => {
-                let cls = 'option-btn';
-                if (lastFeedback) {
-                  if (idx === song.correctIndex) cls += ' correct';
-                  else if (idx === lastFeedback.chosenIdx && !lastFeedback.isRight) cls += ' wrong';
-                  else cls += ' dimmed';
-                }
-                return `
-                  <button type="button" class="${cls}" data-song-opt="${idx}" ${answered ? 'disabled' : ''}>
-                    <span class="option-key">${idx + 1}</span>
-                    <span>${escapeSongHtml(opt)}</span>
-                  </button>
-                `;
-              })
-              .join('')}
-          </div>
+            <div class="movie-combo">
+              <div class="movie-combo-bar">
+                <input
+                  type="text"
+                  id="movie-search-input"
+                  class="movie-combo-input"
+                  value="${escapeSongHtml(searchQuery)}"
+                  placeholder="Type or pick a movie (${ALL_MOVIES.length} movies)…"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="Search and select a Telugu movie"
+                />
+                <button type="button" class="movie-combo-chevron" id="btn-toggle-dropdown" aria-label="Toggle movie list">▾</button>
+                <button type="button" class="btn btn-primary movie-submit-btn" id="btn-submit-guess" ${canSubmit ? '' : 'disabled'}>
+                  Guess
+                </button>
+              </div>
+              <div class="movie-dropdown" id="movie-dropdown-list" hidden role="listbox"></div>
+            </div>
+
+            ${
+              wrongGuesses.length > 0
+                ? `
+              <div class="wrong-guesses-row">
+                ${wrongGuesses
+                  .map((g) => `<span class="guess-chip">✕ ${escapeSongHtml(g)}</span>`)
+                  .join('')}
+              </div>
+            `
+                : ''
+            }
+          `
+          }
 
           <div class="stage-footer">
             <div class="lifelines-bar">
               <button type="button" class="text-action muted" id="btn-song-quit">Quit</button>
             </div>
             ${
-              answered
+              roundDone
                 ? `
               <button type="button" class="btn btn-primary" id="btn-song-next">
                 ${currentIndex + 1 < rounds.length ? 'Next →' : 'Results →'}
@@ -776,7 +1009,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     }
 
     const nextClueBtn = container.querySelector('#btn-next-clue');
-    if (nextClueBtn) nextClueBtn.addEventListener('click', unlockNextClue);
+    if (nextClueBtn) nextClueBtn.addEventListener('click', revealNextClueOrGiveUp);
 
     const showLyricBtn = container.querySelector('#btn-show-lyric');
     if (showLyricBtn) {
@@ -787,26 +1020,98 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
       });
     }
 
-    container.querySelectorAll('[data-song-opt]').forEach((btn) => {
-      btn.addEventListener('click', () => selectOption(Number(btn.dataset.songOpt)));
-    });
+    const inputEl = container.querySelector('#movie-search-input');
+    const chevronBtn = container.querySelector('#btn-toggle-dropdown');
+    const submitBtn = container.querySelector('#btn-submit-guess');
+
+    if (inputEl) {
+      inputEl.addEventListener('focus', () => {
+        dropdownOpen = true;
+        updateDropdownDOM();
+      });
+      inputEl.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        dropdownOpen = true;
+        highlightedIdx = 0;
+        updateDropdownDOM();
+      });
+      inputEl.addEventListener('keydown', (e) => {
+        const matches = getFilteredMovies(searchQuery);
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          dropdownOpen = true;
+          if (matches.length > 0) {
+            highlightedIdx = (highlightedIdx + 1) % matches.length;
+          }
+          updateDropdownDOM(true);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          dropdownOpen = true;
+          if (matches.length > 0) {
+            highlightedIdx = (highlightedIdx - 1 + matches.length) % matches.length;
+          }
+          updateDropdownDOM(true);
+        } else if (e.key === 'Escape') {
+          dropdownOpen = false;
+          updateDropdownDOM();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          const exact = findExactMovieMatch(searchQuery);
+          if (exact) {
+            submitMovieGuess(exact);
+          } else if (dropdownOpen && matches[highlightedIdx]) {
+            searchQuery = matches[highlightedIdx];
+            inputEl.value = searchQuery;
+            dropdownOpen = false;
+            updateDropdownDOM();
+          }
+        }
+      });
+    }
+
+    if (chevronBtn) {
+      chevronBtn.addEventListener('click', () => {
+        dropdownOpen = !dropdownOpen;
+        updateDropdownDOM();
+        if (dropdownOpen && inputEl) inputEl.focus();
+      });
+    }
+
+    if (submitBtn) {
+      submitBtn.addEventListener('click', () => submitMovieGuess(searchQuery));
+    }
 
     const quitBtn = container.querySelector('#btn-song-quit');
     if (quitBtn) {
       quitBtn.addEventListener('click', () => {
         playClick();
-        stopAudio();
+        stopAudio(true);
         renderLobby();
       });
     }
 
     const nextBtn = container.querySelector('#btn-song-next');
     if (nextBtn) nextBtn.addEventListener('click', advanceSong);
+
+    if (prevInput && inputEl && !roundDone) {
+      inputEl.focus();
+      if (typeof prevSelStart === 'number' && typeof prevSelEnd === 'number') {
+        try {
+          inputEl.setSelectionRange(prevSelStart, prevSelEnd);
+        } catch {
+          // Ignore selection errors
+        }
+      }
+    }
+
+    if (dropdownOpen) updateDropdownDOM();
+    syncAudioUI();
   }
 
   function renderResults() {
     const { accuracy, total, newlyUnlocked } = lastResult;
     const verdict = getSongVerdict(accuracy);
+    const maxScore = total * 300;
 
     container.innerHTML = `
       <div class="quiz-shell">
@@ -820,19 +1125,19 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
           <div class="result-metrics">
             <div class="stat-tile highlight">
               <div class="stat-label">Score</div>
-              <div class="stat-value">${score.toLocaleString()}</div>
+              <div class="stat-value">${score} / ${maxScore}</div>
             </div>
             <div class="stat-tile">
-              <div class="stat-label">Accuracy</div>
-              <div class="stat-value">${accuracy}%</div>
+              <div class="stat-label">Correct</div>
+              <div class="stat-value">${correctCount} / ${total}</div>
             </div>
             <div class="stat-tile">
               <div class="stat-label">Clue 1 Hits</div>
               <div class="stat-value">${firstClueHits}</div>
             </div>
             <div class="stat-tile">
-              <div class="stat-label">Streak</div>
-              <div class="stat-value">${bestStreak}</div>
+              <div class="stat-label">Accuracy</div>
+              <div class="stat-value">${accuracy}%</div>
             </div>
           </div>
 
@@ -867,7 +1172,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
                   <div class="review-q">${i + 1}. ♪ ${escapeSongHtml(item.songTitle)} — ${escapeSongHtml(item.movie)} (${item.year})</div>
                   <div class="review-a">
                     ${escapeSongHtml(item.composer)} · Clue ${item.clueUsed}
-                    ${item.status === 'ok' ? ` · +${item.earned} pts` : ` · You picked: ${escapeSongHtml(item.chosen)}`}
+                    ${item.status === 'ok' ? ` · +${item.earned} pts` : ` · Missed`}
                   </div>
                 </div>
               `
@@ -913,9 +1218,10 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   return {
     destroy() {
       audioLoadToken += 1;
-      stopAudio();
+      stopAudio(true);
       clearScoreFloat();
-      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('click', handleGlobalClick);
+      window.removeEventListener('keydown', handleGlobalKeyDown);
     },
   };
 }

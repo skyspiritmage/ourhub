@@ -1355,6 +1355,61 @@ button:focus-visible, input:focus-visible {
   color: #0b0e13;
 }
 
+.audio-play-btn.needs-play {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 4px rgba(232, 122, 46, 0.22);
+  animation: audioPlayPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes audioPlayPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(232, 122, 46, 0.38);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(232, 122, 46, 0);
+  }
+}
+
+.eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.eq-bars span {
+  width: 3px;
+  height: 5px;
+  border-radius: 2px;
+  background: var(--text-muted);
+  opacity: 0.45;
+  transition: height var(--t-fast), background var(--t-fast), opacity var(--t-fast);
+}
+
+.eq-bars.active span {
+  background: var(--orange-bright);
+  opacity: 1;
+  animation: eqBounce 0.72s ease-in-out infinite;
+}
+
+.eq-bars.active span:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.eq-bars.active span:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes eqBounce {
+  0%, 100% {
+    height: 4px;
+  }
+  50% {
+    height: 15px;
+  }
+}
+
 .audio-scrubber {
   flex: 1;
   height: 5px;
@@ -1412,6 +1467,182 @@ button:focus-visible, input:focus-visible {
   font-size: clamp(1.08rem, 2vw, 1.26rem);
 }
 
+/* Searchable All-Movies Dropdown Combobox */
+.movie-combo {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+.movie-combo-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.movie-combo-input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-mid);
+  color: var(--text-primary);
+  font-size: 0.96rem;
+  font-weight: 500;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast), background var(--t-fast);
+}
+
+.movie-combo-input::placeholder {
+  color: var(--text-muted);
+}
+
+.movie-combo-input:focus {
+  outline: none;
+  border-color: var(--blue);
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 3px var(--blue-dim);
+}
+
+.movie-combo-chevron {
+  width: 44px;
+  height: 46px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-mid);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  transition: border-color var(--t-fast), color var(--t-fast), background var(--t-fast);
+}
+
+.movie-combo-chevron:hover {
+  border-color: var(--border-blue);
+  color: var(--text-primary);
+  background: var(--bg-surface-hover);
+}
+
+.movie-submit-btn {
+  height: 46px;
+  padding: 0 22px;
+  flex-shrink: 0;
+}
+
+.movie-submit-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.movie-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: 256px;
+  overflow-y: auto;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-elevated);
+  padding: 6px;
+}
+
+.movie-dropdown[hidden] {
+  display: none;
+}
+
+.movie-option {
+  width: 100%;
+  display: block;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: background var(--t-fast), color var(--t-fast);
+}
+
+.movie-option:hover,
+.movie-option.highlighted {
+  background: var(--blue-dim);
+  color: #ffffff;
+}
+
+.movie-dropdown-empty {
+  padding: 14px 12px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.wrong-guesses-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.guess-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--danger-dim);
+  border: 1px solid rgba(223, 79, 92, 0.42);
+  color: #ffb3ba;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.song-reveal-banner {
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  margin-bottom: 22px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+}
+
+.song-reveal-banner.correct {
+  background: var(--success-dim);
+  border-color: var(--success);
+}
+
+.song-reveal-banner.wrong {
+  background: var(--danger-dim);
+  border-color: var(--danger);
+}
+
+.song-reveal-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.song-reveal-banner.correct .song-reveal-label {
+  color: #7ee2ae;
+}
+
+.song-reveal-banner.wrong .song-reveal-label {
+  color: #ff9aa3;
+}
+
+.song-reveal-movie {
+  font-size: clamp(1.2rem, 2.4vw, 1.48rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 860px) {
   .hero-marquee {
@@ -1451,5 +1682,17 @@ button:focus-visible, input:focus-visible {
   }
   .main-container {
     padding: 24px 16px 56px;
+  }
+}
+
+@media (max-width: 480px) {
+  .movie-combo-bar {
+    flex-wrap: wrap;
+  }
+  .movie-combo-input {
+    flex: 1 1 calc(100% - 54px);
+  }
+  .movie-submit-btn {
+    width: 100%;
   }
 }

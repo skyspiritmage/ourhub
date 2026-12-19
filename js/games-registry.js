@@ -23,8 +23,8 @@ export const GAMES_REGISTRY = [
     title: 'Guess the Song',
     status: 'live',
     eraLabel: '1990s – Present',
-    tagline: 'Hear a 6-second clip or lyric hook and name the Telugu movie in 3 progressive clues.',
-    tags: ['5-Song Burst', '30s Audio Previews', 'Progressive Clues'],
+    tagline: 'Play a song clip and type or pick the Telugu movie from the searchable dropdown — 300 / 200 / 100 pts.',
+    tags: ['Audio Previews', 'Searchable Dropdown', '300/200/100 Scoring'],
     baseVotes: 189,
   },
   {
