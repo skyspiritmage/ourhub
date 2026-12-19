@@ -151,9 +151,9 @@ function renderHub() {
             <span class="section-meta">5-song burst</span>
           </div>
           <h3>Guess the Song</h3>
-          <p>Play a song clip and search the movie dropdown — 3 clues with simple 100 / 50 / 10 scoring.</p>
+          <p>Hear a 5s clip and pick the movie from 1,900+ Telugu films — seamless 5 / 4 / 3 / 2 / 1 point clues.</p>
           <div class="live-card-foot">
-            <span class="section-meta">${TOLLYWOOD_SONGS.length} tracks · Searchable Dropdown</span>
+            <span class="section-meta">${TOLLYWOOD_SONGS.length} tracks · 5-Step Audio Clues</span>
             <button type="button" class="btn btn-primary btn-sm" data-launch="tollywood-beat-drop">Play →</button>
           </div>
         </article>
@@ -450,6 +450,14 @@ saveProfileBtn.addEventListener('click', () => {
 nicknameInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') saveProfileBtn.click();
   if (e.key === 'Escape') closeProfileModal();
+});
+
+// Discreet internal developer shortcut: Ctrl+Shift+D (or Cmd+Shift+D) opens Data Studio
+window.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'd') {
+    e.preventDefault();
+    window.location.href = 'dev-tool.html';
+  }
 });
 
 // Boot
