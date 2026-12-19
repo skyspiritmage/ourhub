@@ -21,10 +21,10 @@ export const GAMES_REGISTRY = [
   {
     id: 'tollywood-beat-drop',
     title: 'Guess the Song',
-    status: 'coming_soon',
-    eraLabel: 'In Production',
-    tagline: 'Identify classic tracks from lyric and composer clues.',
-    tags: ['Music Trivia', 'Audio Clues'],
+    status: 'live',
+    eraLabel: '1990s – Present',
+    tagline: 'Hear a 6-second clip or lyric hook and name the Telugu movie in 3 progressive clues.',
+    tags: ['5-Song Burst', '30s Audio Previews', 'Progressive Clues'],
     baseVotes: 189,
   },
   {

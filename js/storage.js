@@ -50,6 +50,30 @@ export const BADGE_CATALOG = [
     icon: '👑',
     desc: 'Score 2,000+ points in a single Tollywood Quiz round.',
   },
+  {
+    id: 'first_encore',
+    name: 'First Encore',
+    icon: '🎧',
+    desc: 'Complete your first Guess the Song round.',
+  },
+  {
+    id: 'golden_ear',
+    name: 'Golden Ear',
+    icon: '✨',
+    desc: 'Score 80%+ accuracy in a Guess the Song round.',
+  },
+  {
+    id: 'first_clue_ace',
+    name: 'First-Clue Ace',
+    icon: '🎯',
+    desc: 'Guess 3 or more movies on Clue 1 in a single song round.',
+  },
+  {
+    id: 'melody_maestro',
+    name: 'Melody Maestro',
+    icon: '🎼',
+    desc: 'Score 1,200+ points in a Guess the Song round.',
+  },
 ];
 
 function defaultState() {
@@ -73,6 +97,7 @@ function defaultState() {
     },
     votedGames: [],
     seenQuestionIds: [],
+    seenSongIds: [],
   };
 }
 
@@ -211,4 +236,76 @@ export function markQuestionsSeen(ids, maxKeep = 450) {
   state.seenQuestionIds = next.slice(-maxKeep);
   saveState(state);
 }
+
+export function getSeenSongIds() {
+  const state = loadState();
+  return Array.isArray(state.seenSongIds) ? state.seenSongIds : [];
+}
+
+export function markSongsSeen(ids, maxKeep = 45) {
+  if (!Array.isArray(ids) || ids.length === 0) return;
+  const state = loadState();
+  const existing = Array.isArray(state.seenSongIds) ? state.seenSongIds : [];
+  const next = [...existing.filter((id) => !ids.includes(id)), ...ids];
+  state.seenSongIds = next.slice(-maxKeep);
+  saveState(state);
+}
+
+export function recordSongGameResult(result) {
+  const state = loadState();
+  const {
+    score,
+    accuracy,
+    era,
+    correct,
+    total,
+    bestStreak,
+    firstClueHits,
+  } = result;
+
+  state.stats.gamesPlayed += 1;
+  state.stats.totalCorrect += correct;
+  state.stats.totalAnswered += total;
+  state.stats.bestScore = Math.max(state.stats.bestScore, score);
+  state.stats.bestStreak = Math.max(state.stats.bestStreak, bestStreak);
+  state.stats.categoryCorrect.music = (state.stats.categoryCorrect.music || 0) + correct;
+
+  const entry = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    gameId: 'tollywood-beat-drop',
+    nickname: state.nickname,
+    score,
+    accuracy,
+    difficulty: 'song',
+    era,
+    correct,
+    total,
+    bestStreak,
+    firstClueHits,
+    date: new Date().toISOString(),
+  };
+
+  state.highScores.push(entry);
+  state.highScores.sort((a, b) => b.score - a.score || b.accuracy - a.accuracy);
+  state.highScores = state.highScores.slice(0, 40);
+
+  const newlyUnlocked = [];
+  const grant = (id) => {
+    if (!state.badges.includes(id)) {
+      state.badges.push(id);
+      const badge = BADGE_CATALOG.find((b) => b.id === id);
+      if (badge) newlyUnlocked.push(badge);
+    }
+  };
+
+  grant('first_encore');
+  if (accuracy >= 80) grant('golden_ear');
+  if (firstClueHits >= 3) grant('first_clue_ace');
+  if (score >= 1200) grant('melody_maestro');
+  if (state.stats.categoryCorrect.music >= 5) grant('sangeetha_samrat');
+
+  saveState(state);
+  return { state, newlyUnlocked, entry };
+}
+
 
