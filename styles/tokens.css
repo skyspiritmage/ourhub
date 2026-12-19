@@ -1,53 +1,59 @@
-/* Cinema Marquee Design Tokens */
+/* Midnight Slate Design Tokens — Black, Cool Grey, Deep Blue & Burnt Orange */
 :root {
-  /* Surfaces — deep velvet theater dark */
-  --bg-obsidian: #0c090a;
-  --bg-velvet: #151012;
-  --bg-surface: #1e1619;
-  --bg-surface-hover: #281d21;
-  --bg-elevated: #2c2024;
+  /* Surfaces — obsidian black & deep blue-slate */
+  --bg-obsidian: #070a0f;
+  --bg-panel: #0d121a;
+  --bg-surface: #131a26;
+  --bg-surface-hover: #1a2333;
+  --bg-elevated: #1e293b;
 
-  /* Typography colors */
-  --text-ivory: #f6efe4;
-  --text-warm: #d4c8bc;
-  --text-muted: #9b8e84;
+  /* Typography colors — crisp alabaster & cool slate greys */
+  --text-primary: #f1f5f9;
+  --text-secondary: #9aa8bc;
+  --text-muted: #64748b;
 
-  /* Cinema Marquee Accents */
-  --gold: #dfa643;
-  --gold-bright: #f2cb7c;
-  --gold-dim: rgba(223, 166, 67, 0.16);
-  --crimson: #c42b38;
-  --crimson-deep: #921b26;
-  --crimson-dim: rgba(196, 43, 56, 0.18);
+  /* Primary Structural Accent — refined steel & cobalt blue */
+  --blue: #3b82f6;
+  --blue-soft: #60a5fa;
+  --blue-deep: #1d4ed8;
+  --blue-dim: rgba(59, 130, 246, 0.14);
+  --blue-glow: rgba(59, 130, 246, 0.22);
+
+  /* Surgical Warm Accent — classy burnt orange */
+  --orange: #e87a2e;
+  --orange-bright: #f59b52;
+  --orange-deep: #c9621d;
+  --orange-dim: rgba(232, 122, 46, 0.14);
 
   /* Semantic feedback */
-  --success: #2f9e66;
-  --success-dim: rgba(47, 158, 102, 0.16);
-  --danger: #d9414e;
-  --danger-dim: rgba(217, 65, 78, 0.16);
+  --success: #2ea86f;
+  --success-dim: rgba(46, 168, 111, 0.14);
+  --danger: #df4f5c;
+  --danger-dim: rgba(223, 79, 92, 0.14);
 
   /* Hairlines & borders */
-  --border-subtle: rgba(246, 239, 228, 0.08);
-  --border-brass: rgba(223, 166, 67, 0.24);
-  --border-brass-strong: rgba(223, 166, 67, 0.48);
+  --border-subtle: rgba(148, 174, 210, 0.1);
+  --border-mid: rgba(148, 174, 210, 0.2);
+  --border-blue: rgba(96, 165, 250, 0.36);
+  --border-orange: rgba(232, 122, 46, 0.42);
 
   /* Typography */
-  --font-display: 'Cinzel', 'Georgia', 'Palatino Linotype', serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Spacing & Radius */
-  --radius-sm: 6px;
+  --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 18px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
 
   /* Shadows */
-  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --shadow-elevated: 0 20px 48px rgba(0, 0, 0, 0.6);
+  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.38);
+  --shadow-elevated: 0 18px 48px rgba(0, 0, 0, 0.55);
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --t-fast: 160ms;
-  --t-med: 260ms;
+  --t-fast: 150ms;
+  --t-med: 240ms;
 }

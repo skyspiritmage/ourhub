@@ -8,7 +8,11 @@ import {
 } from './storage.js';
 import { setSoundEnabled, playClick } from './sound.js';
 import { createTollywoodQuiz } from './games/tollywood-quiz.js';
-import { DIFFICULTY_CONFIG, ERA_LABELS } from './data/tollywood-questions.js';
+import {
+  TOLLYWOOD_QUESTIONS,
+  DIFFICULTY_CONFIG,
+  ERA_LABELS,
+} from './data/tollywood-questions.js';
 
 function escapeHtml(str) {
   return String(str)
@@ -91,95 +95,70 @@ function navigateToHof() {
 }
 
 function renderHub() {
-  const { stats, badges, votedGames } = appState;
+  const { stats, votedGames } = appState;
   const accuracy =
     stats.totalAnswered > 0 ? Math.round((stats.totalCorrect / stats.totalAnswered) * 100) : 0;
+  const upcomingGames = GAMES_REGISTRY.filter((g) => g.status !== 'live');
 
   rootEl.innerHTML = `
-    <section class="hero-marquee" aria-label="Featured Premiere">
+    <section class="hero-marquee" aria-label="Featured Game">
       <div class="hero-copy">
-        <div class="eyebrow-label">Now Showing · Premier Feature</div>
-        <h1 class="hero-title">Marquee Arcade</h1>
+        <div class="eyebrow-label">Now Playing</div>
+        <h1 class="hero-title">Tollywood Quiz</h1>
         <p class="hero-desc">
-          Your cinema-inspired game hub. Step under the theater lights and test your knowledge in our debut headline game —
-          <strong>Tollywood Quiz (1990s–Present)</strong> — featuring classic dialogues, soundtracks, and blockbuster trivia.
+          Telugu cinema trivia from the 1990s to today — movies, soundtracks, and iconic dialogues.
         </p>
+        <div class="hero-meta-line">
+          ${
+            stats.gamesPlayed > 0
+              ? `<span>Best <strong>${stats.bestScore.toLocaleString()}</strong></span><span>·</span><span><strong>${stats.gamesPlayed}</strong> rounds</span><span>·</span><span><strong>${accuracy}%</strong> accuracy</span>`
+              : `<span><strong>${TOLLYWOOD_QUESTIONS.length}</strong> questions</span><span>·</span><span>1990s – Present</span>`
+          }
+        </div>
         <div class="hero-actions">
           <button type="button" class="btn btn-primary" id="hero-play-tollywood">
-            Play Tollywood Quiz
+            Play Quiz
           </button>
           <button type="button" class="btn btn-secondary" id="hero-open-hof">
-            Hall of Fame &amp; Badges
+            Hall of Fame
           </button>
         </div>
       </div>
       <div class="hero-art">
-        <img src="assets/tollywood-marquee.jpg" alt="Cinema Marquee artwork with warm brass film reel and theater lights" />
+        <img src="assets/tollywood-marquee.jpg" alt="Cinema marquee artwork" />
       </div>
     </section>
 
-    <section class="stats-strip" aria-label="Your Career Stats">
-      <div class="stat-tile">
-        <div class="stat-label">Best Score</div>
-        <div class="stat-value">${stats.bestScore.toLocaleString()}</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-label">Rounds Played</div>
-        <div class="stat-value">${stats.gamesPlayed}</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-label">Career Accuracy</div>
-        <div class="stat-value">${accuracy}%</div>
-      </div>
-      <div class="stat-tile">
-        <div class="stat-label">Badges Unlocked</div>
-        <div class="stat-value">${badges.length} / ${BADGE_CATALOG.length}</div>
-      </div>
-    </section>
-
-    <section aria-label="Game Hub Catalog">
+    <section aria-label="Upcoming Games">
       <div class="section-head">
-        <h2 class="section-title">Game Lineup</h2>
-        <span class="section-meta">1 Live · ${GAMES_REGISTRY.length - 1} Coming Soon</span>
+        <h2 class="section-title">Coming Soon</h2>
+        <span class="section-meta">Vote for what launches next</span>
       </div>
 
-      <div class="games-grid">
-        ${GAMES_REGISTRY.map((game) => {
-          const isLive = game.status === 'live';
-          const isVoted = votedGames.includes(game.id);
-          const voteCount = game.baseVotes + (isVoted ? 1 : 0);
+      <div class="upcoming-grid">
+        ${upcomingGames
+          .map((game) => {
+            const isVoted = votedGames.includes(game.id);
+            const voteCount = game.baseVotes + (isVoted ? 1 : 0);
 
-          return `
-            <article class="game-card ${isLive ? 'live' : 'coming-soon'}">
-              <div class="card-top">
-                <span class="status-tag ${isLive ? 'now-showing' : 'upcoming'}">
-                  ${isLive ? 'Now Showing' : 'Coming Soon'}
-                </span>
-                <span class="card-era">${escapeHtml(game.eraLabel)}</span>
-              </div>
-              <h3>${escapeHtml(game.title)}</h3>
-              <p>${escapeHtml(game.tagline)}</p>
-              <div class="tag-row">
-                ${game.tags.map((t) => `<span class="meta-chip">${escapeHtml(t)}</span>`).join('')}
-              </div>
-              <div class="card-footer">
-                ${
-                  isLive
-                    ? `
-                  <span class="card-best">High Score: <strong>${stats.bestScore.toLocaleString()}</strong></span>
-                  <button type="button" class="btn btn-crimson" data-launch="${game.id}">Play Now →</button>
-                `
-                    : `
-                  <span class="card-best">Fan waitlist</span>
-                  <button type="button" class="vote-btn ${isVoted ? 'voted' : ''}" data-vote="${game.id}">
-                    ${isVoted ? '★ Voted' : '☆ Vote Next'} · ${voteCount}
-                  </button>
-                `
-                }
-              </div>
-            </article>
-          `;
-        }).join('')}
+            return `
+              <article class="upcoming-card">
+                <div class="upcoming-info">
+                  <h3>${escapeHtml(game.title)}</h3>
+                  <p>${escapeHtml(game.tagline)}</p>
+                </div>
+                <button
+                  type="button"
+                  class="vote-btn ${isVoted ? 'voted' : ''}"
+                  data-vote="${game.id}"
+                  aria-label="Vote for ${escapeHtml(game.title)}"
+                >
+                  ${isVoted ? '★' : '☆'} ${voteCount}
+                </button>
+              </article>
+            `;
+          })
+          .join('')}
       </div>
     </section>
   `;
@@ -194,13 +173,6 @@ function renderHub() {
     navigateToHof();
   });
 
-  rootEl.querySelectorAll('[data-launch]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      playClick();
-      launchGame(btn.dataset.launch);
-    });
-  });
-
   rootEl.querySelectorAll('[data-vote]').forEach((btn) => {
     btn.addEventListener('click', () => {
       playClick();
@@ -211,24 +183,46 @@ function renderHub() {
 }
 
 function renderHof() {
+  const { stats, badges } = appState;
+  const accuracy =
+    stats.totalAnswered > 0 ? Math.round((stats.totalCorrect / stats.totalAnswered) * 100) : 0;
   const filteredScores = appState.highScores.filter(
     (s) => hofFilter === 'all' || s.difficulty === hofFilter
   );
 
   rootEl.innerHTML = `
-    <div class="section-head" style="margin-bottom: 24px;">
+    <div class="section-head" style="margin-bottom: 22px;">
       <div>
-        <div class="eyebrow-label">Box Office Records</div>
-        <h1 class="section-title" style="font-size:1.75rem;">Hall of Fame &amp; Badges</h1>
+        <div class="eyebrow-label">Records</div>
+        <h1 class="section-title" style="font-size:1.55rem; margin-top:4px;">Hall of Fame</h1>
       </div>
-      <button type="button" class="btn btn-ghost" id="btn-hof-back">← Back to Hub</button>
+      <button type="button" class="btn btn-ghost" id="btn-hof-back">← Hub</button>
     </div>
+
+    <section class="stats-strip" aria-label="Career Stats">
+      <div class="stat-tile highlight">
+        <div class="stat-label">Best Score</div>
+        <div class="stat-value">${stats.bestScore.toLocaleString()}</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Rounds</div>
+        <div class="stat-value">${stats.gamesPlayed}</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Accuracy</div>
+        <div class="stat-value">${accuracy}%</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-label">Badges</div>
+        <div class="stat-value">${badges.length} / ${BADGE_CATALOG.length}</div>
+      </div>
+    </section>
 
     <div class="hof-layout">
       <section class="panel-card">
         <div class="section-head">
-          <h2 class="section-title">Local High Scores</h2>
-          <span class="section-meta">Saved in browser</span>
+          <h2 class="section-title">High Scores</h2>
+          <span class="section-meta">Local browser history</span>
         </div>
 
         <div class="pill-selector" style="margin-bottom: 16px;">

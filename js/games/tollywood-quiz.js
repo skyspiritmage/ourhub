@@ -105,6 +105,8 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
   };
 
   let phase = 'lobby'; // lobby | playing | results
+  let showCustomize = false;
+  let showReview = false;
   let questions = [];
   let currentIndex = 0;
   let score = 0;
@@ -401,110 +403,119 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
     renderResults();
   }
 
-  function getDifficultySpec(d) {
-    const timePart = config.timerEnabled ? `${d.timer}s timer + speed bonus` : 'No timer';
-    return `${timePart} · ${d.fiftyFifty}× 50:50 · ${d.skips}× Skip`;
+  function getLobbySummary() {
+    const parts = [
+      `${config.length} questions`,
+      config.timerEnabled ? `${DIFFICULTY_CONFIG[config.difficulty].timer}s timer` : 'Untimed',
+    ];
+    if (config.era !== 'all') parts.push(ERA_LABELS[config.era] || config.era);
+    if (config.category !== 'all') parts.push(CATEGORY_LABELS[config.category] || config.category);
+    return parts.join(' · ');
   }
 
   function renderLobby() {
     clearTimer();
     clearScoreFloat();
     phase = 'lobby';
-    const { pool, freshCount } = getFilteredPool(config);
+    showReview = false;
+    const { pool } = getFilteredPool(config);
     const available = pool.length;
     const effectiveLen = Math.min(config.length, available);
 
     container.innerHTML = `
       <div class="quiz-shell">
-        <div class="panel-card">
+        <div class="panel-card lobby-card">
           <div class="lobby-header">
-            <div>
-              <div class="eyebrow-label">Now Showing · Game #01</div>
-              <h1>Tollywood Quiz</h1>
-            </div>
-            <button type="button" class="btn btn-ghost" id="btn-quiz-back">← Back to Hub</button>
+            <h1>Tollywood Quiz</h1>
+            <button type="button" class="text-action" id="btn-quiz-back">← Hub</button>
           </div>
 
-          <div class="config-group">
-            <span class="config-label">1. Timer Mode</span>
-            <div class="pill-selector">
-              <button type="button" class="choice-pill ${!config.timerEnabled ? 'selected' : ''}" data-timer="off">
-                No Timer (Relaxed Mode)
+          <div class="mode-segment" role="radiogroup" aria-label="Difficulty">
+            ${Object.values(DIFFICULTY_CONFIG)
+              .map(
+                (d) => `
+              <button
+                type="button"
+                class="mode-seg-btn ${config.difficulty === d.id ? 'selected' : ''}"
+                data-diff="${d.id}"
+                aria-pressed="${config.difficulty === d.id}"
+              >
+                ${escapeHtml(d.id === 'mass' ? 'Mass' : d.label)}
               </button>
-              <button type="button" class="choice-pill ${config.timerEnabled ? 'selected' : ''}" data-timer="on">
-                Timed Challenge (+Speed Bonus)
-              </button>
-            </div>
+            `
+              )
+              .join('')}
           </div>
 
-          <div class="config-group">
-            <span class="config-label">2. Select Difficulty</span>
-            <div class="difficulty-grid">
-              ${Object.values(DIFFICULTY_CONFIG)
-                .map(
-                  (d) => `
-                <button type="button" class="diff-card ${config.difficulty === d.id ? 'selected' : ''}" data-diff="${d.id}">
-                  <div class="diff-name">${escapeHtml(d.label)}</div>
-                  <div class="diff-spec">${escapeHtml(getDifficultySpec(d))}</div>
-                </button>
-              `
-                )
-                .join('')}
-            </div>
-          </div>
-
-          <div class="config-group">
-            <span class="config-label">3. Cinema Era (1990s Onward)</span>
-            <div class="pill-selector">
-              ${Object.entries(ERA_LABELS)
-                .map(
-                  ([key, label]) => `
-                <button type="button" class="choice-pill ${config.era === key ? 'selected' : ''}" data-era="${key}">
-                  ${escapeHtml(label)}
-                </button>
-              `
-                )
-                .join('')}
-            </div>
-          </div>
-
-          <div class="config-group">
-            <span class="config-label">4. Category Focus</span>
-            <div class="pill-selector">
-              ${Object.entries(CATEGORY_LABELS)
-                .map(
-                  ([key, label]) => `
-                <button type="button" class="choice-pill ${config.category === key ? 'selected' : ''}" data-cat="${key}">
-                  ${escapeHtml(label)}
-                </button>
-              `
-                )
-                .join('')}
-            </div>
-          </div>
-
-          <div class="config-group">
-            <span class="config-label">5. Round Length</span>
-            <div class="pill-selector">
-              ${[8, 10, 15, 20]
-                .map(
-                  (len) => `
-                <button type="button" class="choice-pill ${config.length === len ? 'selected' : ''}" data-len="${len}">
-                  ${len} Questions
-                </button>
-              `
-                )
-                .join('')}
-            </div>
-          </div>
-
-          <div class="lobby-footer">
-            <div class="pool-info">
-              Matching reel: <strong>${available}</strong> questions (${freshCount} fresh) · Playing <strong>${effectiveLen}</strong>
-            </div>
-            <button type="button" class="btn btn-primary" id="btn-start-quiz" ${available === 0 ? 'disabled' : ''}>
-              Roll the Reel · Start Quiz
+          <div class="lobby-summary-row">
+            <span class="lobby-summary-text">${escapeHtml(getLobbySummary())}</span>
+            <button type="button" class="text-action" id="btn-toggle-customize" aria-expanded="${showCustomize}">
+              ${showCustomize ? 'Hide options ▴' : 'Customize ▾'}
             </button>
+          </div>
+
+          ${
+            showCustomize
+              ? `
+            <div class="customize-drawer">
+              <div class="config-row-2">
+                <div class="config-group">
+                  <span class="config-label">Timer</span>
+                  <div class="pill-selector">
+                    <button type="button" class="choice-pill ${!config.timerEnabled ? 'selected' : ''}" data-timer="off">Untimed</button>
+                    <button type="button" class="choice-pill ${config.timerEnabled ? 'selected' : ''}" data-timer="on">Timed</button>
+                  </div>
+                </div>
+
+                <div class="config-group">
+                  <span class="config-label">Questions</span>
+                  <div class="pill-selector">
+                    ${[8, 10, 15, 20]
+                      .map(
+                        (len) => `
+                      <button type="button" class="choice-pill ${config.length === len ? 'selected' : ''}" data-len="${len}">${len}</button>
+                    `
+                      )
+                      .join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div class="config-group">
+                <span class="config-label">Era</span>
+                <div class="pill-selector">
+                  ${Object.entries(ERA_LABELS)
+                    .map(
+                      ([key, label]) => `
+                    <button type="button" class="choice-pill ${config.era === key ? 'selected' : ''}" data-era="${key}">${escapeHtml(label)}</button>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+
+              <div class="config-group" style="margin-bottom:0;">
+                <span class="config-label">Topic</span>
+                <div class="pill-selector">
+                  ${Object.entries(CATEGORY_LABELS)
+                    .map(
+                      ([key, label]) => `
+                    <button type="button" class="choice-pill ${config.category === key ? 'selected' : ''}" data-cat="${key}">${escapeHtml(label)}</button>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+            </div>
+          `
+              : ''
+          }
+
+          <div class="lobby-cta">
+            <button type="button" class="btn btn-primary btn-block" id="btn-start-quiz" ${available === 0 ? 'disabled' : ''}>
+              ${available === 0 ? 'No matching questions' : `Start Quiz`}
+            </button>
+            <div class="lobby-hint">${available} questions in pool${effectiveLen < config.length ? ` · playing ${effectiveLen}` : ''}</div>
           </div>
         </div>
       </div>
@@ -515,18 +526,24 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
       onBackToHub();
     });
 
-    container.querySelectorAll('[data-timer]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        playClick();
-        config.timerEnabled = btn.dataset.timer === 'on';
-        renderLobby();
-      });
+    container.querySelector('#btn-toggle-customize').addEventListener('click', () => {
+      playClick();
+      showCustomize = !showCustomize;
+      renderLobby();
     });
 
     container.querySelectorAll('[data-diff]').forEach((btn) => {
       btn.addEventListener('click', () => {
         playClick();
         config.difficulty = btn.dataset.diff;
+        renderLobby();
+      });
+    });
+
+    container.querySelectorAll('[data-timer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playClick();
+        config.timerEnabled = btn.dataset.timer === 'on';
         renderLobby();
       });
     });
@@ -560,8 +577,6 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
 
   function renderPlaying(feedback = null) {
     const q = questions[currentIndex];
-    const diff = DIFFICULTY_CONFIG[config.difficulty];
-    const multiplier = (1 + Math.min(streak, 5) * diff.streakStep).toFixed(1);
     const pct = config.timerEnabled
       ? Math.max(0, (timeLeft / maxTime) * 100)
       : Math.round(((currentIndex + (answered ? 1 : 0)) / questions.length) * 100);
@@ -569,38 +584,22 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
 
     container.innerHTML = `
       <div class="quiz-shell">
-        <div class="panel-card">
+        <div class="stage-wrap">
           <div class="quiz-hud">
-            <div class="hud-item">
-              <span class="hud-label">Reel</span>
-              <span class="hud-value">${currentIndex + 1} / ${questions.length}</span>
-            </div>
-            <div class="hud-item">
-              <span class="hud-label">Score</span>
-              <span class="hud-value gold">${score.toLocaleString()}</span>
-            </div>
-            <div class="streak-badge ${streak >= 2 ? 'hot' : ''}">
-              <span>🔥 ${streak} streak</span>
-              <span>· ${multiplier}×</span>
-            </div>
-            <div class="timer-box">
+            <span class="hud-progress">${currentIndex + 1} / ${questions.length}</span>
+            <div class="hud-group">
+              ${streak >= 2 ? `<span class="streak-inline">🔥 ${streak}</span>` : ''}
+              <span class="hud-score">${score.toLocaleString()} pts</span>
               ${
                 config.timerEnabled
-                  ? `<span class="hud-label">Time</span><span class="timer-num ${isUrgent ? 'urgent' : ''}" id="quiz-timer-num">${Math.ceil(timeLeft)}s</span>`
-                  : `<span class="hud-label">Mode</span><span class="meta-chip">Untimed</span>`
+                  ? `<span class="timer-num ${isUrgent ? 'urgent' : ''}" id="quiz-timer-num">${Math.ceil(timeLeft)}s</span>`
+                  : ''
               }
             </div>
           </div>
 
           <div class="timer-track">
             <div class="timer-fill ${isUrgent ? 'urgent' : ''}" id="quiz-timer-fill" style="width: ${pct}%"></div>
-          </div>
-
-          <div class="question-meta">
-            <span class="ticket-stamp">
-              ${escapeHtml(ERA_LABELS[q.era] || q.era)} · ${escapeHtml(CATEGORY_LABELS[q.category] || q.category)}
-            </span>
-            <span class="meta-chip">${escapeHtml(diff.label)}${config.timerEnabled ? ' · Timed' : ' · Untimed'}</span>
           </div>
 
           ${q.quote ? `<blockquote class="dialogue-quote">${escapeHtml(q.quote)}</blockquote>` : ''}
@@ -614,6 +613,7 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
                 if (feedback) {
                   if (idx === q.correctIndex) cls += ' correct';
                   else if (idx === feedback.chosenIdx && !feedback.isRight) cls += ' wrong';
+                  else cls += ' dimmed';
                 }
                 const disabled = answered || eliminatedIndices.has(idx);
                 return `
@@ -630,31 +630,31 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
             <div class="lifelines-bar">
               <button
                 type="button"
-                class="lifeline-btn"
+                class="text-action"
                 id="btn-fifty"
                 ${answered || lifelines.fiftyFifty <= 0 || eliminatedIndices.size > 0 ? 'disabled' : ''}
               >
-                50:50 <span class="lifeline-count">${lifelines.fiftyFifty}</span>
+                50:50 (${lifelines.fiftyFifty})
               </button>
               <button
                 type="button"
-                class="lifeline-btn"
+                class="text-action"
                 id="btn-skip"
                 ${answered || lifelines.skips <= 0 ? 'disabled' : ''}
               >
-                Skip <span class="lifeline-count">${lifelines.skips}</span>
+                Skip (${lifelines.skips})
               </button>
-              <button type="button" class="btn btn-ghost" id="btn-quit-round">Quit</button>
+              <button type="button" class="text-action muted" id="btn-quit-round">Quit</button>
             </div>
 
             ${
               answered
                 ? `
               <button type="button" class="btn btn-primary" id="btn-next-q">
-                ${currentIndex + 1 < questions.length ? 'Next Scene →' : 'See Box Office Verdict →'}
+                ${currentIndex + 1 < questions.length ? 'Next →' : 'Results →'}
               </button>
             `
-                : `<span class="section-meta">Keys 1–4 to answer</span>`
+                : ''
             }
           </div>
         </div>
@@ -692,14 +692,14 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
       <div class="quiz-shell">
         <div class="panel-card">
           <div class="verdict-banner">
-            <div class="eyebrow-label">Box Office Verdict · ${escapeHtml(DIFFICULTY_CONFIG[config.difficulty].label)} · ${config.timerEnabled ? 'Timed' : 'Untimed'}</div>
+            <div class="eyebrow-label">${escapeHtml(DIFFICULTY_CONFIG[config.difficulty].label)} · ${config.timerEnabled ? 'Timed' : 'Untimed'}</div>
             <h1 class="verdict-title">${escapeHtml(verdict.title)}</h1>
             <p class="verdict-sub">${escapeHtml(verdict.sub)}</p>
           </div>
 
           <div class="result-metrics">
-            <div class="stat-tile">
-              <div class="stat-label">Final Score</div>
+            <div class="stat-tile highlight">
+              <div class="stat-label">Score</div>
               <div class="stat-value">${score.toLocaleString()}</div>
             </div>
             <div class="stat-tile">
@@ -707,7 +707,7 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
               <div class="stat-value">${accuracy}%</div>
             </div>
             <div class="stat-tile">
-              <div class="stat-label">Best Streak</div>
+              <div class="stat-label">Streak</div>
               <div class="stat-value">${bestStreak}</div>
             </div>
             <div class="stat-tile">
@@ -720,7 +720,7 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
             newlyUnlocked.length > 0
               ? `
             <div class="new-badges-banner">
-              <h3>New Badges Unlocked</h3>
+              <h3>Badges Unlocked</h3>
               <div class="unlocked-row">
                 ${newlyUnlocked
                   .map(
@@ -735,37 +735,49 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
               : ''
           }
 
-          <div class="section-head">
-            <h2 class="section-title">Scene-by-Scene Review</h2>
-            <span class="section-meta">${correctCount} of ${total} correct</span>
-          </div>
+          <button type="button" class="review-toggle-btn" id="btn-toggle-review" aria-expanded="${showReview}">
+            <span>Answer Review (${correctCount} / ${total} correct)</span>
+            <span>${showReview ? '▴' : '▾'}</span>
+          </button>
 
-          <div class="review-list">
-            ${reviewLog
-              .map(
-                (item, i) => `
-              <div class="review-item ${item.status}">
-                <div class="review-q">${i + 1}. ${escapeHtml(item.prompt)}</div>
-                <div class="review-a">
-                  Your answer: <strong>${escapeHtml(item.chosen)}</strong>
-                  ${item.status !== 'ok' ? ` · Correct: <strong>${escapeHtml(item.correct)}</strong>` : ` · +${item.earned} pts`}
+          ${
+            showReview
+              ? `
+            <div class="review-list">
+              ${reviewLog
+                .map(
+                  (item, i) => `
+                <div class="review-item ${item.status}">
+                  <div class="review-q">${i + 1}. ${escapeHtml(item.prompt)}</div>
+                  <div class="review-a">
+                    Your answer: <strong>${escapeHtml(item.chosen)}</strong>
+                    ${item.status !== 'ok' ? ` · Correct: <strong>${escapeHtml(item.correct)}</strong>` : ` · +${item.earned} pts`}
+                  </div>
                 </div>
-              </div>
-            `
-              )
-              .join('')}
-          </div>
+              `
+                )
+                .join('')}
+            </div>
+          `
+              : ''
+          }
 
           <div class="lobby-footer">
-            <button type="button" class="btn btn-ghost" id="btn-res-hub">← Back to Hub</button>
+            <button type="button" class="text-action" id="btn-res-hub">← Hub</button>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-secondary" id="btn-res-settings">Change Settings</button>
+              <button type="button" class="btn btn-secondary" id="btn-res-settings">Settings</button>
               <button type="button" class="btn btn-primary" id="btn-res-replay">Play Again</button>
             </div>
           </div>
         </div>
       </div>
     `;
+
+    container.querySelector('#btn-toggle-review').addEventListener('click', () => {
+      playClick();
+      showReview = !showReview;
+      renderResults();
+    });
 
     container.querySelector('#btn-res-hub').addEventListener('click', () => {
       playClick();
