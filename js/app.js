@@ -8,11 +8,13 @@ import {
 } from './storage.js';
 import { setSoundEnabled, playClick } from './sound.js';
 import { createTollywoodQuiz } from './games/tollywood-quiz.js';
+import { createGuessTheSong } from './games/guess-the-song.js';
 import {
   TOLLYWOOD_QUESTIONS,
   DIFFICULTY_CONFIG,
   ERA_LABELS,
 } from './data/tollywood-questions.js';
+import { TOLLYWOOD_SONGS } from './data/tollywood-songs.js';
 
 function escapeHtml(str) {
   return String(str)
@@ -27,6 +29,7 @@ setSoundEnabled(appState.soundEnabled);
 
 let activeView = 'hub'; // hub | game | hof
 let activeGameController = null;
+let hofGameFilter = 'all'; // all | tollywood-quiz | tollywood-beat-drop
 let hofFilter = 'all';
 
 const rootEl = document.getElementById('app-root');
@@ -71,11 +74,17 @@ function navigateToHub() {
 }
 
 function launchGame(gameId) {
-  if (gameId !== 'tollywood-quiz') return;
+  const launchers = {
+    'tollywood-quiz': createTollywoodQuiz,
+    'tollywood-beat-drop': createGuessTheSong,
+  };
+  const factory = launchers[gameId];
+  if (!factory) return;
+
   cleanupGame();
   activeView = 'game';
   syncHeaderUI();
-  activeGameController = createTollywoodQuiz({
+  activeGameController = factory({
     container: rootEl,
     onBackToHub: navigateToHub,
     onStateChange: (nextState) => {
@@ -101,31 +110,66 @@ function renderHub() {
   const upcomingGames = GAMES_REGISTRY.filter((g) => g.status !== 'live');
 
   rootEl.innerHTML = `
-    <section class="hero-marquee" aria-label="Featured Game">
+    <section class="hero-marquee" aria-label="Featured">
       <div class="hero-copy">
-        <div class="eyebrow-label">Now Playing</div>
-        <h1 class="hero-title">Tollywood Quiz</h1>
+        <div class="eyebrow-label">Now Playing · 2 Games</div>
+        <h1 class="hero-title">Marquee Arcade</h1>
         <p class="hero-desc">
-          Telugu cinema trivia from the 1990s to today — movies, soundtracks, and iconic dialogues.
+          Minimal Telugu cinema games — test your movie trivia or recognize iconic soundtracks in seconds.
         </p>
         <div class="hero-meta-line">
           ${
             stats.gamesPlayed > 0
               ? `<span>Best <strong>${stats.bestScore.toLocaleString()}</strong></span><span>·</span><span><strong>${stats.gamesPlayed}</strong> rounds</span><span>·</span><span><strong>${accuracy}%</strong> accuracy</span>`
-              : `<span><strong>${TOLLYWOOD_QUESTIONS.length}</strong> questions</span><span>·</span><span>1990s – Present</span>`
+              : `<span><strong>${TOLLYWOOD_QUESTIONS.length}</strong> questions</span><span>·</span><span><strong>${TOLLYWOOD_SONGS.length}</strong> songs</span><span>·</span><span>1990s – Present</span>`
           }
         </div>
         <div class="hero-actions">
-          <button type="button" class="btn btn-primary" id="hero-play-tollywood">
-            Play Quiz
+          <button type="button" class="btn btn-primary" data-launch="tollywood-beat-drop">
+            Play Guess the Song
           </button>
-          <button type="button" class="btn btn-secondary" id="hero-open-hof">
-            Hall of Fame
+          <button type="button" class="btn btn-secondary" data-launch="tollywood-quiz">
+            Play Tollywood Quiz
           </button>
         </div>
       </div>
       <div class="hero-art">
         <img src="assets/tollywood-marquee.jpg" alt="Cinema marquee artwork" />
+      </div>
+    </section>
+
+    <section style="margin-bottom: 42px;" aria-label="Playable Games">
+      <div class="section-head">
+        <h2 class="section-title">Play Now</h2>
+        <span class="section-meta">2 Live</span>
+      </div>
+
+      <div class="live-games-grid">
+        <article class="live-game-card">
+          <div class="live-card-head">
+            <span class="live-dot-label"><span class="live-dot"></span>New</span>
+            <span class="section-meta">5-song burst</span>
+          </div>
+          <h3>Guess the Song</h3>
+          <p>Play a song clip and search the movie dropdown — 3 clues with simple 100 / 50 / 10 scoring.</p>
+          <div class="live-card-foot">
+            <span class="section-meta">${TOLLYWOOD_SONGS.length} tracks · Searchable Dropdown</span>
+            <button type="button" class="btn btn-primary btn-sm" data-launch="tollywood-beat-drop">Play →</button>
+          </div>
+        </article>
+
+        <article class="live-game-card">
+          <div class="live-card-head">
+            <span class="live-dot-label">Classic</span>
+            <span class="section-meta">1990s – Now</span>
+          </div>
+          <h3>Tollywood Quiz</h3>
+          <p>Movies, soundtracks, directors, and iconic dialogues with streaks and lifelines.</p>
+          <div class="live-card-foot">
+            <span class="section-meta">${TOLLYWOOD_QUESTIONS.length} verified questions</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-launch="tollywood-quiz">Play →</button>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -163,14 +207,11 @@ function renderHub() {
     </section>
   `;
 
-  rootEl.querySelector('#hero-play-tollywood').addEventListener('click', () => {
-    playClick();
-    launchGame('tollywood-quiz');
-  });
-
-  rootEl.querySelector('#hero-open-hof').addEventListener('click', () => {
-    playClick();
-    navigateToHof();
+  rootEl.querySelectorAll('[data-launch]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      playClick();
+      launchGame(btn.dataset.launch);
+    });
   });
 
   rootEl.querySelectorAll('[data-vote]').forEach((btn) => {
@@ -182,13 +223,23 @@ function renderHub() {
   });
 }
 
+function getGameTitle(gameId) {
+  if (gameId === 'tollywood-beat-drop') return 'Guess the Song';
+  return 'Tollywood Quiz';
+}
+
 function renderHof() {
   const { stats, badges } = appState;
   const accuracy =
     stats.totalAnswered > 0 ? Math.round((stats.totalCorrect / stats.totalAnswered) * 100) : 0;
-  const filteredScores = appState.highScores.filter(
-    (s) => hofFilter === 'all' || s.difficulty === hofFilter
-  );
+
+  const filteredScores = appState.highScores.filter((s) => {
+    const gId = s.gameId || 'tollywood-quiz';
+    const gameOk = hofGameFilter === 'all' || gId === hofGameFilter;
+    const diffOk =
+      hofGameFilter !== 'tollywood-quiz' || hofFilter === 'all' || s.difficulty === hofFilter;
+    return gameOk && diffOk;
+  });
 
   rootEl.innerHTML = `
     <div class="section-head" style="margin-bottom: 22px;">
@@ -225,18 +276,37 @@ function renderHof() {
           <span class="section-meta">Local browser history</span>
         </div>
 
-        <div class="pill-selector" style="margin-bottom: 16px;">
-          ${['all', 'casual', 'fan', 'mass']
-            .map((key) => {
-              const label = key === 'all' ? 'All Modes' : DIFFICULTY_CONFIG[key].label;
-              return `<button type="button" class="choice-pill ${hofFilter === key ? 'selected' : ''}" data-hof-filter="${key}">${label}</button>`;
-            })
+        <div class="pill-selector" style="margin-bottom: 12px;">
+          ${[
+            ['all', 'All Games'],
+            ['tollywood-quiz', 'Tollywood Quiz'],
+            ['tollywood-beat-drop', 'Guess the Song'],
+          ]
+            .map(
+              ([key, label]) =>
+                `<button type="button" class="choice-pill ${hofGameFilter === key ? 'selected' : ''}" data-hof-game="${key}">${label}</button>`
+            )
             .join('')}
         </div>
 
         ${
+          hofGameFilter === 'tollywood-quiz'
+            ? `
+          <div class="pill-selector" style="margin-bottom: 16px;">
+            ${['all', 'casual', 'fan', 'mass']
+              .map((key) => {
+                const label = key === 'all' ? 'All Modes' : DIFFICULTY_CONFIG[key].label;
+                return `<button type="button" class="choice-pill ${hofFilter === key ? 'selected' : ''}" data-hof-filter="${key}">${label}</button>`;
+              })
+              .join('')}
+          </div>
+        `
+            : ''
+        }
+
+        ${
           filteredScores.length === 0
-            ? `<div class="empty-state">No scores recorded for this mode yet. Play a round of Tollywood Quiz to claim the #1 marquee spot!</div>`
+            ? `<div class="empty-state">No scores recorded here yet. Play a round to claim the #1 spot!</div>`
             : `
           <div class="table-wrap">
             <table class="score-table">
@@ -244,7 +314,7 @@ function renderHof() {
                 <tr>
                   <th>#</th>
                   <th>Player</th>
-                  <th>Mode</th>
+                  <th>${hofGameFilter === 'all' ? 'Game' : 'Mode'}</th>
                   <th>Era</th>
                   <th>Acc</th>
                   <th>Score</th>
@@ -253,18 +323,24 @@ function renderHof() {
               <tbody>
                 ${filteredScores
                   .slice(0, 12)
-                  .map(
-                    (row, idx) => `
+                  .map((row, idx) => {
+                    const modeCol =
+                      hofGameFilter === 'all'
+                        ? getGameTitle(row.gameId)
+                        : row.gameId === 'tollywood-beat-drop'
+                          ? `${row.total || 5} Songs`
+                          : DIFFICULTY_CONFIG[row.difficulty]?.label || row.difficulty;
+                    return `
                   <tr>
                     <td>${idx + 1}</td>
                     <td><strong>${escapeHtml(row.nickname)}</strong></td>
-                    <td>${escapeHtml(DIFFICULTY_CONFIG[row.difficulty]?.label || row.difficulty)}</td>
+                    <td>${escapeHtml(modeCol)}</td>
                     <td>${escapeHtml(ERA_LABELS[row.era] || row.era)}</td>
                     <td>${row.accuracy}%</td>
                     <td class="mono">${row.score.toLocaleString()}</td>
                   </tr>
-                `
-                  )
+                `;
+                  })
                   .join('')}
               </tbody>
             </table>
@@ -300,6 +376,14 @@ function renderHof() {
   rootEl.querySelector('#btn-hof-back').addEventListener('click', () => {
     playClick();
     navigateToHub();
+  });
+
+  rootEl.querySelectorAll('[data-hof-game]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      playClick();
+      hofGameFilter = btn.dataset.hofGame;
+      renderHof();
+    });
   });
 
   rootEl.querySelectorAll('[data-hof-filter]').forEach((btn) => {
