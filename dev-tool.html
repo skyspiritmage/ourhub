@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marquee Arcade — Internal Data Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="stylesheet" href="styles/dev-tool.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-btn" style="cursor:default;">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <line x1="7" y1="4" x2="7" y2="20"></line>
+            <line x1="17" y1="4" x2="17" y2="20"></line>
+          </svg>
+        </span>
+        <span class="brand-title">Marquee</span>
+        <span class="dev-header-badge">Data Studio</span>
+      </div>
+
+      <div class="header-controls">
+        <a href="index.html" class="btn btn-secondary btn-sm" style="text-decoration:none;">← Back to Arcade</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="dev-shell" id="dev-root"></main>
+
+  <script type="module" src="js/dev-tool.js"></script>
+</body>
+</html>

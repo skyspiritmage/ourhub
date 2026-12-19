@@ -23,8 +23,8 @@ export const GAMES_REGISTRY = [
     title: 'Guess the Song',
     status: 'live',
     eraLabel: '1990s – Present',
-    tagline: 'Play a song clip and type or pick the Telugu movie from the searchable dropdown — 100 / 50 / 10 pts.',
-    tags: ['Audio Previews', 'Searchable Dropdown', '100/50/10 Scoring'],
+    tagline: 'Hear a 5s clip and select the movie from 1,900+ Telugu films — seamless 5 / 4 / 3 / 2 / 1 point clues.',
+    tags: ['5s–15s Seamless Audio', '1,900+ Movies Dropdown', '5-4-3-2-1 Scoring'],
     baseVotes: 189,
   },
   {

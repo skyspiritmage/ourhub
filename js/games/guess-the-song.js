@@ -1,11 +1,15 @@
-// Guess the Song — Audio-First Movie Guessing Game (Non-MCQ Searchable Dropdown)
-// Plays progressive 30s audio previews via Apple iTunes Search API (JSONP for reliable
-// cross-origin playback in all browsers) with automatic lyric-hook fallback.
-// Simple scoring: Clue 1 (6s) = 100 pts · Clue 2 (15s) = 50 pts · Clue 3 (30s) = 10 pts.
+// Guess the Song — Seamless 5-Stage Audio-First Telugu Movie Guessing Game
+// Stage 1: 5s audio (5 pts) → Stage 2: +5s audio / 10s total (4 pts)
+// → Stage 3: +5s audio / 15s total + Music Director (3 pts)
+// → Stage 4: Hero clue (2 pts) → Stage 5: Lyrics clue (1 pt)
+// Instant movie selection from 1,980+ Telugu films dropdown → 2s hold → auto-advance.
 
 import { TOLLYWOOD_SONGS, SONG_CLUE_CONFIG } from '../data/tollywood-songs.js';
 import { TOLLYWOOD_MOVIES } from '../data/tollywood-movies.js';
+import { TOLLYWOOD_MOVIE_TITLES } from '../data/tollywood-movie-titles.js';
 import { ERA_LABELS } from '../data/tollywood-questions.js';
+import { resolvePreviewUrl, clearPreviewCache } from '../audio-resolver.js';
+import { getActiveDraftSongs, getActiveDraftMovies } from '../dev-drafts.js';
 import {
   recordSongGameResult,
   getSeenSongIds,
@@ -18,8 +22,8 @@ import {
   playFanfare,
 } from '../sound.js';
 
-const previewCache = new Map(); // songId -> { url: string | null }
-let jsonpCounter = 0;
+const AUTO_ADVANCE_MS = 2000;
+const DROPDOWN_BATCH_SIZE = 100;
 
 function shuffleSongs(list) {
   const arr = [...list];
@@ -38,249 +42,53 @@ function escapeSongHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-function normalizeText(str) {
+function normalizeSongText(str) {
   return String(str || '')
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '');
 }
 
-// Unified sorted list of all Tollywood movies for the searchable dropdown
+function getAllActiveSongs() {
+  return [...TOLLYWOOD_SONGS, ...getActiveDraftSongs()];
+}
+
 function buildAllMoviesList() {
   const map = new Map();
-  for (const m of TOLLYWOOD_MOVIES) {
-    const key = normalizeText(m.title);
-    if (!map.has(key)) map.set(key, m.title);
+  // Priority 1: Song movie titles (ensures every song answer matches canonically)
+  for (const s of getAllActiveSongs()) {
+    const k = normalizeSongText(s.movie);
+    if (k && !map.has(k)) map.set(k, s.movie.trim());
   }
-  for (const s of TOLLYWOOD_SONGS) {
-    const key = normalizeText(s.movie);
-    if (!map.has(key)) map.set(key, s.movie);
+  // Priority 2: Structured quiz catalog movies
+  for (const m of TOLLYWOOD_MOVIES) {
+    const k = normalizeSongText(m.title);
+    if (k && !map.has(k)) map.set(k, m.title.trim());
+  }
+  // Priority 3: Locally staged dev draft movies
+  for (const dm of getActiveDraftMovies()) {
+    const title = typeof dm === 'string' ? dm : dm && dm.title;
+    const k = normalizeSongText(title);
+    if (k && !map.has(k)) map.set(k, title.trim());
+  }
+  // Priority 4: 1,985+ master Telugu cinema list
+  for (const title of TOLLYWOOD_MOVIE_TITLES) {
+    const k = normalizeSongText(title);
+    if (k && !map.has(k)) map.set(k, title.trim());
   }
   return [...map.values()].sort((a, b) => a.localeCompare(b));
 }
 
-const ALL_MOVIES = buildAllMoviesList();
-
 function getFilteredSongPool(era) {
-  const base = TOLLYWOOD_SONGS.filter((s) => era === 'all' || s.era === era);
+  const allSongs = getAllActiveSongs();
+  const base = allSongs.filter((s) => era === 'all' || s.era === era);
   const seenSet = new Set(getSeenSongIds());
   const unseen = shuffleSongs(base.filter((s) => !seenSet.has(s.id)));
   const seen = shuffleSongs(base.filter((s) => seenSet.has(s.id)));
   return {
     pool: [...unseen, ...seen],
     freshCount: unseen.length,
+    totalCount: allSongs.length,
   };
-}
-
-function upgradeHttps(url) {
-  if (!url) return null;
-  return String(url).replace(/^http:\/\//i, 'https://');
-}
-
-// 1) Direct fetch() against iTunes Search API (works when CSP blocks external <script> JSONP)
-async function queryItunesFetch(term, country = 'IN') {
-  try {
-    const params = new URLSearchParams({
-      term,
-      media: 'music',
-      entity: 'song',
-      limit: '8',
-    });
-    if (country) params.set('country', country);
-
-    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
-    const res = await fetch(`https://itunes.apple.com/search?${params.toString()}`, {
-      signal: ctrl ? ctrl.signal : undefined,
-    });
-    if (timer) clearTimeout(timer);
-    if (!res.ok) return { results: [], error: `iTunes HTTP ${res.status}` };
-    const data = await res.json();
-    return {
-      results: Array.isArray(data && data.results) ? data.results : [],
-      error: null,
-    };
-  } catch (err) {
-    return {
-      results: [],
-      error: `iTunes fetch blocked (${err && err.name ? err.name : 'network'})`,
-    };
-  }
-}
-
-// 2) JSONP helper (bypasses CORS when fetch is blocked)
-function queryJsonp(urlBuilder, extractResults, label) {
-  return new Promise((resolve) => {
-    if (typeof document === 'undefined') {
-      resolve({ results: [], error: `${label}: no DOM` });
-      return;
-    }
-
-    jsonpCounter += 1;
-    const cbName = `__marqueeAudioCb_${Date.now()}_${jsonpCounter}`;
-    const script = document.createElement('script');
-    let settled = false;
-
-    const cleanup = () => {
-      if (script.parentNode) script.parentNode.removeChild(script);
-      try {
-        delete window[cbName];
-      } catch {
-        window[cbName] = undefined;
-      }
-    };
-
-    const timer = setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      resolve({ results: [], error: `${label} timeout` });
-    }, 4500);
-
-    window[cbName] = (data) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      cleanup();
-      resolve({ results: extractResults(data), error: null });
-    };
-
-    script.onerror = () => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      cleanup();
-      resolve({ results: [], error: `${label} script blocked` });
-    };
-
-    script.src = urlBuilder(cbName);
-    document.head.appendChild(script);
-  });
-}
-
-function queryItunesJsonp(term, country = 'IN') {
-  return queryJsonp(
-    (cbName) => {
-      const params = new URLSearchParams({
-        term,
-        media: 'music',
-        entity: 'song',
-        limit: '8',
-        callback: cbName,
-      });
-      if (country) params.set('country', country);
-      return `https://itunes.apple.com/search?${params.toString()}`;
-    },
-    (data) => (Array.isArray(data && data.results) ? data.results : []),
-    'iTunes JSONP'
-  );
-}
-
-// 3) Deezer Search API JSONP fallback (30s MP3 previews)
-function queryDeezerJsonp(term) {
-  return queryJsonp(
-    (cbName) => {
-      const params = new URLSearchParams({
-        q: term,
-        limit: '8',
-        output: 'jsonp',
-        callback: cbName,
-      });
-      return `https://api.deezer.com/search/track?${params.toString()}`;
-    },
-    (data) =>
-      Array.isArray(data && data.data)
-        ? data.data.map((d) => ({
-            trackName: d.title,
-            collectionName: d.album && d.album.title,
-            previewUrl: d.preview,
-          }))
-        : [],
-    'Deezer JSONP'
-  );
-}
-
-function pickBestPreview(results, song) {
-  if (!Array.isArray(results) || results.length === 0) return null;
-  const withAudio = results.filter((r) => r && r.previewUrl);
-  if (withAudio.length === 0) return null;
-
-  const songToken = normalizeText(song.songTitle).slice(0, 6);
-  const movieToken = normalizeText(song.movie).slice(0, 6);
-
-  const exactBoth = withAudio.find((r) => {
-    const t = normalizeText(r.trackName);
-    const c = normalizeText(r.collectionName);
-    return t.includes(songToken) && c.includes(movieToken);
-  });
-  if (exactBoth) return upgradeHttps(exactBoth.previewUrl);
-
-  const trackMatch = withAudio.find((r) => normalizeText(r.trackName).includes(songToken));
-  if (trackMatch) return upgradeHttps(trackMatch.previewUrl);
-
-  const movieMatch = withAudio.find((r) => normalizeText(r.collectionName).includes(movieToken));
-  if (movieMatch) return upgradeHttps(movieMatch.previewUrl);
-
-  return upgradeHttps(withAudio[0].previewUrl);
-}
-
-async function resolvePreviewUrl(song) {
-  if (previewCache.has(song.id)) {
-    return previewCache.get(song.id);
-  }
-
-  const errors = [];
-  const primaryTerm = song.itunesQuery || `${song.songTitle} ${song.movie}`;
-
-  // Step 1: Try iTunes fetch (fast, works even when <script> JSONP is blocked by CSP)
-  const fetchRes = await queryItunesFetch(primaryTerm, 'IN');
-  let url = pickBestPreview(fetchRes.results, song);
-  if (fetchRes.error) errors.push(fetchRes.error);
-
-  // If fetch worked (no transport error) but primary term had no match, try broader songTitle search
-  if (!url && !fetchRes.error) {
-    const broadFetch = await queryItunesFetch(song.songTitle, 'IN');
-    url = pickBestPreview(broadFetch.results, song);
-    if (!url) {
-      const usFetch = await queryItunesFetch(`${song.songTitle} ${song.movie}`, 'US');
-      url = pickBestPreview(usFetch.results, song);
-    }
-  }
-
-  // Step 2: If fetch failed (e.g., CORS), try iTunes JSONP
-  if (!url && fetchRes.error) {
-    const jsonpRes = await queryItunesJsonp(primaryTerm, 'IN');
-    url = pickBestPreview(jsonpRes.results, song);
-    if (jsonpRes.error) errors.push(jsonpRes.error);
-
-    if (!url && !jsonpRes.error) {
-      const broadJsonp = await queryItunesJsonp(song.songTitle, 'IN');
-      url = pickBestPreview(broadJsonp.results, song);
-      if (!url) {
-        const usJsonp = await queryItunesJsonp(`${song.songTitle} ${song.movie}`, 'US');
-        url = pickBestPreview(usJsonp.results, song);
-      }
-    }
-  }
-
-  // Step 3: Fallback to Deezer JSONP (independent catalog with 30s MP3 previews)
-  if (!url) {
-    const deezerRes = await queryDeezerJsonp(`${song.songTitle} ${song.movie}`);
-    url = pickBestPreview(deezerRes.results, song);
-    if (deezerRes.error) errors.push(deezerRes.error);
-    if (!url && !deezerRes.error) {
-      const broadDeezer = await queryDeezerJsonp(song.songTitle);
-      url = pickBestPreview(broadDeezer.results, song);
-    }
-  }
-
-  if (url) {
-    const resolved = { url, reason: null };
-    previewCache.set(song.id, resolved);
-    return resolved;
-  }
-
-  const reason = errors.length > 0 ? errors.join(' · ') : 'No preview clip found in catalog';
-  return { url: null, reason };
 }
 
 function getSongVerdict(accuracy) {
@@ -299,12 +107,12 @@ function getSongVerdict(accuracy) {
   if (accuracy >= 50) {
     return {
       title: 'Melody Buff',
-      sub: 'Solid rhythm! Play another quick burst to nail more Clue 1 hits.',
+      sub: 'Solid rhythm! Play another quick burst to nail more 5-second hits.',
     };
   }
   return {
     title: 'Soundcheck Warmup',
-    sub: 'Nice warm-up — queue up another 5-song burst and build your ear.',
+    sub: 'Nice warm-up — queue up another 5-song burst and sharpen your ear.',
   };
 }
 
@@ -315,12 +123,13 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     silentMode: false,
   };
 
+  let allMovies = buildAllMoviesList();
   let phase = 'lobby'; // lobby | playing | results
   let showCustomize = false;
   let showReview = false;
   let rounds = [];
   let currentIndex = 0;
-  let clueLevel = 1; // 1 | 2 | 3
+  let clueLevel = 1; // 1 | 2 | 3 | 4 | 5
   let score = 0;
   let streak = 0;
   let bestStreak = 0;
@@ -328,7 +137,8 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   let firstClueHits = 0;
   let roundDone = false;
   let roundWon = false;
-  let wrongGuesses = [];
+  let lastPickedMovie = '';
+  let lastEarnedPts = 0;
   let reviewLog = [];
   let lastResult = null;
 
@@ -336,6 +146,8 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   let searchQuery = '';
   let dropdownOpen = false;
   let highlightedIdx = 0;
+  let dropdownRenderedCount = DROPDOWN_BATCH_SIZE;
+  let currentMatches = [];
 
   // Reusable audio element
   let sharedAudio = null;
@@ -347,9 +159,17 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   let audioLoadToken = 0;
   let lyricManuallyShown = false;
 
-  // Floating +score state
+  // Floating +score & 2-second auto-advance timers
   let activeScorePop = null;
   let scorePopTimer = null;
+  let autoNextTimer = null;
+
+  function clearAutoNextTimer() {
+    if (autoNextTimer) {
+      clearTimeout(autoNextTimer);
+      autoNextTimer = null;
+    }
+  }
 
   function clearScoreFloat() {
     if (scorePopTimer) {
@@ -369,8 +189,9 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     const pop = document.createElement('div');
     pop.className = 'score-float-pop correct';
     pop.setAttribute('aria-hidden', 'true');
-    const sub = clueLevel === 1 ? `<span class="score-float-sub">Clue 1 Hit</span>` : '';
-    pop.innerHTML = `<span class="score-float-value">+${earned} pts</span>${sub}`;
+    const unit = earned === 1 ? 'pt' : 'pts';
+    const sub = clueLevel === 1 ? `<span class="score-float-sub">5-Second Hit</span>` : '';
+    pop.innerHTML = `<span class="score-float-value">+${earned} ${unit}</span>${sub}`;
 
     document.body.appendChild(pop);
     activeScorePop = pop;
@@ -382,40 +203,45 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     }, 1200);
   }
 
+  function getClueConfig(level = clueLevel) {
+    return SONG_CLUE_CONFIG[level - 1] || SONG_CLUE_CONFIG[0];
+  }
+
   function getMaxClipSeconds() {
     if (roundDone) return 30;
-    const clue = SONG_CLUE_CONFIG[clueLevel - 1] || SONG_CLUE_CONFIG[0];
-    return clue.durationSec;
+    return getClueConfig().durationSec;
   }
 
   function ensureAudioElement() {
     if (sharedAudio) return sharedAudio;
     const audio = new Audio();
     audio.preload = 'auto';
+
     audio.addEventListener('timeupdate', () => {
       const maxSec = getMaxClipSeconds();
-      if (audio.currentTime >= maxSec) {
+      if (!roundDone && audio.currentTime >= maxSec) {
+        // Pause right at the boundary (5s / 10s / 15s) so unlocking +5s continues seamlessly!
         audio.pause();
-        audio.currentTime = 0;
+        try {
+          audio.currentTime = maxSec;
+        } catch {
+          // Ignore seek errors on some browsers
+        }
         isPlayingAudio = false;
         audioProgressPct = 100;
         syncAudioUI();
-        setTimeout(() => {
-          if (!isPlayingAudio) {
-            audioProgressPct = 0;
-            syncAudioUI();
-          }
-        }, 300);
         return;
       }
-      audioProgressPct = (audio.currentTime / maxSec) * 100;
+      audioProgressPct = maxSec > 0 ? Math.min(100, (audio.currentTime / maxSec) * 100) : 0;
       syncAudioUI();
     });
+
     audio.addEventListener('ended', () => {
       isPlayingAudio = false;
-      audioProgressPct = 0;
+      audioProgressPct = 100;
       syncAudioUI();
     });
+
     audio.addEventListener('error', () => {
       if (audio.src && audioStatus === 'ready') {
         const code = audio.error ? audio.error.code : 0;
@@ -431,6 +257,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
         renderPlaying();
       }
     });
+
     sharedAudio = audio;
     return audio;
   }
@@ -478,18 +305,17 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     }
   }
 
-  function toggleAudioPlayback(forceRestart = false) {
+  function playAudioFromCurrentOrStart(forceRestart = false) {
     if (!sharedAudio || audioStatus !== 'ready') return;
-    if (isPlayingAudio && !forceRestart) {
-      sharedAudio.pause();
-      isPlayingAudio = false;
-      syncAudioUI();
-      return;
-    }
-
     const maxSec = getMaxClipSeconds();
+
     if (forceRestart || sharedAudio.currentTime >= maxSec - 0.15) {
-      sharedAudio.currentTime = 0;
+      try {
+        sharedAudio.currentTime = 0;
+      } catch {
+        // Ignore seek errors
+      }
+      audioProgressPct = 0;
     }
 
     const playPromise = sharedAudio.play();
@@ -512,16 +338,25 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     }
   }
 
+  function toggleAudioPlayback() {
+    if (!sharedAudio || audioStatus !== 'ready') return;
+    if (isPlayingAudio) {
+      sharedAudio.pause();
+      isPlayingAudio = false;
+      syncAudioUI();
+      return;
+    }
+    playAudioFromCurrentOrStart(false);
+  }
+
   function getFilteredMovies(query) {
-    const blocked = new Set(wrongGuesses.map(normalizeText));
-    const available = ALL_MOVIES.filter((title) => !blocked.has(normalizeText(title)));
-    const q = normalizeText(query);
-    if (!q) return available;
+    const q = normalizeSongText(query);
+    if (!q) return allMovies;
 
     const starts = [];
     const contains = [];
-    for (const title of available) {
-      const norm = normalizeText(title);
+    for (const title of allMovies) {
+      const norm = normalizeSongText(title);
       if (norm.startsWith(q)) starts.push(title);
       else if (norm.includes(q)) contains.push(title);
     }
@@ -529,9 +364,9 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   }
 
   function findExactMovieMatch(query) {
-    const q = normalizeText(query);
+    const q = normalizeSongText(query);
     if (!q) return null;
-    return ALL_MOVIES.find((title) => normalizeText(title) === q) || null;
+    return allMovies.find((title) => normalizeSongText(title) === q) || null;
   }
 
   function handleGlobalClick(e) {
@@ -562,6 +397,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
 
   function startRound() {
     playClick();
+    allMovies = buildAllMoviesList();
     ensureAudioElement();
 
     const { pool } = getFilteredSongPool(config.era);
@@ -593,7 +429,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
       audio.load();
       audioStatus = 'ready';
       renderPlaying();
-      toggleAudioPlayback(true);
+      playAudioFromCurrentOrStart(true);
 
       // Prefetch next song quietly after current song succeeds
       if (currentIndex + 1 < rounds.length) {
@@ -607,17 +443,20 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   }
 
   async function loadSong() {
+    clearAutoNextTimer();
     stopAudio();
     clearScoreFloat();
     clueLevel = 1;
     roundDone = false;
     roundWon = false;
+    lastPickedMovie = '';
+    lastEarnedPts = 0;
     autoplayBlocked = false;
     audioErrorReason = '';
-    wrongGuesses = [];
     searchQuery = '';
     dropdownOpen = false;
     highlightedIdx = 0;
+    dropdownRenderedCount = DROPDOWN_BATCH_SIZE;
     lyricManuallyShown = false;
 
     const song = rounds[currentIndex];
@@ -638,7 +477,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     const song = rounds[currentIndex];
     if (!song || phase !== 'playing') return;
     playClick();
-    previewCache.delete(song.id);
+    clearPreviewCache(song.id);
     const token = ++audioLoadToken;
     audioStatus = 'loading';
     audioErrorReason = '';
@@ -646,18 +485,78 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     await resolveAndAttachSongAudio(song, token);
   }
 
+  // Seamlessly patches clue UI in place (no full DOM wipe, no audio restart!)
+  function patchClueUI() {
+    const song = rounds[currentIndex];
+    const clueCfg = getClueConfig();
+    const maxSec = getMaxClipSeconds();
+
+    const tagEl = container.querySelector('#song-clue-tag');
+    if (tagEl) {
+      const unit = clueCfg.points === 1 ? 'pt' : 'pts';
+      tagEl.textContent = `Stage ${clueLevel} of 5 · ${clueCfg.points} ${unit}`;
+    }
+
+    const pips = container.querySelectorAll('[data-clue-pip]');
+    pips.forEach((pip) => {
+      const lvl = Number(pip.dataset.cluePip);
+      pip.classList.toggle('active', lvl <= clueLevel);
+      pip.classList.toggle('current', lvl === clueLevel);
+    });
+
+    const nextClueBtn = container.querySelector('#btn-next-clue');
+    if (nextClueBtn) {
+      nextClueBtn.textContent = clueCfg.nextAction;
+    }
+
+    const hintsSlot = container.querySelector('#song-hints-slot');
+    if (hintsSlot) {
+      const hints = buildHintsArray(song);
+      hintsSlot.innerHTML =
+        hints.length > 0
+          ? `<div class="song-hints-row">${hints
+              .map((h) => `<span class="song-hint-pill">${escapeSongHtml(h)}</span>`)
+              .join('')}</div>`
+          : '';
+    }
+
+    const lyricSlot = container.querySelector('#song-lyric-slot');
+    if (lyricSlot) {
+      const showLyric = shouldShowLyric();
+      if (showLyric) {
+        lyricSlot.innerHTML = `<blockquote class="song-lyric-line">“${escapeSongHtml(song.lyricHook)}”</blockquote>`;
+      }
+    }
+
+    // Update scrubber proportionally for the newly extended duration
+    if (sharedAudio && audioStatus === 'ready') {
+      audioProgressPct = maxSec > 0 ? Math.min(100, ((sharedAudio.currentTime || 0) / maxSec) * 100) : 0;
+      syncAudioUI();
+    }
+  }
+
   function revealNextClueOrGiveUp() {
     if (roundDone) return;
     playClick();
-    if (clueLevel < 3) {
+
+    if (clueLevel < 5) {
+      const prevMaxSec = getMaxClipSeconds();
       clueLevel += 1;
-      dropdownOpen = false;
-      renderPlaying();
-      if (audioStatus === 'ready') {
-        toggleAudioPlayback(true);
+      const newMaxSec = getMaxClipSeconds();
+
+      // Update UI seamlessly in place (keeps dropdown/input untouched and audio unbroken)
+      patchClueUI();
+
+      // If this clue expanded the audio clip (5s→10s or 10s→15s), continue seamlessly!
+      if (audioStatus === 'ready' && sharedAudio && newMaxSec > prevMaxSec) {
+        if (!isPlayingAudio) {
+          // Resume right from the previous boundary (5s or 10s) without restarting from 0!
+          playAudioFromCurrentOrStart(false);
+        }
+        // If already playing, do nothing — timeupdate now automatically lets it play up to newMaxSec!
       }
     } else {
-      finishSingleSong(false, 'Skipped');
+      finishSingleSong(false, 'Gave up');
     }
   }
 
@@ -665,39 +564,21 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     if (roundDone) return;
     const matched = findExactMovieMatch(rawMovie);
     if (!matched) return;
-    if (wrongGuesses.some((g) => normalizeText(g) === normalizeText(matched))) return;
 
     const song = rounds[currentIndex];
-    const isRight = normalizeText(matched) === normalizeText(song.movie);
-
-    if (isRight) {
-      finishSingleSong(true, matched);
-    } else {
-      playWrong();
-      wrongGuesses.push(matched);
-      searchQuery = '';
-      dropdownOpen = false;
-      highlightedIdx = 0;
-
-      if (clueLevel < 3) {
-        clueLevel += 1;
-        renderPlaying();
-        if (audioStatus === 'ready') {
-          toggleAudioPlayback(true);
-        }
-      } else {
-        finishSingleSong(false, matched);
-      }
-    }
+    const isRight = normalizeSongText(matched) === normalizeSongText(song.movie);
+    finishSingleSong(isRight, matched);
   }
 
   function finishSingleSong(won, finalGuess) {
+    clearAutoNextTimer();
     roundDone = true;
     roundWon = won;
+    lastPickedMovie = finalGuess;
     dropdownOpen = false;
 
     const song = rounds[currentIndex];
-    const clueCfg = SONG_CLUE_CONFIG[clueLevel - 1] || SONG_CLUE_CONFIG[0];
+    const clueCfg = getClueConfig();
     let earned = 0;
 
     if (won) {
@@ -705,13 +586,14 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
       bestStreak = Math.max(bestStreak, streak);
       correctCount += 1;
       if (clueLevel === 1) firstClueHits += 1;
-      earned = clueCfg.points; // Simple fixed points: 100 / 50 / 10
+      earned = clueCfg.points; // 5 / 4 / 3 / 2 / 1
       score += earned;
       playCorrect(streak);
     } else {
       streak = 0;
       playWrong();
     }
+    lastEarnedPts = earned;
 
     reviewLog.push({
       songTitle: song.songTitle,
@@ -726,9 +608,18 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
 
     renderPlaying();
     if (won) showScoreFloat(earned);
+
+    // Hold 2 seconds, then automatically advance to the next song
+    autoNextTimer = setTimeout(() => {
+      autoNextTimer = null;
+      if (phase === 'playing' && roundDone) {
+        advanceSong();
+      }
+    }, AUTO_ADVANCE_MS);
   }
 
   function advanceSong() {
+    clearAutoNextTimer();
     playClick();
     if (currentIndex + 1 < rounds.length) {
       currentIndex += 1;
@@ -739,6 +630,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   }
 
   function finishRound() {
+    clearAutoNextTimer();
     stopAudio();
     clearScoreFloat();
     phase = 'results';
@@ -748,7 +640,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
 
     markSongsSeen(
       rounds.map((s) => s.id),
-      Math.max(40, TOLLYWOOD_SONGS.length - 10)
+      Math.max(40, getAllActiveSongs().length - 10)
     );
 
     const recorded = recordSongGameResult({
@@ -772,15 +664,41 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     renderResults();
   }
 
+  function shouldShowLyric() {
+    return (
+      audioStatus === 'silent' ||
+      audioStatus === 'unavailable' ||
+      lyricManuallyShown ||
+      clueLevel >= 5 ||
+      roundDone
+    );
+  }
+
+  function buildHintsArray(song) {
+    const hints = [];
+    if (clueLevel >= 3 || roundDone) {
+      hints.push(`Music: ${song.composer}`);
+    }
+    if (clueLevel >= 4 || roundDone) {
+      hints.push(`Hero: ${song.lead}`);
+    }
+    if (roundDone) {
+      hints.push(`${song.year}`);
+    }
+    return hints;
+  }
+
   function getLobbySummary() {
-    return `${config.length} songs · ${config.silentMode ? 'Lyrics only' : 'Audio clips'}`;
+    return `${config.length} songs · ${config.silentMode ? 'Lyrics only' : 'Seamless 5s–15s audio'}`;
   }
 
   function renderLobby() {
+    clearAutoNextTimer();
     stopAudio();
     clearScoreFloat();
     phase = 'lobby';
     showReview = false;
+    allMovies = buildAllMoviesList();
     const { pool } = getFilteredSongPool(config.era);
     const available = pool.length;
     const effectiveLen = Math.min(config.length, available);
@@ -852,7 +770,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
             <button type="button" class="btn btn-primary btn-block" id="btn-start-song" ${available === 0 ? 'disabled' : ''}>
               Start Round
             </button>
-            <div class="lobby-hint">Clue 1: 100 · Clue 2: 50 · Clue 3: 10 · ${effectiveLen} of ${available} songs</div>
+            <div class="lobby-hint">5s (5 pts) · +5s (4) · +5s & Music (3) · Hero (2) · Lyrics (1) · ${effectiveLen} of ${available} songs</div>
           </div>
         </div>
       </div>
@@ -896,52 +814,54 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     container.querySelector('#btn-start-song').addEventListener('click', startRound);
   }
 
+  function renderDropdownItems(listEl, matches, startIdx, endIdx) {
+    const frag = document.createDocumentFragment();
+    for (let idx = startIdx; idx < endIdx && idx < matches.length; idx += 1) {
+      const title = matches[idx];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `movie-option${idx === highlightedIdx ? ' highlighted' : ''}`;
+      btn.dataset.moviePick = title;
+      btn.dataset.movieIdx = String(idx);
+      btn.textContent = title;
+      btn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        // Instant selection — no Guess button needed!
+        submitMovieGuess(title);
+      });
+      frag.appendChild(btn);
+    }
+    listEl.appendChild(frag);
+  }
+
   function updateDropdownDOM(scrollToActive = false) {
     const listEl = container.querySelector('#movie-dropdown-list');
-    const submitBtn = container.querySelector('#btn-submit-guess');
-    if (submitBtn) {
-      submitBtn.disabled = !findExactMovieMatch(searchQuery);
-    }
     if (!listEl) return;
 
-    if (!dropdownOpen) {
+    if (!dropdownOpen || roundDone) {
       listEl.hidden = true;
       return;
     }
 
-    const matches = getFilteredMovies(searchQuery);
-    if (highlightedIdx >= matches.length) highlightedIdx = Math.max(0, matches.length - 1);
+    currentMatches = getFilteredMovies(searchQuery);
+    if (highlightedIdx >= currentMatches.length) {
+      highlightedIdx = Math.max(0, currentMatches.length - 1);
+    }
+    // Ensure highlighted index is within rendered window
+    if (highlightedIdx >= dropdownRenderedCount) {
+      dropdownRenderedCount = highlightedIdx + DROPDOWN_BATCH_SIZE;
+    }
 
     listEl.hidden = false;
-    if (matches.length === 0) {
+    listEl.innerHTML = '';
+
+    if (currentMatches.length === 0) {
       listEl.innerHTML = `<div class="movie-dropdown-empty">No matching movies found</div>`;
       return;
     }
 
-    listEl.innerHTML = matches
-      .map(
-        (title, idx) => `
-      <button
-        type="button"
-        class="movie-option ${idx === highlightedIdx ? 'highlighted' : ''}"
-        data-movie-pick="${escapeSongHtml(title)}"
-      >
-        ${escapeSongHtml(title)}
-      </button>
-    `
-      )
-      .join('');
-
-    listEl.querySelectorAll('[data-movie-pick]').forEach((btn) => {
-      btn.addEventListener('mousedown', (e) => {
-        e.preventDefault();
-        searchQuery = btn.dataset.moviePick;
-        dropdownOpen = false;
-        const inputEl = container.querySelector('#movie-search-input');
-        if (inputEl) inputEl.value = searchQuery;
-        updateDropdownDOM();
-      });
-    });
+    const visibleCount = Math.min(currentMatches.length, dropdownRenderedCount);
+    renderDropdownItems(listEl, currentMatches, 0, visibleCount);
 
     if (scrollToActive) {
       const activeOpt = listEl.querySelector('.movie-option.highlighted');
@@ -952,33 +872,20 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   }
 
   function renderPlaying() {
-    const prevInput = document.activeElement && document.activeElement.id === 'movie-search-input'
-      ? document.activeElement
-      : null;
+    const prevInput =
+      document.activeElement && document.activeElement.id === 'movie-search-input'
+        ? document.activeElement
+        : null;
     const prevSelStart = prevInput ? prevInput.selectionStart : null;
     const prevSelEnd = prevInput ? prevInput.selectionEnd : null;
 
     const song = rounds[currentIndex];
-    const clueCfg = SONG_CLUE_CONFIG[clueLevel - 1] || SONG_CLUE_CONFIG[0];
-    const nextClue = SONG_CLUE_CONFIG[clueLevel] || null;
+    const clueCfg = getClueConfig();
     const roundPct = Math.round(((currentIndex + (roundDone ? 1 : 0)) / rounds.length) * 100);
     const maxSec = getMaxClipSeconds();
-    const showLyric =
-      audioStatus === 'silent' ||
-      audioStatus === 'unavailable' ||
-      lyricManuallyShown ||
-      clueLevel >= 2 ||
-      roundDone;
-
-    const hints = [];
-    if (clueLevel >= 2 || roundDone) {
-      hints.push(`Music: ${song.composer}`);
-    }
-    if (clueLevel >= 3 || roundDone) {
-      hints.push(`${song.lead} · ${song.year}`);
-    }
-
-    const canSubmit = !roundDone && Boolean(findExactMovieMatch(searchQuery));
+    const showLyric = shouldShowLyric();
+    const hints = buildHintsArray(song);
+    const ptUnit = clueCfg.points === 1 ? 'pt' : 'pts';
 
     container.innerHTML = `
       <div class="quiz-shell">
@@ -986,7 +893,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
           <div class="quiz-hud">
             <span class="hud-progress">${currentIndex + 1} / ${rounds.length}</span>
             <div class="hud-group">
-              <span class="hud-score">${score.toLocaleString()} pts</span>
+              <span class="hud-score">${score} ${score === 1 ? 'pt' : 'pts'}</span>
             </div>
           </div>
 
@@ -996,20 +903,37 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
 
           <div class="song-deck">
             <div class="song-deck-top">
-              <span class="song-clue-tag">
+              <span class="song-clue-tag" id="song-clue-tag">
                 ${
                   roundDone
                     ? `♪ ${escapeSongHtml(song.songTitle)} (${song.year})`
-                    : `Clue ${clueLevel} of 3 · ${clueCfg.points} pts`
+                    : `Stage ${clueLevel} of 5 · ${clueCfg.points} ${ptUnit}`
                 }
               </span>
+              ${
+                !roundDone
+                  ? `
+                <div class="clue-pips" aria-label="Clue stage ${clueLevel} of 5">
+                  ${SONG_CLUE_CONFIG.map(
+                    (c) => `
+                    <span
+                      class="clue-pip ${c.level <= clueLevel ? 'active' : ''} ${c.level === clueLevel ? 'current' : ''}"
+                      data-clue-pip="${c.level}"
+                      title="${escapeSongHtml(c.label)} (${c.points} pts)"
+                    ></span>
+                  `
+                  ).join('')}
+                </div>
+              `
+                  : ''
+              }
             </div>
 
             ${
               audioStatus === 'ready'
                 ? `
               <div class="audio-bar">
-                <button type="button" class="audio-play-btn ${isPlayingAudio ? 'playing' : ''}" id="btn-audio-play" aria-label="${isPlayingAudio ? 'Pause song' : 'Play song'}">
+                <button type="button" class="audio-play-btn ${isPlayingAudio ? 'playing' : ''} ${!isPlayingAudio && autoplayBlocked ? 'needs-play' : ''}" id="btn-audio-play" aria-label="${isPlayingAudio ? 'Pause song' : 'Play song'}">
                   ${
                     isPlayingAudio
                       ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`
@@ -1019,7 +943,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
                 <div class="eq-bars ${isPlayingAudio ? 'active' : ''}" id="audio-eq" aria-hidden="true">
                   <span></span><span></span><span></span>
                 </div>
-                <div class="audio-scrubber">
+                <div class="audio-scrubber" id="audio-scrubber" role="slider" aria-label="Audio progress" tabindex="0">
                   <div class="audio-scrubber-fill" id="audio-progress-fill" style="width: ${audioProgressPct}%"></div>
                 </div>
                 <span class="audio-time" id="audio-time-label">0s / ${maxSec}s</span>
@@ -1039,27 +963,44 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
                     : ''
             }
 
-            ${
-              showLyric
-                ? `<blockquote class="song-lyric-line">“${escapeSongHtml(song.lyricHook)}”</blockquote>`
-                : !roundDone && audioStatus === 'ready'
-                  ? `<button type="button" class="text-action muted" id="btn-show-lyric" style="margin-top:10px;">Can’t hear audio? Show lyric</button>`
+            <div id="song-hints-slot">
+              ${
+                hints.length > 0
+                  ? `<div class="song-hints-row">${hints
+                      .map((h) => `<span class="song-hint-pill">${escapeSongHtml(h)}</span>`)
+                      .join('')}</div>`
                   : ''
-            }
+              }
+            </div>
 
-            ${
-              hints.length > 0
-                ? `<div class="song-hints-row">${hints.map((h) => `<span>${escapeSongHtml(h)}</span>`).join('<span>·</span>')}</div>`
-                : ''
-            }
+            <div id="song-lyric-slot">
+              ${
+                showLyric
+                  ? `<blockquote class="song-lyric-line">“${escapeSongHtml(song.lyricHook)}”</blockquote>`
+                  : !roundDone && audioStatus === 'ready'
+                    ? `<button type="button" class="text-action muted" id="btn-show-lyric" style="margin-top:10px;">Can’t hear audio? Show lyric</button>`
+                    : ''
+              }
+            </div>
           </div>
 
           ${
             roundDone
               ? `
             <div class="song-reveal-banner ${roundWon ? 'correct' : 'wrong'}">
-              <div class="song-reveal-label">${roundWon ? 'Correct movie' : 'The movie was'}</div>
+              <div class="song-reveal-label">
+                ${
+                  roundWon
+                    ? `Correct · +${lastEarnedPts} ${lastEarnedPts === 1 ? 'pt' : 'pts'}`
+                    : lastPickedMovie && lastPickedMovie !== 'Gave up'
+                      ? `You picked ${escapeSongHtml(lastPickedMovie)} · Movie was`
+                      : 'The movie was'
+                }
+              </div>
               <div class="song-reveal-movie">${escapeSongHtml(song.movie)}</div>
+              <div class="auto-next-track" aria-hidden="true">
+                <div class="auto-next-fill"></div>
+              </div>
             </div>
           `
               : `
@@ -1078,32 +1019,16 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
                   aria-label="Search and select a Telugu movie"
                 />
                 <button type="button" class="movie-combo-chevron" id="btn-toggle-dropdown" aria-label="Toggle movie list">▾</button>
-                <button type="button" class="btn btn-primary movie-submit-btn" id="btn-submit-guess" ${canSubmit ? '' : 'disabled'}>
-                  Guess
-                </button>
                 <button
                   type="button"
                   class="btn btn-secondary movie-clue-btn"
                   id="btn-next-clue"
-                  title="${nextClue ? `Unlock Clue ${nextClue.level} (${nextClue.points} pts)` : 'Reveal the movie'}"
                 >
-                  ${nextClue ? `Clue (${nextClue.points})` : 'Give Up'}
+                  ${escapeSongHtml(clueCfg.nextAction)}
                 </button>
               </div>
               <div class="movie-dropdown" id="movie-dropdown-list" hidden role="listbox"></div>
             </div>
-
-            ${
-              wrongGuesses.length > 0
-                ? `
-              <div class="wrong-guesses-row">
-                ${wrongGuesses
-                  .map((g) => `<span class="guess-chip">✕ ${escapeSongHtml(g)}</span>`)
-                  .join('')}
-              </div>
-            `
-                : ''
-            }
           `
           }
 
@@ -1130,6 +1055,23 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
       playBtn.addEventListener('click', () => toggleAudioPlayback());
     }
 
+    const scrubber = container.querySelector('#audio-scrubber');
+    if (scrubber) {
+      scrubber.addEventListener('click', (e) => {
+        if (!sharedAudio || audioStatus !== 'ready') return;
+        const rect = scrubber.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        const targetTime = ratio * getMaxClipSeconds();
+        try {
+          sharedAudio.currentTime = targetTime;
+        } catch {
+          // Ignore seek errors
+        }
+        audioProgressPct = ratio * 100;
+        syncAudioUI();
+      });
+    }
+
     const retryBtn = container.querySelector('#btn-retry-audio');
     if (retryBtn) {
       retryBtn.addEventListener('click', retryCurrentSongAudio);
@@ -1143,23 +1085,40 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
       showLyricBtn.addEventListener('click', () => {
         playClick();
         lyricManuallyShown = true;
-        renderPlaying();
+        patchClueUI();
       });
     }
 
     const inputEl = container.querySelector('#movie-search-input');
     const chevronBtn = container.querySelector('#btn-toggle-dropdown');
-    const submitBtn = container.querySelector('#btn-submit-guess');
+    const listEl = container.querySelector('#movie-dropdown-list');
+
+    if (listEl) {
+      // Lazy-append next batch of movies when scrolling near bottom
+      listEl.addEventListener('scroll', () => {
+        if (dropdownRenderedCount >= currentMatches.length) return;
+        if (listEl.scrollTop + listEl.clientHeight >= listEl.scrollHeight - 80) {
+          const prevCount = dropdownRenderedCount;
+          dropdownRenderedCount = Math.min(
+            currentMatches.length,
+            dropdownRenderedCount + DROPDOWN_BATCH_SIZE
+          );
+          renderDropdownItems(listEl, currentMatches, prevCount, dropdownRenderedCount);
+        }
+      });
+    }
 
     if (inputEl) {
       inputEl.addEventListener('focus', () => {
         dropdownOpen = true;
+        dropdownRenderedCount = DROPDOWN_BATCH_SIZE;
         updateDropdownDOM();
       });
       inputEl.addEventListener('input', (e) => {
         searchQuery = e.target.value;
         dropdownOpen = true;
         highlightedIdx = 0;
+        dropdownRenderedCount = DROPDOWN_BATCH_SIZE;
         updateDropdownDOM();
       });
       inputEl.addEventListener('keydown', (e) => {
@@ -1187,10 +1146,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
           if (exact) {
             submitMovieGuess(exact);
           } else if (dropdownOpen && matches[highlightedIdx]) {
-            searchQuery = matches[highlightedIdx];
-            inputEl.value = searchQuery;
-            dropdownOpen = false;
-            updateDropdownDOM();
+            submitMovieGuess(matches[highlightedIdx]);
           }
         }
       });
@@ -1199,18 +1155,16 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     if (chevronBtn) {
       chevronBtn.addEventListener('click', () => {
         dropdownOpen = !dropdownOpen;
+        dropdownRenderedCount = DROPDOWN_BATCH_SIZE;
         updateDropdownDOM();
         if (dropdownOpen && inputEl) inputEl.focus();
       });
     }
 
-    if (submitBtn) {
-      submitBtn.addEventListener('click', () => submitMovieGuess(searchQuery));
-    }
-
     const quitBtn = container.querySelector('#btn-song-quit');
     if (quitBtn) {
       quitBtn.addEventListener('click', () => {
+        clearAutoNextTimer();
         playClick();
         stopAudio(true);
         renderLobby();
@@ -1238,7 +1192,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   function renderResults() {
     const { accuracy, total, newlyUnlocked } = lastResult;
     const verdict = getSongVerdict(accuracy);
-    const maxScore = total * 100;
+    const maxScore = total * 5;
 
     container.innerHTML = `
       <div class="quiz-shell">
@@ -1259,7 +1213,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
               <div class="stat-value">${correctCount} / ${total}</div>
             </div>
             <div class="stat-tile">
-              <div class="stat-label">Clue 1 Hits</div>
+              <div class="stat-label">5s Hits</div>
               <div class="stat-value">${firstClueHits}</div>
             </div>
             <div class="stat-tile">
@@ -1298,8 +1252,8 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
                 <div class="review-item ${item.status}">
                   <div class="review-q">${i + 1}. ♪ ${escapeSongHtml(item.songTitle)} — ${escapeSongHtml(item.movie)} (${item.year})</div>
                   <div class="review-a">
-                    ${escapeSongHtml(item.composer)} · Clue ${item.clueUsed}
-                    ${item.status === 'ok' ? ` · +${item.earned} pts` : ` · Missed`}
+                    ${escapeSongHtml(item.composer)} · Stage ${item.clueUsed}
+                    ${item.status === 'ok' ? ` · +${item.earned} ${item.earned === 1 ? 'pt' : 'pts'}` : ` · Missed${item.chosen && item.chosen !== 'Gave up' ? ` (picked ${escapeSongHtml(item.chosen)})` : ''}`}
                   </div>
                 </div>
               `
@@ -1345,6 +1299,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   return {
     destroy() {
       audioLoadToken += 1;
+      clearAutoNextTimer();
       stopAudio(true);
       clearScoreFloat();
       document.removeEventListener('click', handleGlobalClick);

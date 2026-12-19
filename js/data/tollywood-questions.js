@@ -6,6 +6,7 @@
 import { EXTRA_CURATED_QUESTIONS } from './tollywood-curated-extra.js';
 import { TOLLYWOOD_MOVIES } from './tollywood-movies.js';
 import { generateQuestionsFromMovies } from './question-generator.js';
+import { getActiveDraftQuestions } from '../dev-drafts.js';
 
 export const CORE_CURATED_QUESTIONS = [
   // ===================== 1990s ERA =====================
@@ -524,6 +525,7 @@ export const GENERATED_QUESTIONS = generateQuestionsFromMovies(TOLLYWOOD_MOVIES)
 export const TOLLYWOOD_QUESTIONS = [
   ...CURATED_QUESTIONS,
   ...GENERATED_QUESTIONS,
+  ...getActiveDraftQuestions(),
 ];
 
 export const DIFFICULTY_CONFIG = {

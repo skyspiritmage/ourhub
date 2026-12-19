@@ -66,13 +66,13 @@ export const BADGE_CATALOG = [
     id: 'first_clue_ace',
     name: 'First-Clue Ace',
     icon: '🎯',
-    desc: 'Guess 3 or more movies on Clue 1 in a single song round.',
+    desc: 'Guess 3 or more movies in the first 5 seconds (5 pts) in one round.',
   },
   {
     id: 'melody_maestro',
     name: 'Melody Maestro',
     icon: '🎼',
-    desc: 'Score 400+ points in a Guess the Song round.',
+    desc: 'Score 20+ points in a Guess the Song round.',
   },
 ];
 
@@ -301,7 +301,7 @@ export function recordSongGameResult(result) {
   grant('first_encore');
   if (accuracy >= 80) grant('golden_ear');
   if (firstClueHits >= 3) grant('first_clue_ace');
-  if (score >= 400) grant('melody_maestro');
+  if (score >= 20) grant('melody_maestro');
   if (state.stats.categoryCorrect.music >= 5) grant('sangeetha_samrat');
 
   saveState(state);

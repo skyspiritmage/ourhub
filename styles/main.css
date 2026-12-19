@@ -1410,12 +1410,35 @@ button:focus-visible, input:focus-visible {
   }
 }
 
+.clue-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.clue-pip {
+  width: 18px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: rgba(148, 174, 210, 0.16);
+  transition: background var(--t-fast), transform var(--t-fast);
+}
+
+.clue-pip.active {
+  background: var(--blue);
+}
+
+.clue-pip.current {
+  background: var(--orange);
+}
+
 .audio-scrubber {
   flex: 1;
-  height: 5px;
+  height: 6px;
   border-radius: var(--radius-pill);
   background: rgba(148, 174, 210, 0.14);
   overflow: hidden;
+  cursor: pointer;
 }
 
 .audio-scrubber-fill {
@@ -1461,13 +1484,23 @@ button:focus-visible, input:focus-visible {
 .song-hints-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
   margin-top: 12px;
   padding-top: 10px;
   border-top: 1px solid var(--border-subtle);
-  font-size: 0.82rem;
-  color: var(--text-secondary);
+}
+
+.song-hint-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
 .song-prompt {
@@ -1658,6 +1691,39 @@ button:focus-visible, input:focus-visible {
   letter-spacing: -0.015em;
 }
 
+.auto-next-track {
+  margin-top: 14px;
+  height: 3px;
+  width: 100%;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.auto-next-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--orange-bright);
+  animation: autoNextSweep 2000ms linear forwards;
+}
+
+.song-reveal-banner.correct .auto-next-fill {
+  background: #7ee2ae;
+}
+
+.song-reveal-banner.wrong .auto-next-fill {
+  background: #ff9aa3;
+}
+
+@keyframes autoNextSweep {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 860px) {
   .hero-marquee {
@@ -1707,8 +1773,7 @@ button:focus-visible, input:focus-visible {
   .movie-combo-input {
     flex: 1 1 calc(100% - 54px);
   }
-  .movie-submit-btn,
   .movie-clue-btn {
-    flex: 1 1 calc(50% - 4px);
+    width: 100%;
   }
 }

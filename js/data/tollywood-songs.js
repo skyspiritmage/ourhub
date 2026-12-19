@@ -672,7 +672,9 @@ export const TOLLYWOOD_SONGS = [
 ];
 
 export const SONG_CLUE_CONFIG = [
-  { level: 1, durationSec: 6, points: 100, label: 'Clue 1 · 6s clip' },
-  { level: 2, durationSec: 15, points: 50, label: 'Clue 2 · 15s + Composer' },
-  { level: 3, durationSec: 30, points: 10, label: 'Clue 3 · 30s + Star & Year' },
+  { level: 1, durationSec: 5, points: 5, label: '5s audio', nextAction: 'Clue (+5s · 4 pts)' },
+  { level: 2, durationSec: 10, points: 4, label: '10s audio', nextAction: 'Clue (+5s & Music · 3 pts)' },
+  { level: 3, durationSec: 15, points: 3, label: '15s audio + Music Dir.', nextAction: 'Clue (Hero · 2 pts)' },
+  { level: 4, durationSec: 15, points: 2, label: '15s audio + Hero', nextAction: 'Clue (Lyrics · 1 pt)' },
+  { level: 5, durationSec: 15, points: 1, label: '15s audio + Lyrics', nextAction: 'Give Up' },
 ];
