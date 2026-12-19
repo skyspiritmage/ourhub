@@ -71,16 +71,52 @@ function getFilteredSongPool(era) {
   };
 }
 
-// JSONP query against Apple iTunes Search API (avoids browser CORS issues with fetch)
-function queryItunesJsonp(term, country = 'IN') {
+function upgradeHttps(url) {
+  if (!url) return null;
+  return String(url).replace(/^http:\/\//i, 'https://');
+}
+
+// 1) Direct fetch() against iTunes Search API (works when CSP blocks external <script> JSONP)
+async function queryItunesFetch(term, country = 'IN') {
+  try {
+    const params = new URLSearchParams({
+      term,
+      media: 'music',
+      entity: 'song',
+      limit: '8',
+    });
+    if (country) params.set('country', country);
+
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
+    const res = await fetch(`https://itunes.apple.com/search?${params.toString()}`, {
+      signal: ctrl ? ctrl.signal : undefined,
+    });
+    if (timer) clearTimeout(timer);
+    if (!res.ok) return { results: [], error: `iTunes HTTP ${res.status}` };
+    const data = await res.json();
+    return {
+      results: Array.isArray(data && data.results) ? data.results : [],
+      error: null,
+    };
+  } catch (err) {
+    return {
+      results: [],
+      error: `iTunes fetch blocked (${err && err.name ? err.name : 'network'})`,
+    };
+  }
+}
+
+// 2) JSONP helper (bypasses CORS when fetch is blocked)
+function queryJsonp(urlBuilder, extractResults, label) {
   return new Promise((resolve) => {
     if (typeof document === 'undefined') {
-      resolve([]);
+      resolve({ results: [], error: `${label}: no DOM` });
       return;
     }
 
     jsonpCounter += 1;
-    const cbName = `__marqueeItunesCb_${Date.now()}_${jsonpCounter}`;
+    const cbName = `__marqueeAudioCb_${Date.now()}_${jsonpCounter}`;
     const script = document.createElement('script');
     let settled = false;
 
@@ -97,15 +133,15 @@ function queryItunesJsonp(term, country = 'IN') {
       if (settled) return;
       settled = true;
       cleanup();
-      resolve([]);
-    }, 5000);
+      resolve({ results: [], error: `${label} timeout` });
+    }, 4500);
 
     window[cbName] = (data) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
       cleanup();
-      resolve(Array.isArray(data && data.results) ? data.results : []);
+      resolve({ results: extractResults(data), error: null });
     };
 
     script.onerror = () => {
@@ -113,21 +149,54 @@ function queryItunesJsonp(term, country = 'IN') {
       settled = true;
       clearTimeout(timer);
       cleanup();
-      resolve([]);
+      resolve({ results: [], error: `${label} script blocked` });
     };
 
-    const params = new URLSearchParams({
-      term,
-      media: 'music',
-      entity: 'song',
-      limit: '8',
-      callback: cbName,
-    });
-    if (country) params.set('country', country);
-
-    script.src = `https://itunes.apple.com/search?${params.toString()}`;
+    script.src = urlBuilder(cbName);
     document.head.appendChild(script);
   });
+}
+
+function queryItunesJsonp(term, country = 'IN') {
+  return queryJsonp(
+    (cbName) => {
+      const params = new URLSearchParams({
+        term,
+        media: 'music',
+        entity: 'song',
+        limit: '8',
+        callback: cbName,
+      });
+      if (country) params.set('country', country);
+      return `https://itunes.apple.com/search?${params.toString()}`;
+    },
+    (data) => (Array.isArray(data && data.results) ? data.results : []),
+    'iTunes JSONP'
+  );
+}
+
+// 3) Deezer Search API JSONP fallback (30s MP3 previews)
+function queryDeezerJsonp(term) {
+  return queryJsonp(
+    (cbName) => {
+      const params = new URLSearchParams({
+        q: term,
+        limit: '8',
+        output: 'jsonp',
+        callback: cbName,
+      });
+      return `https://api.deezer.com/search/track?${params.toString()}`;
+    },
+    (data) =>
+      Array.isArray(data && data.data)
+        ? data.data.map((d) => ({
+            trackName: d.title,
+            collectionName: d.album && d.album.title,
+            previewUrl: d.preview,
+          }))
+        : [],
+    'Deezer JSONP'
+  );
 }
 
 function pickBestPreview(results, song) {
@@ -143,15 +212,15 @@ function pickBestPreview(results, song) {
     const c = normalizeText(r.collectionName);
     return t.includes(songToken) && c.includes(movieToken);
   });
-  if (exactBoth) return exactBoth.previewUrl;
+  if (exactBoth) return upgradeHttps(exactBoth.previewUrl);
 
   const trackMatch = withAudio.find((r) => normalizeText(r.trackName).includes(songToken));
-  if (trackMatch) return trackMatch.previewUrl;
+  if (trackMatch) return upgradeHttps(trackMatch.previewUrl);
 
   const movieMatch = withAudio.find((r) => normalizeText(r.collectionName).includes(movieToken));
-  if (movieMatch) return movieMatch.previewUrl;
+  if (movieMatch) return upgradeHttps(movieMatch.previewUrl);
 
-  return withAudio[0].previewUrl;
+  return upgradeHttps(withAudio[0].previewUrl);
 }
 
 async function resolvePreviewUrl(song) {
@@ -159,25 +228,59 @@ async function resolvePreviewUrl(song) {
     return previewCache.get(song.id);
   }
 
+  const errors = [];
   const primaryTerm = song.itunesQuery || `${song.songTitle} ${song.movie}`;
-  let results = await queryItunesJsonp(primaryTerm, 'IN');
-  let url = pickBestPreview(results, song);
 
-  // Fallback: try song title + movie on global iTunes catalog
+  // Step 1: Try iTunes fetch (fast, works even when <script> JSONP is blocked by CSP)
+  const fetchRes = await queryItunesFetch(primaryTerm, 'IN');
+  let url = pickBestPreview(fetchRes.results, song);
+  if (fetchRes.error) errors.push(fetchRes.error);
+
+  // If fetch worked (no transport error) but primary term had no match, try broader songTitle search
+  if (!url && !fetchRes.error) {
+    const broadFetch = await queryItunesFetch(song.songTitle, 'IN');
+    url = pickBestPreview(broadFetch.results, song);
+    if (!url) {
+      const usFetch = await queryItunesFetch(`${song.songTitle} ${song.movie}`, 'US');
+      url = pickBestPreview(usFetch.results, song);
+    }
+  }
+
+  // Step 2: If fetch failed (e.g., CORS), try iTunes JSONP
+  if (!url && fetchRes.error) {
+    const jsonpRes = await queryItunesJsonp(primaryTerm, 'IN');
+    url = pickBestPreview(jsonpRes.results, song);
+    if (jsonpRes.error) errors.push(jsonpRes.error);
+
+    if (!url && !jsonpRes.error) {
+      const broadJsonp = await queryItunesJsonp(song.songTitle, 'IN');
+      url = pickBestPreview(broadJsonp.results, song);
+      if (!url) {
+        const usJsonp = await queryItunesJsonp(`${song.songTitle} ${song.movie}`, 'US');
+        url = pickBestPreview(usJsonp.results, song);
+      }
+    }
+  }
+
+  // Step 3: Fallback to Deezer JSONP (independent catalog with 30s MP3 previews)
   if (!url) {
-    results = await queryItunesJsonp(`${song.songTitle} ${song.movie}`, 'US');
-    url = pickBestPreview(results, song);
+    const deezerRes = await queryDeezerJsonp(`${song.songTitle} ${song.movie}`);
+    url = pickBestPreview(deezerRes.results, song);
+    if (deezerRes.error) errors.push(deezerRes.error);
+    if (!url && !deezerRes.error) {
+      const broadDeezer = await queryDeezerJsonp(song.songTitle);
+      url = pickBestPreview(broadDeezer.results, song);
+    }
   }
 
-  // Second fallback: song title + composer on IN catalog
-  if (!url && song.composer) {
-    results = await queryItunesJsonp(`${song.songTitle} ${song.composer}`, 'IN');
-    url = pickBestPreview(results, song);
+  if (url) {
+    const resolved = { url, reason: null };
+    previewCache.set(song.id, resolved);
+    return resolved;
   }
 
-  const resolved = { url: url || null };
-  previewCache.set(song.id, resolved);
-  return resolved;
+  const reason = errors.length > 0 ? errors.join(' · ') : 'No preview clip found in catalog';
+  return { url: null, reason };
 }
 
 function getSongVerdict(accuracy) {
@@ -234,11 +337,10 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   let dropdownOpen = false;
   let highlightedIdx = 0;
 
-  // Reusable audio element (primed on click so autoplay works smoothly)
-  const SILENT_WAV_URI =
-    'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+  // Reusable audio element
   let sharedAudio = null;
   let audioStatus = 'idle'; // idle | loading | ready | unavailable | silent
+  let audioErrorReason = '';
   let isPlayingAudio = false;
   let autoplayBlocked = false;
   let audioProgressPct = 0;
@@ -316,6 +418,14 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     });
     audio.addEventListener('error', () => {
       if (audio.src && audioStatus === 'ready') {
+        const code = audio.error ? audio.error.code : 0;
+        const labels = {
+          1: 'aborted',
+          2: 'network blocked',
+          3: 'decode error',
+          4: 'source blocked/unsupported',
+        };
+        audioErrorReason = `Audio playback error (${labels[code] || `code ${code}`})`;
         audioStatus = 'unavailable';
         isPlayingAudio = false;
         renderPlaying();
@@ -328,9 +438,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   function stopAudio(resetSrc = false) {
     if (sharedAudio) {
       try {
-        if (sharedAudio.src !== SILENT_WAV_URI || resetSrc) {
-          sharedAudio.pause();
-        }
+        sharedAudio.pause();
         if (resetSrc) {
           sharedAudio.removeAttribute('src');
           sharedAudio.load();
@@ -454,19 +562,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
 
   function startRound() {
     playClick();
-    // Unlock audio element synchronously inside user click gesture
-    const audio = ensureAudioElement();
-    try {
-      audio.src = SILENT_WAV_URI;
-      const p = audio.play();
-      if (p && typeof p.then === 'function') {
-        p.then(() => {
-          if (audio.src === SILENT_WAV_URI) audio.pause();
-        }).catch(() => {});
-      }
-    } catch {
-      // Ignore unlock errors
-    }
+    ensureAudioElement();
 
     const { pool } = getFilteredSongPool(config.era);
     const count = Math.min(config.length, pool.length);
@@ -486,6 +582,30 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     loadSong();
   }
 
+  async function resolveAndAttachSongAudio(song, token) {
+    const { url, reason } = await resolvePreviewUrl(song);
+    if (token !== audioLoadToken || phase !== 'playing') return;
+
+    if (url) {
+      audioErrorReason = '';
+      const audio = ensureAudioElement();
+      audio.src = url;
+      audio.load();
+      audioStatus = 'ready';
+      renderPlaying();
+      toggleAudioPlayback(true);
+
+      // Prefetch next song quietly after current song succeeds
+      if (currentIndex + 1 < rounds.length) {
+        resolvePreviewUrl(rounds[currentIndex + 1]);
+      }
+    } else {
+      audioErrorReason = reason || 'Audio preview unavailable';
+      audioStatus = 'unavailable';
+      renderPlaying();
+    }
+  }
+
   async function loadSong() {
     stopAudio();
     clearScoreFloat();
@@ -493,6 +613,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     roundDone = false;
     roundWon = false;
     autoplayBlocked = false;
+    audioErrorReason = '';
     wrongGuesses = [];
     searchQuery = '';
     dropdownOpen = false;
@@ -510,26 +631,19 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
 
     audioStatus = 'loading';
     renderPlaying();
+    await resolveAndAttachSongAudio(song, token);
+  }
 
-    // Prefetch next song in background
-    if (currentIndex + 1 < rounds.length) {
-      resolvePreviewUrl(rounds[currentIndex + 1]);
-    }
-
-    const { url } = await resolvePreviewUrl(song);
-    if (token !== audioLoadToken || phase !== 'playing') return;
-
-    if (url) {
-      const audio = ensureAudioElement();
-      audio.src = url;
-      audio.load();
-      audioStatus = 'ready';
-      renderPlaying();
-      toggleAudioPlayback(true);
-    } else {
-      audioStatus = 'unavailable';
-      renderPlaying();
-    }
+  async function retryCurrentSongAudio() {
+    const song = rounds[currentIndex];
+    if (!song || phase !== 'playing') return;
+    playClick();
+    previewCache.delete(song.id);
+    const token = ++audioLoadToken;
+    audioStatus = 'loading';
+    audioErrorReason = '';
+    renderPlaying();
+    await resolveAndAttachSongAudio(song, token);
   }
 
   function revealNextClueOrGiveUp() {
@@ -921,7 +1035,14 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
                 : audioStatus === 'loading'
                   ? `<div class="audio-status-line">Loading song clip…</div>`
                   : audioStatus === 'unavailable'
-                    ? `<div class="audio-status-line">Audio preview unavailable for this track — lyric clue shown below</div>`
+                    ? `
+                  <div class="audio-status-row">
+                    <span class="audio-status-line">
+                      Audio unavailable${audioErrorReason ? ` (${escapeSongHtml(audioErrorReason)})` : ''} — lyric clue shown below
+                    </span>
+                    <button type="button" class="text-action" id="btn-retry-audio">Retry audio</button>
+                  </div>
+                `
                     : ''
             }
 
@@ -1006,6 +1127,11 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     const playBtn = container.querySelector('#btn-audio-play');
     if (playBtn) {
       playBtn.addEventListener('click', () => toggleAudioPlayback());
+    }
+
+    const retryBtn = container.querySelector('#btn-retry-audio');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', retryCurrentSongAudio);
     }
 
     const nextClueBtn = container.querySelector('#btn-next-clue');

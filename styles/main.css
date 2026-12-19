@@ -1432,6 +1432,14 @@ button:focus-visible, input:focus-visible {
   text-align: right;
 }
 
+.audio-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .audio-status-line {
   font-size: 0.84rem;
   color: var(--text-muted);
