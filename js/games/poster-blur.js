@@ -330,7 +330,7 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
     const tagEl = container.querySelector('#poster-stage-tag');
     if (tagEl) {
       const unit = cfg.points === 1 ? 'pt' : 'pts';
-      tagEl.textContent = `Stage ${blurStage} of 5 · ${cfg.points} ${unit}`;
+      tagEl.textContent = `Stage ${blurStage} of ${POSTER_BLUR_CONFIG.length} · ${cfg.points} ${unit}`;
     }
 
     container.querySelectorAll('[data-poster-pip]').forEach((pip) => {
@@ -348,7 +348,7 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
   function sharpenOrGiveUp() {
     if (roundDone) return;
     playClick();
-    if (blurStage < 5) {
+    if (blurStage < POSTER_BLUR_CONFIG.length) {
       blurStage += 1;
       patchBlurStageUI();
     } else {
@@ -523,7 +523,7 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
             <button type="button" class="btn btn-primary btn-block" id="btn-start-poster" ${available === 0 ? 'disabled' : ''}>
               Start Round
             </button>
-            <div class="lobby-hint">5 visual stages · 5 / 4 / 3 / 2 / 1 pts · ${effectiveLen} of ${available} posters</div>
+            <div class="lobby-hint">4 visual stages · 4 / 3 / 2 / 1 pts · ${effectiveLen} of ${available} posters</div>
           </div>
         </div>
       </div>
@@ -647,13 +647,13 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
                 ${
                   roundDone
                     ? `${escapePosterHtml(entry.movie)} (${entry.year})`
-                    : `Stage ${blurStage} of 5 · ${cfg.points} ${ptUnit}`
+                    : `Stage ${blurStage} of ${POSTER_BLUR_CONFIG.length} · ${cfg.points} ${ptUnit}`
                 }
               </span>
               ${
                 !roundDone
                   ? `
-                <div class="clue-pips" aria-label="Blur stage ${blurStage} of 5">
+                <div class="clue-pips" aria-label="Blur stage ${blurStage} of ${POSTER_BLUR_CONFIG.length}">
                   ${POSTER_BLUR_CONFIG.map(
                     (c) => `
                     <span
@@ -884,7 +884,7 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
   function renderResults() {
     const { accuracy, total, newlyUnlocked } = lastResult;
     const verdict = getPosterVerdict(accuracy);
-    const maxScore = total * 5;
+    const maxScore = total * POSTER_BLUR_CONFIG[0].points;
 
     container.innerHTML = `
       <div class="quiz-shell">
