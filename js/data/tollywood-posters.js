@@ -71,9 +71,8 @@ export const TOLLYWOOD_POSTERS = [
 ];
 
 export const POSTER_BLUR_CONFIG = [
-  { level: 1, blurPx: 24, scale: 1.14, points: 5, label: 'Heavy blur', nextAction: 'Sharpen (4 pts)' },
-  { level: 2, blurPx: 16, scale: 1.1, points: 4, label: 'Medium blur', nextAction: 'Sharpen (3 pts)' },
-  { level: 3, blurPx: 10, scale: 1.06, points: 3, label: 'Light blur', nextAction: 'Sharpen (2 pts)' },
-  { level: 4, blurPx: 5, scale: 1.03, points: 2, label: 'Soft focus', nextAction: 'Sharpen (1 pt)' },
-  { level: 5, blurPx: 2, scale: 1.01, points: 1, label: 'Near sharp', nextAction: 'Give Up' },
+  { level: 1, blurPx: 16, scale: 1.1, points: 4, label: 'Medium blur', nextAction: 'Sharpen (3 pts)' },
+  { level: 2, blurPx: 10, scale: 1.06, points: 3, label: 'Light blur', nextAction: 'Sharpen (2 pts)' },
+  { level: 3, blurPx: 5, scale: 1.03, points: 2, label: 'Soft focus', nextAction: 'Sharpen (1 pt)' },
+  { level: 4, blurPx: 2, scale: 1.01, points: 1, label: 'Near sharp', nextAction: 'Give Up' },
 ];

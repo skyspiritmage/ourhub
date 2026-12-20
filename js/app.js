@@ -10,6 +10,7 @@ import { setSoundEnabled, playClick } from './sound.js';
 import { createTollywoodQuiz } from './games/tollywood-quiz.js';
 import { createGuessTheSong } from './games/guess-the-song.js';
 import { createPosterBlur } from './games/poster-blur.js';
+import { createPosterTiles } from './games/poster-tiles.js';
 import {
   TOLLYWOOD_QUESTIONS,
   DIFFICULTY_CONFIG,
@@ -80,6 +81,7 @@ function launchGame(gameId) {
     'tollywood-quiz': createTollywoodQuiz,
     'tollywood-beat-drop': createGuessTheSong,
     'frame-by-frame': createPosterBlur,
+    'poster-tiles': createPosterTiles,
   };
   const factory = launchers[gameId];
   if (!factory) return;
@@ -115,10 +117,10 @@ function renderHub() {
   rootEl.innerHTML = `
     <section class="hero-marquee" aria-label="Featured">
       <div class="hero-copy">
-        <div class="eyebrow-label">Now Playing · 3 Games</div>
+        <div class="eyebrow-label">Now Playing · 4 Games</div>
         <h1 class="hero-title">Marquee Arcade</h1>
         <p class="hero-desc">
-          Minimal Telugu cinema games — spot blurred posters, identify iconic soundtracks, or test your trivia.
+          Minimal Telugu cinema games — uncover poster tiles, spot blurred frames, identify iconic songs, or test your trivia.
         </p>
         <div class="hero-meta-line">
           ${
@@ -128,11 +130,11 @@ function renderHub() {
           }
         </div>
         <div class="hero-actions">
-          <button type="button" class="btn btn-primary" data-launch="frame-by-frame">
-            Play Poster Blur
+          <button type="button" class="btn btn-primary" data-launch="poster-tiles">
+            Play Poster Tiles
           </button>
-          <button type="button" class="btn btn-secondary" data-launch="tollywood-beat-drop">
-            Guess the Song
+          <button type="button" class="btn btn-secondary" data-launch="frame-by-frame">
+            Play Poster Blur
           </button>
         </div>
       </div>
@@ -144,20 +146,33 @@ function renderHub() {
     <section style="margin-bottom: 42px;" aria-label="Playable Games">
       <div class="section-head">
         <h2 class="section-title">Play Now</h2>
-        <span class="section-meta">3 Live</span>
+        <span class="section-meta">4 Live</span>
       </div>
 
-      <div class="live-games-grid live-games-grid-3">
+      <div class="live-games-grid">
         <article class="live-game-card">
           <div class="live-card-head">
             <span class="live-dot-label"><span class="live-dot"></span>New</span>
-            <span class="section-meta">5-poster burst</span>
+            <span class="section-meta">16-square grid</span>
+          </div>
+          <h3>Poster Tiles</h3>
+          <p>Tap squares on a 4×4 grid to unblur faces &amp; clues — one try, 5 / 4 / 3 / 2 / 1 pts.</p>
+          <div class="live-card-foot">
+            <span class="section-meta">${TOLLYWOOD_POSTERS.length} posters · Click-to-Unblur</span>
+            <button type="button" class="btn btn-primary btn-sm" data-launch="poster-tiles">Play →</button>
+          </div>
+        </article>
+
+        <article class="live-game-card">
+          <div class="live-card-head">
+            <span class="live-dot-label">Visual</span>
+            <span class="section-meta">4 blur stages</span>
           </div>
           <h3>Poster Blur</h3>
-          <p>Spot the Telugu movie as its theatrical poster sharpens across 5 visual stages — one try, 5 / 4 / 3 / 2 / 1 pts.</p>
+          <p>Spot the Telugu movie as its poster sharpens from medium blur — one try, 4 / 3 / 2 / 1 pts.</p>
           <div class="live-card-foot">
             <span class="section-meta">${TOLLYWOOD_POSTERS.length} posters · Pure Visual</span>
-            <button type="button" class="btn btn-primary btn-sm" data-launch="frame-by-frame">Play →</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-launch="frame-by-frame">Play →</button>
           </div>
         </article>
 
@@ -240,8 +255,9 @@ function renderHub() {
 }
 
 function getGameTitle(gameId) {
-  if (gameId === 'tollywood-beat-drop') return 'Guess the Song';
+  if (gameId === 'poster-tiles') return 'Poster Tiles';
   if (gameId === 'frame-by-frame') return 'Poster Blur';
+  if (gameId === 'tollywood-beat-drop') return 'Guess the Song';
   return 'Tollywood Quiz';
 }
 
@@ -296,6 +312,7 @@ function renderHof() {
         <div class="pill-selector" style="margin-bottom: 12px;">
           ${[
             ['all', 'All Games'],
+            ['poster-tiles', 'Poster Tiles'],
             ['frame-by-frame', 'Poster Blur'],
             ['tollywood-beat-drop', 'Guess the Song'],
             ['tollywood-quiz', 'Tollywood Quiz'],
@@ -345,11 +362,13 @@ function renderHof() {
                     const modeCol =
                       hofGameFilter === 'all'
                         ? getGameTitle(row.gameId)
-                        : row.gameId === 'tollywood-beat-drop'
-                          ? `${row.total || 5} Songs`
-                          : row.gameId === 'frame-by-frame'
-                            ? `${row.total || 5} Posters`
-                            : DIFFICULTY_CONFIG[row.difficulty]?.label || row.difficulty;
+                        : row.gameId === 'poster-tiles'
+                          ? `${row.total || 5} Tiles`
+                          : row.gameId === 'tollywood-beat-drop'
+                            ? `${row.total || 5} Songs`
+                            : row.gameId === 'frame-by-frame'
+                              ? `${row.total || 5} Posters`
+                              : DIFFICULTY_CONFIG[row.difficulty]?.label || row.difficulty;
                     return `
                   <tr>
                     <td>${idx + 1}</td>

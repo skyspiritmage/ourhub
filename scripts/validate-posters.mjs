@@ -12,8 +12,8 @@ const seenIds = new Set();
 const seenMovies = new Set();
 const dropdownSet = new Set(TOLLYWOOD_MOVIE_TITLES.map(norm));
 
-if (!Array.isArray(POSTER_BLUR_CONFIG) || POSTER_BLUR_CONFIG.length !== 5) {
-  errors.push('Expected 5 blur stages in POSTER_BLUR_CONFIG');
+if (!Array.isArray(POSTER_BLUR_CONFIG) || POSTER_BLUR_CONFIG.length !== 4) {
+  errors.push('Expected 4 blur stages in POSTER_BLUR_CONFIG');
 }
 
 for (const p of TOLLYWOOD_POSTERS) {

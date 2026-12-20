@@ -84,13 +84,19 @@ export const BADGE_CATALOG = [
     id: 'first_frame_pro',
     name: 'First-Frame Pro',
     icon: '🔍',
-    desc: 'Guess 3 or more movies at Stage 1 heavy blur (5 pts) in one round.',
+    desc: 'Guess 3 or more movies at Stage 1 blur (4 pts) in one round.',
   },
   {
     id: 'poster_legend',
     name: 'Poster Legend',
     icon: '🎬',
-    desc: 'Score 20+ points in a Poster Blur round.',
+    desc: 'Score 16+ points in a Poster Blur round.',
+  },
+  {
+    id: 'tile_sleuth',
+    name: 'Tile Sleuth',
+    icon: '🧩',
+    desc: 'Score 20+ points in a Poster Tiles (16-square) round.',
   },
 ];
 
@@ -117,6 +123,7 @@ function defaultState() {
     seenQuestionIds: [],
     seenSongIds: [],
     seenPosterIds: [],
+    seenTilePosterIds: [],
   };
 }
 
@@ -390,7 +397,75 @@ export function recordPosterGameResult(result) {
 
   grant('sharp_eye');
   if (firstStageHits >= 3) grant('first_frame_pro');
-  if (score >= 20) grant('poster_legend');
+  if (score >= 16) grant('poster_legend');
+
+  saveState(state);
+  return { state, newlyUnlocked, entry };
+}
+
+export function getSeenTilePosterIds() {
+  const state = loadState();
+  return Array.isArray(state.seenTilePosterIds) ? state.seenTilePosterIds : [];
+}
+
+export function markTilePostersSeen(ids, maxKeep = 45) {
+  if (!Array.isArray(ids) || ids.length === 0) return;
+  const state = loadState();
+  const existing = Array.isArray(state.seenTilePosterIds) ? state.seenTilePosterIds : [];
+  const next = [...existing.filter((id) => !ids.includes(id)), ...ids];
+  state.seenTilePosterIds = next.slice(-maxKeep);
+  saveState(state);
+}
+
+export function recordTileGameResult(result) {
+  const state = loadState();
+  const {
+    score,
+    accuracy,
+    era,
+    correct,
+    total,
+    bestStreak,
+    oneTileHits,
+  } = result;
+
+  state.stats.gamesPlayed += 1;
+  state.stats.totalCorrect += correct;
+  state.stats.totalAnswered += total;
+  state.stats.bestScore = Math.max(state.stats.bestScore, score);
+  state.stats.bestStreak = Math.max(state.stats.bestStreak, bestStreak);
+  state.stats.categoryCorrect.movies = (state.stats.categoryCorrect.movies || 0) + correct;
+
+  const entry = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    gameId: 'poster-tiles',
+    nickname: state.nickname,
+    score,
+    accuracy,
+    difficulty: 'tiles',
+    era,
+    correct,
+    total,
+    bestStreak,
+    oneTileHits,
+    date: new Date().toISOString(),
+  };
+
+  state.highScores.push(entry);
+  state.highScores.sort((a, b) => b.score - a.score || b.accuracy - a.accuracy);
+  state.highScores = state.highScores.slice(0, 40);
+
+  const newlyUnlocked = [];
+  const grant = (id) => {
+    if (!state.badges.includes(id)) {
+      state.badges.push(id);
+      const badge = BADGE_CATALOG.find((b) => b.id === id);
+      if (badge) newlyUnlocked.push(badge);
+    }
+  };
+
+  grant('sharp_eye');
+  if (score >= 20) grant('tile_sleuth');
 
   saveState(state);
   return { state, newlyUnlocked, entry };
