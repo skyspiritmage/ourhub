@@ -22,7 +22,7 @@ async function fetchJsonWithTimeout(url, timeoutMs = 5000) {
   }
 }
 
-// Step 1: Wikipedia REST Page Summary API (fast, CORS-enabled)
+// Step 1: Wikipedia REST Page Summary API (fast, CORS-enabled, header-free GET)
 async function queryWikiSummary(wikiTitle) {
   const encoded = encodeURIComponent(wikiTitle.replace(/ /g, '_'));
   const { data, error } = await fetchJsonWithTimeout(
@@ -30,8 +30,8 @@ async function queryWikiSummary(wikiTitle) {
   );
   if (error || !data) return { url: null, pageTitle: '', error: error ? `Wiki REST ${error}` : 'No data' };
   const url =
-    (data.originalimage && data.originalimage.source) ||
     (data.thumbnail && data.thumbnail.source) ||
+    (data.originalimage && data.originalimage.source) ||
     null;
   return {
     url: upgradePosterHttps(url),
@@ -130,7 +130,6 @@ export async function resolvePosterUrl(entry, { bypassCache = false } = {}) {
   }
   if (s1.error) errors.push(s1.error);
 
-  // If network/CSP blocked Wikipedia completely, skip redundant calls
   const networkBlocked = s1.error && s1.error.includes('blocked');
 
   // Step 2: MediaWiki pageimages API (follows redirects cleanly)
