@@ -30,10 +30,10 @@ export const GAMES_REGISTRY = [
   {
     id: 'frame-by-frame',
     title: 'Poster Blur',
-    status: 'coming_soon',
-    eraLabel: 'In Production',
-    tagline: 'Name the film as the theatrical poster sharpens.',
-    tags: ['Visual Quiz', '6 Guesses'],
+    status: 'live',
+    eraLabel: '1990s – Present',
+    tagline: 'Name the Telugu movie as its theatrical poster sharpens across 5 visual stages — 5 / 4 / 3 / 2 / 1 pts.',
+    tags: ['Pure Visual Blur', '1,900+ Movies Dropdown', '5-4-3-2-1 Scoring'],
     baseVotes: 96,
   },
   {
