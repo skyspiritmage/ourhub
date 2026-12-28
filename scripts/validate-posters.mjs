@@ -26,6 +26,7 @@ for (const p of TOLLYWOOD_POSTERS) {
 
   if (!VALID_ERAS.has(p.era)) errors.push(`[${p.id}] Invalid era: ${p.era}`);
   if (!p.year || typeof p.year !== 'number') errors.push(`[${p.id}] Missing/invalid year`);
+  if (p.year < 1995) errors.push(`[${p.id}] Year ${p.year} is before 1995`);
   if (!p.wikiTitle && !p.posterUrl) errors.push(`[${p.id}] Missing wikiTitle or posterUrl`);
   if (!dropdownSet.has(mKey)) {
     errors.push(`[${p.id}] Movie "${p.movie}" missing from TOLLYWOOD_MOVIE_TITLES`);

@@ -61,8 +61,8 @@ function pickDistractors({ eraPool, allPool, exclude, count, seed }) {
 }
 
 function buildYearDistractors(year, era, seed) {
-  const minYear = era === '90s' ? 1990 : era === '2000s' ? 2000 : 2010;
-  const maxYear = era === '90s' ? 1999 : era === '2000s' ? 2009 : 2024;
+  const minYear = era === '90s' ? 1995 : era === '2000s' ? 2000 : 2010;
+  const maxYear = era === '90s' ? 1999 : era === '2000s' ? 2009 : 2026;
   const candidates = [];
   for (const delta of [-3, -2, -1, 1, 2, 3, -4, 4]) {
     const y = year + delta;

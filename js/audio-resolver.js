@@ -233,12 +233,16 @@ export async function resolvePreviewUrl(song, { bypassCache = false } = {}) {
       collectionName: match.collectionName,
       artistName: match.artistName,
       reason: null,
+      networkBlocked: false,
     };
     previewCache.set(cacheKey, resolved);
     return resolved;
   }
 
   const reason = errors.length > 0 ? errors.join(' · ') : 'No preview clip found in catalog';
+  const allBlocked =
+    errors.length >= 2 &&
+    errors.every((e) => e.includes('blocked') && !e.includes('AbortError'));
   return {
     url: null,
     provider: null,
@@ -246,5 +250,6 @@ export async function resolvePreviewUrl(song, { bypassCache = false } = {}) {
     collectionName: '',
     artistName: '',
     reason,
+    networkBlocked: allBlocked,
   };
 }

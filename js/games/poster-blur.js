@@ -6,7 +6,7 @@ import { TOLLYWOOD_POSTERS, POSTER_BLUR_CONFIG } from '../data/tollywood-posters
 import { TOLLYWOOD_MOVIES } from '../data/tollywood-movies.js';
 import { TOLLYWOOD_MOVIE_TITLES } from '../data/tollywood-movie-titles.js';
 import { ERA_LABELS } from '../data/tollywood-questions.js';
-import { resolvePosterUrl, clearPosterCache } from '../poster-resolver.js';
+import { resolvePosterUrl, clearPosterCache, verifyImageLoads } from '../poster-resolver.js';
 import { getActiveDraftPosters, getActiveDraftMovies } from '../dev-drafts.js';
 import {
   recordPosterGameResult,
@@ -120,8 +120,9 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
   let showCustomize = false;
   let showReview = false;
   let rounds = [];
+  let itemStates = [];
   let currentIndex = 0;
-  let blurStage = 1; // 1 | 2 | 3 | 4 | 5
+  let blurStage = 1; // 1 | 2 | 3 | 4
   let score = 0;
   let streak = 0;
   let bestStreak = 0;
@@ -147,17 +148,9 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
   let dropdownRenderedCount = POSTER_DROPDOWN_BATCH;
   let currentMatches = [];
 
-  // Floating +score & 2s auto-advance timers
+  // Floating +score celebration
   let activeScorePop = null;
   let scorePopTimer = null;
-  let autoNextTimer = null;
-
-  function clearAutoNextTimer() {
-    if (autoNextTimer) {
-      clearTimeout(autoNextTimer);
-      autoNextTimer = null;
-    }
-  }
 
   function clearScoreFloat() {
     if (scorePopTimer) {
@@ -179,7 +172,7 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
     pop.setAttribute('aria-hidden', 'true');
     const unit = earned === 1 ? 'pt' : 'pts';
     const sub = blurStage === 1 ? `<span class="score-float-sub">Stage 1 Hit</span>` : '';
-    pop.innerHTML = `<span class="score-float-value">+${earned} ${unit}</span>${sub}`;
+    pop.innerHTML = `<span class="score-float-value">✓ +${earned} ${unit}</span>${sub}`;
 
     document.body.appendChild(pop);
     activeScorePop = pop;
@@ -189,6 +182,32 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
     scorePopTimer = setTimeout(() => {
       if (activeScorePop === pop) clearScoreFloat();
     }, 1200);
+  }
+
+  function saveCurrentItemState() {
+    if (!itemStates[currentIndex]) return;
+    itemStates[currentIndex] = {
+      ...itemStates[currentIndex],
+      blurStage,
+      done: roundDone,
+      won: roundWon,
+      pickedMovie: lastPickedMovie,
+      earnedPts: lastEarnedPts,
+      searchQuery,
+    };
+  }
+
+  function getAnsweredCount() {
+    return itemStates.filter((st) => st.done).length;
+  }
+
+  function allItemsAnswered() {
+    return itemStates.length > 0 && itemStates.every((st) => st.done);
+  }
+
+  function getNextTargetIndex() {
+    if (currentIndex + 1 < rounds.length) return currentIndex + 1;
+    return itemStates.findIndex((st) => !st.done);
   }
 
   function getStageConfig(level = blurStage) {
@@ -226,14 +245,42 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
 
   function handleGlobalKeyDown(e) {
     if (phase !== 'playing') return;
+    const isInput = e.target && e.target.id === 'poster-search-input';
     if (roundDone && e.key === 'Enter') {
       e.preventDefault();
       advancePoster();
+      return;
+    }
+    if (!isInput && e.key === 'ArrowLeft' && currentIndex > 0) {
+      e.preventDefault();
+      goToPoster(currentIndex - 1);
+    } else if (!isInput && e.key === 'ArrowRight' && currentIndex + 1 < rounds.length) {
+      e.preventDefault();
+      goToPoster(currentIndex + 1);
     }
   }
 
   document.addEventListener('click', handleGlobalClick);
   window.addEventListener('keydown', handleGlobalKeyDown);
+
+  let backupPool = [];
+
+  function trySwapBrokenPoster(skipAttempt) {
+    if (roundDone || backupPool.length === 0 || skipAttempt >= 6) return false;
+    const replacement = backupPool.shift();
+    rounds[currentIndex] = replacement;
+    blurStage = 1;
+    searchQuery = '';
+    itemStates[currentIndex] = {
+      blurStage: 1,
+      done: false,
+      won: false,
+      pickedMovie: '',
+      earnedPts: 0,
+      searchQuery: '',
+    };
+    return true;
+  }
 
   function startRound() {
     playClick();
@@ -242,6 +289,15 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
     const { pool } = getFilteredPosterPool(config.era);
     const count = Math.min(config.length, pool.length);
     rounds = pool.slice(0, count);
+    backupPool = pool.slice(count);
+    itemStates = rounds.map(() => ({
+      blurStage: 1,
+      done: false,
+      won: false,
+      pickedMovie: '',
+      earnedPts: 0,
+      searchQuery: '',
+    }));
 
     phase = 'playing';
     currentIndex = 0;
@@ -257,42 +313,64 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
     loadPoster();
   }
 
-  async function resolveAndAttachPoster(entry, token) {
+  async function resolveAndAttachPoster(entry, token, skipAttempt = 0) {
     const res = await resolvePosterUrl(entry);
     if (token !== posterLoadToken || phase !== 'playing') return;
 
     if (res.url) {
-      posterUrl = res.url;
-      posterErrorReason = '';
-      posterStatus = 'ready';
-      renderPlaying();
+      const imgOk = await verifyImageLoads(res.url);
+      if (token !== posterLoadToken || phase !== 'playing') return;
 
-      // Prefetch next poster quietly
-      if (currentIndex + 1 < rounds.length) {
-        resolvePosterUrl(rounds[currentIndex + 1]).then((nextRes) => {
-          if (nextRes && nextRes.url && typeof Image !== 'undefined') {
-            const preload = new Image();
-            preload.src = nextRes.url;
-          }
-        });
+      if (imgOk) {
+        posterUrl = res.url;
+        posterErrorReason = '';
+        posterStatus = 'ready';
+        markPostersSeen([entry.id], Math.max(400, getAllActivePosters().length - 15));
+        renderPlaying();
+
+        // Prefetch next poster quietly
+        if (currentIndex + 1 < rounds.length) {
+          resolvePosterUrl(rounds[currentIndex + 1]).then((nextRes) => {
+            if (nextRes && nextRes.url && typeof Image !== 'undefined') {
+              const preload = new Image();
+              preload.referrerPolicy = 'no-referrer';
+              preload.src = nextRes.url;
+            }
+          });
+        }
+        return;
       }
-    } else {
+
+      clearPosterCache(entry.id);
+      if (trySwapBrokenPoster(skipAttempt)) {
+        return resolveAndAttachPoster(rounds[currentIndex], token, skipAttempt + 1);
+      }
       posterUrl = '';
-      posterErrorReason = res.reason || 'Poster image unavailable';
+      posterErrorReason = 'Poster image failed to load';
       posterStatus = 'unavailable';
       renderPlaying();
+      return;
     }
+
+    if (!res.networkBlocked && trySwapBrokenPoster(skipAttempt)) {
+      return resolveAndAttachPoster(rounds[currentIndex], token, skipAttempt + 1);
+    }
+
+    posterUrl = '';
+    posterErrorReason = res.reason || 'Poster image unavailable';
+    posterStatus = 'unavailable';
+    renderPlaying();
   }
 
   async function loadPoster() {
-    clearAutoNextTimer();
     clearScoreFloat();
-    blurStage = 1;
-    roundDone = false;
-    roundWon = false;
-    lastPickedMovie = '';
-    lastEarnedPts = 0;
-    searchQuery = '';
+    const st = itemStates[currentIndex];
+    blurStage = st.blurStage;
+    roundDone = st.done;
+    roundWon = st.won;
+    lastPickedMovie = st.pickedMovie;
+    lastEarnedPts = st.earnedPts;
+    searchQuery = st.searchQuery || '';
     dropdownOpen = false;
     highlightedIdx = 0;
     dropdownRenderedCount = POSTER_DROPDOWN_BATCH;
@@ -304,6 +382,14 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
     const token = ++posterLoadToken;
     renderPlaying();
     await resolveAndAttachPoster(entry, token);
+  }
+
+  function goToPoster(targetIdx) {
+    if (targetIdx < 0 || targetIdx >= rounds.length || targetIdx === currentIndex) return;
+    playClick();
+    saveCurrentItemState();
+    currentIndex = targetIdx;
+    loadPoster();
   }
 
   async function retryCurrentPoster() {
@@ -350,6 +436,7 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
     playClick();
     if (blurStage < POSTER_BLUR_CONFIG.length) {
       blurStage += 1;
+      saveCurrentItemState();
       patchBlurStageUI();
     } else {
       finishSinglePoster(false, 'Gave up');
@@ -367,13 +454,12 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
   }
 
   function finishSinglePoster(won, finalGuess) {
-    clearAutoNextTimer();
+    if (roundDone) return;
     roundDone = true;
     roundWon = won;
     lastPickedMovie = finalGuess;
     dropdownOpen = false;
 
-    const entry = rounds[currentIndex];
     const cfg = getStageConfig();
     let earned = 0;
 
@@ -382,7 +468,7 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
       bestStreak = Math.max(bestStreak, streak);
       correctCount += 1;
       if (blurStage === 1) firstStageHits += 1;
-      earned = cfg.points; // 5 / 4 / 3 / 2 / 1
+      earned = cfg.points;
       score += earned;
       playCorrect(streak);
     } else {
@@ -390,32 +476,22 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
       playWrong();
     }
     lastEarnedPts = earned;
-
-    reviewLog.push({
-      movie: entry.movie,
-      year: entry.year,
-      chosen: finalGuess,
-      status: won ? 'ok' : 'miss',
-      stageUsed: blurStage,
-      earned,
-    });
+    saveCurrentItemState();
 
     renderPlaying();
     if (won) showScoreFloat(earned);
-
-    autoNextTimer = setTimeout(() => {
-      autoNextTimer = null;
-      if (phase === 'playing' && roundDone) {
-        advancePoster();
-      }
-    }, POSTER_AUTO_ADVANCE_MS);
   }
 
   function advancePoster() {
-    clearAutoNextTimer();
     playClick();
-    if (currentIndex + 1 < rounds.length) {
-      currentIndex += 1;
+    saveCurrentItemState();
+    if (allItemsAnswered()) {
+      finishRound();
+      return;
+    }
+    const nextIdx = getNextTargetIndex();
+    if (nextIdx !== -1 && nextIdx !== currentIndex) {
+      currentIndex = nextIdx;
       loadPoster();
     } else {
       finishRound();
@@ -423,9 +499,21 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
   }
 
   function finishRound() {
-    clearAutoNextTimer();
     clearScoreFloat();
+    saveCurrentItemState();
     phase = 'results';
+
+    reviewLog = rounds.map((entry, idx) => {
+      const st = itemStates[idx];
+      return {
+        movie: entry.movie,
+        year: entry.year,
+        chosen: st.done ? st.pickedMovie : 'Skipped',
+        status: st.done ? (st.won ? 'ok' : 'miss') : 'skip',
+        stageUsed: st.blurStage,
+        earned: st.earnedPts || 0,
+      };
+    });
 
     const total = rounds.length;
     const accuracy = total > 0 ? Math.round((correctCount / total) * 100) : 0;
@@ -457,7 +545,6 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
   }
 
   function renderLobby() {
-    clearAutoNextTimer();
     clearScoreFloat();
     phase = 'lobby';
     showReview = false;
@@ -622,10 +709,18 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
 
     const entry = rounds[currentIndex];
     const cfg = getStageConfig();
-    const roundPct = Math.round(((currentIndex + (roundDone ? 1 : 0)) / rounds.length) * 100);
+    const answeredCount = getAnsweredCount();
+    const roundPct = Math.round((answeredCount / rounds.length) * 100);
     const ptUnit = cfg.points === 1 ? 'pt' : 'pts';
     const appliedBlur = roundDone ? 0 : cfg.blurPx;
     const appliedScale = roundDone ? 1 : cfg.scale;
+    const allDone = allItemsAnswered();
+    const isLast = currentIndex === rounds.length - 1;
+    const primaryNextLabel = allDone
+      ? 'See Results →'
+      : isLast
+        ? 'Finish Round →'
+        : 'Next →';
 
     container.innerHTML = `
       <div class="quiz-shell">
@@ -639,6 +734,25 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
 
           <div class="timer-track">
             <div class="timer-fill" style="width: ${roundPct}%"></div>
+          </div>
+
+          <div class="round-step-nav" aria-label="Question navigation">
+            <button type="button" class="round-nav-btn" id="btn-poster-prev" ${currentIndex === 0 ? 'disabled' : ''}>
+              ← Prev
+            </button>
+            <div class="round-step-pills">
+              ${rounds
+                .map((_, idx) => {
+                  const st = itemStates[idx];
+                  const cls = st.done ? (st.won ? 'ok' : 'miss') : '';
+                  const sym = st.done ? (st.won ? '✓' : '✗') : String(idx + 1);
+                  return `<button type="button" class="round-step-pill ${cls} ${idx === currentIndex ? 'current' : ''}" data-poster-jump="${idx}" aria-label="Go to poster ${idx + 1}">${sym}</button>`;
+                })
+                .join('')}
+            </div>
+            <button type="button" class="round-nav-btn" id="btn-poster-nav-next">
+              ${isLast ? (allDone ? 'Results →' : 'Finish →') : 'Next →'}
+            </button>
           </div>
 
           <div class="poster-deck">
@@ -690,7 +804,7 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
                     <div>Poster unavailable${posterErrorReason ? ` (${escapePosterHtml(posterErrorReason)})` : ''}</div>
                     <div style="display:flex; gap:12px; margin-top:10px;">
                       <button type="button" class="text-action" id="btn-retry-poster">Retry poster</button>
-                      <button type="button" class="text-action muted" id="btn-skip-poster">Skip →</button>
+                      <button type="button" class="text-action muted" id="btn-skip-poster">Reveal →</button>
                     </div>
                   </div>
                 `
@@ -702,18 +816,27 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
             roundDone
               ? `
             <div class="song-reveal-banner ${roundWon ? 'correct' : 'wrong'}">
-              <div class="song-reveal-label">
-                ${
-                  roundWon
-                    ? `Correct · +${lastEarnedPts} ${lastEarnedPts === 1 ? 'pt' : 'pts'}`
-                    : lastPickedMovie && lastPickedMovie !== 'Gave up'
-                      ? `You picked ${escapePosterHtml(lastPickedMovie)} · Movie was`
-                      : 'The movie was'
-                }
-              </div>
-              <div class="song-reveal-movie">${escapePosterHtml(entry.movie)} (${entry.year})</div>
-              <div class="auto-next-track" aria-hidden="true">
-                <div class="auto-next-fill"></div>
+              <div class="reveal-banner-row">
+                <div class="reveal-banner-copy">
+                  <div class="verdict-pill ${roundWon ? 'correct' : 'wrong'}">
+                    ${
+                      roundWon
+                        ? `✓ That's Correct! · +${lastEarnedPts} ${lastEarnedPts === 1 ? 'pt' : 'pts'}`
+                        : lastPickedMovie && lastPickedMovie !== 'Gave up'
+                          ? '✗ Incorrect'
+                          : 'Revealed'
+                    }
+                  </div>
+                  ${
+                    !roundWon && lastPickedMovie && lastPickedMovie !== 'Gave up'
+                      ? `<div class="song-reveal-label">You picked ${escapePosterHtml(lastPickedMovie)} · Answer:</div>`
+                      : ''
+                  }
+                  <div class="song-reveal-movie">${escapePosterHtml(entry.movie)} (${entry.year})</div>
+                </div>
+                <button type="button" class="btn btn-primary reveal-next-cta" id="btn-poster-banner-next">
+                  ${primaryNextLabel}
+                </button>
               </div>
             </div>
           `
@@ -750,15 +873,16 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
             <div class="lifelines-bar">
               <button type="button" class="text-action muted" id="btn-poster-quit">Quit</button>
             </div>
-            ${
-              roundDone
-                ? `
-              <button type="button" class="btn btn-primary" id="btn-poster-next">
-                ${currentIndex + 1 < rounds.length ? 'Next →' : 'Results →'}
+            <div style="display:flex; gap:10px; align-items:center;">
+              ${
+                currentIndex > 0
+                  ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-poster-foot-prev">← Prev</button>`
+                  : ''
+              }
+              <button type="button" class="btn ${roundDone || allDone ? 'btn-primary' : 'btn-secondary'} btn-sm" id="btn-poster-next">
+                ${primaryNextLabel}
               </button>
-            `
-                : ''
-            }
+            </div>
           </div>
         </div>
       </div>
@@ -768,10 +892,41 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
     if (imgEl) {
       imgEl.addEventListener('error', () => {
         if (posterStatus === 'ready') {
+          const failedEntry = rounds[currentIndex];
+          if (failedEntry) clearPosterCache(failedEntry.id);
+          if (!roundDone && trySwapBrokenPoster(0)) {
+            posterStatus = 'loading';
+            posterUrl = '';
+            posterErrorReason = '';
+            const token = ++posterLoadToken;
+            renderPlaying();
+            resolveAndAttachPoster(rounds[currentIndex], token, 1);
+            return;
+          }
           posterStatus = 'unavailable';
           posterErrorReason = 'Image failed to load';
           renderPlaying();
         }
+      });
+    }
+
+    container.querySelectorAll('[data-poster-jump]').forEach((jumpBtn) => {
+      jumpBtn.addEventListener('click', () => {
+        goToPoster(Number(jumpBtn.dataset.posterJump));
+      });
+    });
+
+    const prevBtn = container.querySelector('#btn-poster-prev');
+    if (prevBtn) prevBtn.addEventListener('click', () => goToPoster(currentIndex - 1));
+
+    const footPrevBtn = container.querySelector('#btn-poster-foot-prev');
+    if (footPrevBtn) footPrevBtn.addEventListener('click', () => goToPoster(currentIndex - 1));
+
+    const navNextBtn = container.querySelector('#btn-poster-nav-next');
+    if (navNextBtn) {
+      navNextBtn.addEventListener('click', () => {
+        if (isLast) finishRound();
+        else goToPoster(currentIndex + 1);
       });
     }
 
@@ -810,6 +965,7 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
       });
       inputEl.addEventListener('input', (e) => {
         searchQuery = e.target.value;
+        saveCurrentItemState();
         dropdownOpen = true;
         highlightedIdx = 0;
         dropdownRenderedCount = POSTER_DROPDOWN_BATCH;
@@ -858,11 +1014,13 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
     const quitBtn = container.querySelector('#btn-poster-quit');
     if (quitBtn) {
       quitBtn.addEventListener('click', () => {
-        clearAutoNextTimer();
         playClick();
         renderLobby();
       });
     }
+
+    const bannerNextBtn = container.querySelector('#btn-poster-banner-next');
+    if (bannerNextBtn) bannerNextBtn.addEventListener('click', advancePoster);
 
     const nextBtn = container.querySelector('#btn-poster-next');
     if (nextBtn) nextBtn.addEventListener('click', advancePoster);
@@ -991,7 +1149,6 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
   return {
     destroy() {
       posterLoadToken += 1;
-      clearAutoNextTimer();
       clearScoreFloat();
       document.removeEventListener('click', handleGlobalClick);
       window.removeEventListener('keydown', handleGlobalKeyDown);

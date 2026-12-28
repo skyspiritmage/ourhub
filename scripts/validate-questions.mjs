@@ -18,7 +18,16 @@ const errors = [];
 const seenIds = new Set();
 const seenPrompts = new Set();
 
+for (const m of TOLLYWOOD_MOVIES) {
+  if (!m.year || m.year < 1995) {
+    errors.push(`[movie:${m.id}] Release year ${m.year} is before 1995`);
+  }
+}
+
 for (const q of TOLLYWOOD_QUESTIONS) {
+  if (/\b199[0-4]\b/.test(q.prompt || '')) {
+    errors.push(`[${q.id}] Prompt references pre-1995 year: "${q.prompt}"`);
+  }
   if (!q.id || typeof q.id !== 'string') {
     errors.push(`Missing/invalid id on question: ${JSON.stringify(q)}`);
     continue;

@@ -12,7 +12,7 @@ export const BADGE_CATALOG = [
     id: 'nineties_nostalgia',
     name: '90s Golden Reel',
     icon: '🎞️',
-    desc: 'Score 80%+ in a 1990s Classics round.',
+    desc: 'Score 80%+ in a 1995–99 Classics round.',
   },
   {
     id: 'mass_rampage',
@@ -268,7 +268,7 @@ export function getSeenSongIds() {
   return Array.isArray(state.seenSongIds) ? state.seenSongIds : [];
 }
 
-export function markSongsSeen(ids, maxKeep = 45) {
+export function markSongsSeen(ids, maxKeep = 450) {
   if (!Array.isArray(ids) || ids.length === 0) return;
   const state = loadState();
   const existing = Array.isArray(state.seenSongIds) ? state.seenSongIds : [];
@@ -339,7 +339,7 @@ export function getSeenPosterIds() {
   return Array.isArray(state.seenPosterIds) ? state.seenPosterIds : [];
 }
 
-export function markPostersSeen(ids, maxKeep = 45) {
+export function markPostersSeen(ids, maxKeep = 450) {
   if (!Array.isArray(ids) || ids.length === 0) return;
   const state = loadState();
   const existing = Array.isArray(state.seenPosterIds) ? state.seenPosterIds : [];
@@ -408,7 +408,7 @@ export function getSeenTilePosterIds() {
   return Array.isArray(state.seenTilePosterIds) ? state.seenTilePosterIds : [];
 }
 
-export function markTilePostersSeen(ids, maxKeep = 45) {
+export function markTilePostersSeen(ids, maxKeep = 450) {
   if (!Array.isArray(ids) || ids.length === 0) return;
   const state = loadState();
   const existing = Array.isArray(state.seenTilePosterIds) ? state.seenTilePosterIds : [];
