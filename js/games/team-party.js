@@ -153,7 +153,7 @@ export function createTeamParty({ container, onBackToHub, initialGame = 'party-m
     teamNames: [...savedNames],
     playStyle: initialMeta.defaultStyle, // 'buzzer' | 'turns'
     answerMode: 'verbal', // 'verbal' | 'dropdown'
-    roundsCount: 6,
+    roundsCount: 10,
     era: 'all',
     hideTitleRow: true,
   };
