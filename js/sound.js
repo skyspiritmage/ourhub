@@ -63,3 +63,9 @@ export function playFanfare() {
   const notes = [523.25, 659.25, 783.99, 1046.5];
   notes.forEach((n, i) => playTone(n, 0.28, 'triangle', 0.08, i * 0.09));
 }
+
+export function playBuzzer(teamIdx = 0) {
+  const base = [440, 587.33, 523.25, 659.25][teamIdx % 4];
+  playTone(base, 0.11, 'square', 0.065, 0);
+  playTone(base * 1.25, 0.18, 'triangle', 0.08, 0.06);
+}

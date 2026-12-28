@@ -470,7 +470,7 @@ export function createTollywoodQuiz({ container, onBackToHub, onStateChange }) {
                 <div class="config-group">
                   <span class="config-label">Questions</span>
                   <div class="pill-selector">
-                    ${[8, 10, 15, 20]
+                    ${[5, 10, 20, 30]
                       .map(
                         (len) => `
                       <button type="button" class="choice-pill ${config.length === len ? 'selected' : ''}" data-len="${len}">${len}</button>

@@ -11,6 +11,7 @@ import { createTollywoodQuiz } from './games/tollywood-quiz.js';
 import { createGuessTheSong } from './games/guess-the-song.js';
 import { createPosterBlur } from './games/poster-blur.js';
 import { createPosterTiles } from './games/poster-tiles.js';
+import { createTeamParty } from './games/team-party.js';
 import {
   TOLLYWOOD_QUESTIONS,
   DIFFICULTY_CONFIG,
@@ -31,13 +32,16 @@ let appState = loadState();
 setSoundEnabled(appState.soundEnabled);
 
 let activeView = 'hub'; // hub | game | hof
+let playMode = 'solo'; // solo | teams
 let activeGameController = null;
-let hofGameFilter = 'all'; // all | tollywood-quiz | tollywood-beat-drop
+let hofGameFilter = 'all';
 let hofFilter = 'all';
 
 const rootEl = document.getElementById('app-root');
 const navHubBtn = document.getElementById('nav-hub');
 const navHofBtn = document.getElementById('nav-hof');
+const modeSoloBtn = document.getElementById('mode-solo');
+const modeTeamsBtn = document.getElementById('mode-teams');
 const brandBtn = document.getElementById('brand-home');
 const soundToggleBtn = document.getElementById('btn-sound-toggle');
 const profileBtn = document.getElementById('btn-profile');
@@ -59,6 +63,12 @@ function syncHeaderUI() {
 
   navHubBtn.classList.toggle('active', activeView === 'hub' || activeView === 'game');
   navHofBtn.classList.toggle('active', activeView === 'hof');
+  if (modeSoloBtn && modeTeamsBtn) {
+    modeSoloBtn.classList.toggle('active', playMode === 'solo');
+    modeSoloBtn.setAttribute('aria-pressed', String(playMode === 'solo'));
+    modeTeamsBtn.classList.toggle('active', playMode === 'teams');
+    modeTeamsBtn.setAttribute('aria-pressed', String(playMode === 'teams'));
+  }
 }
 
 function cleanupGame() {
@@ -76,7 +86,27 @@ function navigateToHub() {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function setPlayMode(nextMode) {
+  if (nextMode !== 'solo' && nextMode !== 'teams') return;
+  if (playMode === nextMode && activeView === 'hub') return;
+  playMode = nextMode;
+  navigateToHub();
+}
+
 function launchGame(gameId) {
+  if (playMode === 'teams' || gameId === 'party-mix') {
+    cleanupGame();
+    activeView = 'game';
+    syncHeaderUI();
+    activeGameController = createTeamParty({
+      container: rootEl,
+      onBackToHub: navigateToHub,
+      initialGame: gameId,
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
   const launchers = {
     'tollywood-quiz': createTollywoodQuiz,
     'tollywood-beat-drop': createGuessTheSong,
@@ -113,29 +143,49 @@ function renderHub() {
   const accuracy =
     stats.totalAnswered > 0 ? Math.round((stats.totalCorrect / stats.totalAnswered) * 100) : 0;
   const upcomingGames = GAMES_REGISTRY.filter((g) => g.status !== 'live');
+  const isTeams = playMode === 'teams';
 
   rootEl.innerHTML = `
-    <section class="hero-marquee" aria-label="Featured">
+    <section class="hero-marquee ${isTeams ? 'hero-teams-mode' : ''}" aria-label="Featured">
       <div class="hero-copy">
-        <div class="eyebrow-label">Now Playing · 4 Games</div>
-        <h1 class="hero-title">Marquee Arcade</h1>
+        <div class="eyebrow-label">${isTeams ? 'Team Party · 2–4 Teams · Same Screen' : 'Now Playing · 4 Games'}</div>
+        <h1 class="hero-title">${isTeams ? 'Team Party Arena' : 'Marquee Arcade'}</h1>
         <p class="hero-desc">
-          Minimal Telugu cinema games — uncover poster tiles, spot blurred frames, identify iconic songs, or test your trivia.
+          ${
+            isTeams
+              ? 'Gather around one screen — race to hit the buzzer on songs & blurred posters, steal points on misses, or battle in Party Mix.'
+              : 'Minimal Telugu cinema games — uncover poster tiles, spot blurred frames, identify iconic songs, or test your trivia.'
+          }
         </p>
         <div class="hero-meta-line">
           ${
-            stats.gamesPlayed > 0
-              ? `<span>Best <strong>${stats.bestScore.toLocaleString()}</strong></span><span>·</span><span><strong>${stats.gamesPlayed}</strong> rounds</span><span>·</span><span><strong>${accuracy}%</strong> accuracy</span>`
-              : `<span><strong>${TOLLYWOOD_POSTERS.length}</strong> posters</span><span>·</span><span><strong>${TOLLYWOOD_SONGS.length}</strong> songs</span><span>·</span><span><strong>${TOLLYWOOD_QUESTIONS.length}</strong> questions</span>`
+            isTeams
+              ? `<span><strong>2–4</strong> Teams</span><span>·</span><span><strong>Buzzer</strong> &amp; Steal</span><span>·</span><span><strong>Verbal</strong> or Dropdown</span>`
+              : stats.gamesPlayed > 0
+                ? `<span>Best <strong>${stats.bestScore.toLocaleString()}</strong></span><span>·</span><span><strong>${stats.gamesPlayed}</strong> rounds</span><span>·</span><span><strong>${accuracy}%</strong> accuracy</span>`
+                : `<span><strong>${TOLLYWOOD_POSTERS.length}</strong> posters</span><span>·</span><span><strong>${TOLLYWOOD_SONGS.length}</strong> songs</span><span>·</span><span><strong>${TOLLYWOOD_QUESTIONS.length}</strong> questions</span>`
           }
         </div>
         <div class="hero-actions">
-          <button type="button" class="btn btn-primary" data-launch="poster-tiles">
-            Play Poster Tiles
-          </button>
-          <button type="button" class="btn btn-secondary" data-launch="frame-by-frame">
-            Play Poster Blur
-          </button>
+          ${
+            isTeams
+              ? `
+            <button type="button" class="btn btn-primary" data-launch="party-mix">
+              ⚡ Play Party Mix
+            </button>
+            <button type="button" class="btn btn-secondary" data-launch="tollywood-beat-drop">
+              Song Buzzer Battle
+            </button>
+          `
+              : `
+            <button type="button" class="btn btn-primary" data-launch="poster-tiles">
+              Play Poster Tiles
+            </button>
+            <button type="button" class="btn btn-secondary" data-launch="frame-by-frame">
+              Play Poster Blur
+            </button>
+          `
+          }
         </div>
       </div>
       <div class="hero-art">
@@ -145,60 +195,76 @@ function renderHub() {
 
     <section style="margin-bottom: 42px;" aria-label="Playable Games">
       <div class="section-head">
-        <h2 class="section-title">Play Now</h2>
-        <span class="section-meta">4 Live</span>
+        <h2 class="section-title">${isTeams ? 'Pick a Team Battle' : 'Play Now'}</h2>
+        <span class="section-meta">${isTeams ? 'Same-Screen Lobby' : '4 Live'}</span>
       </div>
 
       <div class="live-games-grid">
         <article class="live-game-card">
           <div class="live-card-head">
-            <span class="live-dot-label"><span class="live-dot"></span>New</span>
+            <span class="live-dot-label"><span class="live-dot"></span>${isTeams ? '🔄 Turn & Steal' : 'New'}</span>
             <span class="section-meta">16-square grid</span>
           </div>
           <h3>Poster Tiles</h3>
-          <p>Tap squares on a 4×4 grid to unblur faces &amp; clues — one try, 5 / 4 / 3 / 2 / 1 pts.</p>
+          <p>${
+            isTeams
+              ? 'Take turns opening squares on the 4×4 grid — guess the movie or pass the board for a Steal!'
+              : 'Tap squares on a 4×4 grid to unblur faces &amp; clues — one try, 5 / 4 / 3 / 2 / 1 pts.'
+          }</p>
           <div class="live-card-foot">
             <span class="section-meta">${TOLLYWOOD_POSTERS.length} posters · Click-to-Unblur</span>
-            <button type="button" class="btn btn-primary btn-sm" data-launch="poster-tiles">Play →</button>
+            <button type="button" class="btn ${isTeams ? 'btn-secondary' : 'btn-primary'} btn-sm" data-launch="poster-tiles">${isTeams ? 'Setup Teams →' : 'Play →'}</button>
           </div>
         </article>
 
         <article class="live-game-card">
           <div class="live-card-head">
-            <span class="live-dot-label">Visual</span>
+            <span class="live-dot-label">${isTeams ? '⚡ Buzzer Race' : 'Visual'}</span>
             <span class="section-meta">4 blur stages</span>
           </div>
           <h3>Poster Blur</h3>
-          <p>Spot the Telugu movie as its poster sharpens from medium blur — one try, 4 / 3 / 2 / 1 pts.</p>
+          <p>${
+            isTeams
+              ? 'Poster sharpens stage-by-stage — race to buzz in early for up to 4 pts before the other team steals!'
+              : 'Spot the Telugu movie as its poster sharpens from medium blur — one try, 4 / 3 / 2 / 1 pts.'
+          }</p>
           <div class="live-card-foot">
             <span class="section-meta">${TOLLYWOOD_POSTERS.length} posters · Pure Visual</span>
-            <button type="button" class="btn btn-secondary btn-sm" data-launch="frame-by-frame">Play →</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-launch="frame-by-frame">${isTeams ? 'Setup Teams →' : 'Play →'}</button>
           </div>
         </article>
 
         <article class="live-game-card">
           <div class="live-card-head">
-            <span class="live-dot-label">Audio</span>
-            <span class="section-meta">5-song burst</span>
+            <span class="live-dot-label">${isTeams ? '⚡ Buzzer Battle' : 'Audio'}</span>
+            <span class="section-meta">${isTeams ? 'Best for Parties' : '5-song burst'}</span>
           </div>
           <h3>Guess the Song</h3>
-          <p>Hear a 5s clip and pick the movie from 3,000+ Telugu films — seamless 5 / 4 / 3 / 2 / 1 point clues.</p>
+          <p>${
+            isTeams
+              ? '5s–15s Telugu song clips — hit the buzzer first to answer; miss and the rival team gets a Steal!'
+              : 'Hear a 5s clip and pick the movie from 3,000+ Telugu films — seamless 5 / 4 / 3 / 2 / 1 point clues.'
+          }</p>
           <div class="live-card-foot">
             <span class="section-meta">${TOLLYWOOD_SONGS.length} tracks · 5-Step Audio</span>
-            <button type="button" class="btn btn-secondary btn-sm" data-launch="tollywood-beat-drop">Play →</button>
+            <button type="button" class="btn ${isTeams ? 'btn-primary' : 'btn-secondary'} btn-sm" data-launch="tollywood-beat-drop">${isTeams ? 'Setup Teams →' : 'Play →'}</button>
           </div>
         </article>
 
         <article class="live-game-card">
           <div class="live-card-head">
-            <span class="live-dot-label">Classic</span>
+            <span class="live-dot-label">${isTeams ? '⚡ Team Clash' : 'Classic'}</span>
             <span class="section-meta">1995 – Now</span>
           </div>
           <h3>Tollywood Quiz</h3>
-          <p>Movies, soundtracks, directors, and iconic dialogues with streaks and lifelines.</p>
+          <p>${
+            isTeams
+              ? 'Head-to-head cinema trivia &amp; dialogues with buzzer lockouts and 3-point steal opportunities.'
+              : 'Movies, soundtracks, directors, and iconic dialogues with streaks and lifelines.'
+          }</p>
           <div class="live-card-foot">
             <span class="section-meta">${TOLLYWOOD_QUESTIONS.length} questions</span>
-            <button type="button" class="btn btn-secondary btn-sm" data-launch="tollywood-quiz">Play →</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-launch="tollywood-quiz">${isTeams ? 'Setup Teams →' : 'Play →'}</button>
           </div>
         </article>
       </div>
@@ -449,6 +515,20 @@ navHofBtn.addEventListener('click', () => {
   playClick();
   navigateToHof();
 });
+
+if (modeSoloBtn) {
+  modeSoloBtn.addEventListener('click', () => {
+    playClick();
+    setPlayMode('solo');
+  });
+}
+
+if (modeTeamsBtn) {
+  modeTeamsBtn.addEventListener('click', () => {
+    playClick();
+    setPlayMode('teams');
+  });
+}
 
 soundToggleBtn.addEventListener('click', () => {
   appState = toggleSoundSetting();

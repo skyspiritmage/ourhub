@@ -14,8 +14,8 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles/tokens.css?v=8" />
-  <link rel="stylesheet" href="styles/main.css?v=8" />
+  <link rel="stylesheet" href="styles/tokens.css?v=9" />
+  <link rel="stylesheet" href="styles/main.css?v=9" />
 </head>
 <body>
   <header class="app-header">
@@ -30,6 +30,11 @@
         </span>
         <span class="brand-title">Marquee</span>
       </button>
+
+      <div class="mode-switch-bar" role="group" aria-label="Play Mode">
+        <button type="button" class="mode-switch-btn active" id="mode-solo" aria-pressed="true">Solo</button>
+        <button type="button" class="mode-switch-btn" id="mode-teams" aria-pressed="false">Teams</button>
+      </div>
 
       <nav class="header-nav" aria-label="Primary Navigation">
         <button type="button" class="nav-tab active" id="nav-hub">Hub</button>
@@ -67,6 +72,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/app.js?v=8"></script>
+  <script type="module" src="js/app.js?v=9"></script>
 </body>
 </html>
