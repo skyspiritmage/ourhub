@@ -103,6 +103,30 @@ export function clearPosterCache(posterId) {
   else posterCache.clear();
 }
 
+export function verifyImageLoads(url, timeoutMs = 7000) {
+  return new Promise((resolve) => {
+    if (!url || typeof Image === 'undefined') {
+      resolve(Boolean(url));
+      return;
+    }
+    const img = new Image();
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      img.onload = null;
+      img.onerror = null;
+      resolve(ok);
+    };
+    const timer = setTimeout(() => finish(false), timeoutMs);
+    img.referrerPolicy = 'no-referrer';
+    img.onload = () => finish(true);
+    img.onerror = () => finish(false);
+    img.src = url;
+  });
+}
+
 export async function resolvePosterUrl(entry, { bypassCache = false } = {}) {
   if (entry.posterUrl && entry.posterUrl.trim()) {
     return {
@@ -110,6 +134,7 @@ export async function resolvePosterUrl(entry, { bypassCache = false } = {}) {
       source: 'Custom URL',
       pageTitle: entry.movie,
       reason: null,
+      networkBlocked: false,
     };
   }
 
@@ -124,19 +149,32 @@ export async function resolvePosterUrl(entry, { bypassCache = false } = {}) {
   // Step 1: Direct Wikipedia REST summary
   const s1 = await queryWikiSummary(slug);
   if (s1.url) {
-    const resolved = { url: s1.url, source: 'Wikipedia REST', pageTitle: s1.pageTitle, reason: null };
+    const resolved = {
+      url: s1.url,
+      source: 'Wikipedia REST',
+      pageTitle: s1.pageTitle,
+      reason: null,
+      networkBlocked: false,
+    };
     posterCache.set(cacheKey, resolved);
     return resolved;
   }
   if (s1.error) errors.push(s1.error);
 
-  const networkBlocked = s1.error && s1.error.includes('blocked');
+  // Only treat as sandbox/offline network block on TypeError (not AbortError timeout or HTTP 404/429)
+  const networkBlocked = Boolean(s1.error && s1.error.includes('blocked (TypeError)'));
 
   // Step 2: MediaWiki pageimages API (follows redirects cleanly)
   if (!networkBlocked) {
     const s2 = await queryWikiPageImage(slug.replace(/_/g, ' '));
     if (s2.url) {
-      const resolved = { url: s2.url, source: 'Wikipedia API', pageTitle: s2.pageTitle, reason: null };
+      const resolved = {
+        url: s2.url,
+        source: 'Wikipedia API',
+        pageTitle: s2.pageTitle,
+        reason: null,
+        networkBlocked: false,
+      };
       posterCache.set(cacheKey, resolved);
       return resolved;
     }
@@ -145,7 +183,13 @@ export async function resolvePosterUrl(entry, { bypassCache = false } = {}) {
     // Step 3: Search fallback
     const s3 = await queryWikiSearchPoster(entry.movie, entry.year);
     if (s3.url) {
-      const resolved = { url: s3.url, source: 'Wikipedia Search', pageTitle: s3.pageTitle, reason: null };
+      const resolved = {
+        url: s3.url,
+        source: 'Wikipedia Search',
+        pageTitle: s3.pageTitle,
+        reason: null,
+        networkBlocked: false,
+      };
       posterCache.set(cacheKey, resolved);
       return resolved;
     }
@@ -157,5 +201,6 @@ export async function resolvePosterUrl(entry, { bypassCache = false } = {}) {
     source: null,
     pageTitle: '',
     reason: errors.join(' · ') || 'Poster not found',
+    networkBlocked,
   };
 }

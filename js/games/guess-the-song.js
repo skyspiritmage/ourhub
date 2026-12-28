@@ -264,6 +264,18 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
 
     audio.addEventListener('error', () => {
       if (audio.src && audioStatus === 'ready') {
+        const failedSong = rounds[currentIndex];
+        if (failedSong) clearPreviewCache(failedSong.id);
+        isPlayingAudio = false;
+        if (!roundDone && trySwapBrokenSong(audioAutoSkipCount)) {
+          audioAutoSkipCount += 1;
+          audioStatus = 'loading';
+          audioErrorReason = '';
+          const token = ++audioLoadToken;
+          renderPlaying();
+          resolveAndAttachSongAudio(rounds[currentIndex], token, audioAutoSkipCount);
+          return;
+        }
         const code = audio.error ? audio.error.code : 0;
         const labels = {
           1: 'aborted',
@@ -273,7 +285,6 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
         };
         audioErrorReason = `Audio playback error (${labels[code] || `code ${code}`})`;
         audioStatus = 'unavailable';
-        isPlayingAudio = false;
         renderPlaying();
       }
     });
@@ -423,6 +434,28 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   document.addEventListener('click', handleGlobalClick);
   window.addEventListener('keydown', handleGlobalKeyDown);
 
+  let backupPool = [];
+  let audioAutoSkipCount = 0;
+
+  function trySwapBrokenSong(skipAttempt) {
+    if (roundDone || config.silentMode || backupPool.length === 0 || skipAttempt >= 6) return false;
+    const replacement = backupPool.shift();
+    rounds[currentIndex] = replacement;
+    clueLevel = 1;
+    searchQuery = '';
+    lyricManuallyShown = false;
+    itemStates[currentIndex] = {
+      clueLevel: 1,
+      done: false,
+      won: false,
+      pickedMovie: '',
+      earnedPts: 0,
+      searchQuery: '',
+      lyricManuallyShown: false,
+    };
+    return true;
+  }
+
   function startRound() {
     playClick();
     allMovies = buildAllMoviesList();
@@ -431,6 +464,8 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     const { pool } = getFilteredSongPool(config.era);
     const count = Math.min(config.length, pool.length);
     rounds = pool.slice(0, count);
+    backupPool = pool.slice(count);
+    audioAutoSkipCount = 0;
     itemStates = rounds.map(() => ({
       clueLevel: 1,
       done: false,
@@ -455,14 +490,15 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     loadSong();
   }
 
-  async function resolveAndAttachSongAudio(song, token) {
-    const { url, reason } = await resolvePreviewUrl(song);
+  async function resolveAndAttachSongAudio(song, token, skipAttempt = 0) {
+    const res = await resolvePreviewUrl(song);
     if (token !== audioLoadToken || phase !== 'playing') return;
 
-    if (url) {
+    if (res.url) {
+      audioAutoSkipCount = skipAttempt;
       audioErrorReason = '';
       const audio = ensureAudioElement();
-      audio.src = url;
+      audio.src = res.url;
       audio.load();
       audioStatus = 'ready';
       renderPlaying();
@@ -474,11 +510,17 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
       if (currentIndex + 1 < rounds.length) {
         resolvePreviewUrl(rounds[currentIndex + 1]);
       }
-    } else {
-      audioErrorReason = reason || 'Audio preview unavailable';
-      audioStatus = 'unavailable';
-      renderPlaying();
+      return;
     }
+
+    // No playable preview returned — silently swap to next song unless network is completely blocked
+    if (!res.networkBlocked && trySwapBrokenSong(skipAttempt)) {
+      return resolveAndAttachSongAudio(rounds[currentIndex], token, skipAttempt + 1);
+    }
+
+    audioErrorReason = res.reason || 'Audio preview unavailable';
+    audioStatus = 'unavailable';
+    renderPlaying();
   }
 
   async function loadSong() {

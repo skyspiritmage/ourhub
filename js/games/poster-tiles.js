@@ -7,7 +7,7 @@ import { TOLLYWOOD_POSTERS } from '../data/tollywood-posters.js';
 import { TOLLYWOOD_MOVIES } from '../data/tollywood-movies.js';
 import { TOLLYWOOD_MOVIE_TITLES } from '../data/tollywood-movie-titles.js';
 import { ERA_LABELS } from '../data/tollywood-questions.js';
-import { resolvePosterUrl, clearPosterCache } from '../poster-resolver.js';
+import { resolvePosterUrl, clearPosterCache, verifyImageLoads } from '../poster-resolver.js';
 import { getActiveDraftPosters, getActiveDraftMovies } from '../dev-drafts.js';
 import {
   recordTileGameResult,
@@ -272,6 +272,25 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
   document.addEventListener('click', handleGlobalClick);
   window.addEventListener('keydown', handleGlobalKeyDown);
 
+  let backupPool = [];
+
+  function trySwapBrokenPoster(skipAttempt) {
+    if (roundDone || backupPool.length === 0 || skipAttempt >= 6) return false;
+    const replacement = backupPool.shift();
+    rounds[currentIndex] = replacement;
+    openedTiles = new Set();
+    searchQuery = '';
+    itemStates[currentIndex] = {
+      openedTiles: new Set(),
+      done: false,
+      won: false,
+      pickedMovie: '',
+      earnedPts: 0,
+      searchQuery: '',
+    };
+    return true;
+  }
+
   function startRound() {
     playClick();
     allMovies = buildTileMoviesList();
@@ -279,6 +298,7 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
     const { pool } = getFilteredTilePool(config.era);
     const count = Math.min(config.length, pool.length);
     rounds = pool.slice(0, count);
+    backupPool = pool.slice(count);
     itemStates = rounds.map(() => ({
       openedTiles: new Set(),
       done: false,
@@ -302,31 +322,54 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
     loadPoster();
   }
 
-  async function resolveAndAttachPoster(entry, token) {
+  async function resolveAndAttachPoster(entry, token, skipAttempt = 0) {
     const res = await resolvePosterUrl(entry);
     if (token !== posterLoadToken || phase !== 'playing') return;
 
     if (res.url) {
-      posterUrl = res.url;
-      posterErrorReason = '';
-      posterStatus = 'ready';
-      renderPlaying();
+      const imgOk = await verifyImageLoads(res.url);
+      if (token !== posterLoadToken || phase !== 'playing') return;
 
-      // Prefetch next poster quietly
-      if (currentIndex + 1 < rounds.length) {
-        resolvePosterUrl(rounds[currentIndex + 1]).then((nextRes) => {
-          if (nextRes && nextRes.url && typeof Image !== 'undefined') {
-            const preload = new Image();
-            preload.src = nextRes.url;
-          }
-        });
+      if (imgOk) {
+        posterUrl = res.url;
+        posterErrorReason = '';
+        posterStatus = 'ready';
+        renderPlaying();
+
+        // Prefetch next poster quietly
+        if (currentIndex + 1 < rounds.length) {
+          resolvePosterUrl(rounds[currentIndex + 1]).then((nextRes) => {
+            if (nextRes && nextRes.url && typeof Image !== 'undefined') {
+              const preload = new Image();
+              preload.referrerPolicy = 'no-referrer';
+              preload.src = nextRes.url;
+            }
+          });
+        }
+        return;
       }
-    } else {
+
+      // Image URL returned but failed to load/decode — clear cache and auto-swap silently
+      clearPosterCache(entry.id);
+      if (trySwapBrokenPoster(skipAttempt)) {
+        return resolveAndAttachPoster(rounds[currentIndex], token, skipAttempt + 1);
+      }
       posterUrl = '';
-      posterErrorReason = res.reason || 'Poster image unavailable';
+      posterErrorReason = 'Poster image failed to load';
       posterStatus = 'unavailable';
       renderPlaying();
+      return;
     }
+
+    // Wikipedia lookup failed — silently swap in the next working poster unless network is completely blocked
+    if (!res.networkBlocked && trySwapBrokenPoster(skipAttempt)) {
+      return resolveAndAttachPoster(rounds[currentIndex], token, skipAttempt + 1);
+    }
+
+    posterUrl = '';
+    posterErrorReason = res.reason || 'Poster image unavailable';
+    posterStatus = 'unavailable';
+    renderPlaying();
   }
 
   async function loadPoster() {
@@ -911,6 +954,17 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
     if (imgEl) {
       imgEl.addEventListener('error', () => {
         if (posterStatus === 'ready') {
+          const failedEntry = rounds[currentIndex];
+          if (failedEntry) clearPosterCache(failedEntry.id);
+          if (!roundDone && trySwapBrokenPoster(0)) {
+            posterStatus = 'loading';
+            posterUrl = '';
+            posterErrorReason = '';
+            const token = ++posterLoadToken;
+            renderPlaying();
+            resolveAndAttachPoster(rounds[currentIndex], token, 1);
+            return;
+          }
           posterStatus = 'unavailable';
           posterErrorReason = 'Image failed to load';
           renderPlaying();
