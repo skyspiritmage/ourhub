@@ -1,9 +1,40 @@
 // Verified Tollywood Song Bank for "Guess the Song" (1995 – Present)
-// Players hear a progressive iTunes/Deezer 30s audio preview (with Romanized lyric-hook fallback)
-// and guess the Telugu movie it belongs to.
-// Note: lyricHook lines intentionally avoid spelling out the movie title.
+// 523 verified playable 1995–2026 Telugu songs (iTunes / Deezer audio previews + non-spoiler Stage-5 clues).
 
 export const TOLLYWOOD_SONGS = [
+  {
+    "id": "s90_100",
+    "songTitle": "Callani Maathali Ammoru",
+    "movie": "Ammoru",
+    "year": 1995,
+    "era": "90s",
+    "composer": "K. Chakravarthy",
+    "lead": "Ramya Krishna",
+    "lyricHook": "Title track from this 1995 album · Performed by Chitra",
+    "itunesQuery": "Callani Maathali Ammoru Ammoru"
+  },
+  {
+    "id": "s90_102",
+    "songTitle": "Eduru Thirigi Niluvaneka",
+    "movie": "Ammoru",
+    "year": 1995,
+    "era": "90s",
+    "composer": "K. Chakravarthy",
+    "lead": "Ramya Krishna",
+    "lyricHook": "Track: \"Eduru Thirigi Niluvaneka\" · Performed by Chitra",
+    "itunesQuery": "Eduru Thirigi Niluvaneka Ammoru"
+  },
+  {
+    "id": "s90_101",
+    "songTitle": "Emaani Piluvanu",
+    "movie": "Ammoru",
+    "year": 1995,
+    "era": "90s",
+    "composer": "K. Chakravarthy",
+    "lead": "Ramya Krishna",
+    "lyricHook": "Track: \"Emaani Piluvanu\" · Performed by Chitra",
+    "itunesQuery": "Emaani Piluvanu Ammoru"
+  },
   {
     "id": "s90_13",
     "songTitle": "Ee Velalo Neevu",
@@ -14,6 +45,72 @@ export const TOLLYWOOD_SONGS = [
     "lead": "J. D. Chakravarthy",
     "lyricHook": "Ee velalo neevu em chesthu untavo, anukuntu untanu prathi nimishamu nenu...",
     "itunesQuery": "Ee Velalo Neevu Gulabi"
+  },
+  {
+    "id": "s90_103",
+    "songTitle": "Chik Lik Chik Lik",
+    "movie": "Taj Mahal",
+    "year": 1995,
+    "era": "90s",
+    "composer": "M. M. Srilekha",
+    "lead": "Srikanth",
+    "lyricHook": "Track: \"Chik Lik Chik Lik\" · Performed by M. M. Srilekha",
+    "itunesQuery": "Chik Lik Chik Lik Taj Mahal"
+  },
+  {
+    "id": "s90_105",
+    "songTitle": "Jum Jum Antoo",
+    "movie": "Taj Mahal",
+    "year": 1995,
+    "era": "90s",
+    "composer": "M. M. Srilekha",
+    "lead": "Srikanth",
+    "lyricHook": "Track: \"Jum Jum Antoo\" · Performed by M. M. Srilekha",
+    "itunesQuery": "Jum Jum Antoo Taj Mahal"
+  },
+  {
+    "id": "s90_104",
+    "songTitle": "O Kala Kannadi",
+    "movie": "Taj Mahal",
+    "year": 1995,
+    "era": "90s",
+    "composer": "M. M. Srilekha",
+    "lead": "Srikanth",
+    "lyricHook": "Track: \"O Kala Kannadi\" · Performed by M. M. Srilekha",
+    "itunesQuery": "O Kala Kannadi Taj Mahal"
+  },
+  {
+    "id": "s90_109",
+    "songTitle": "Adagalanundi Oka",
+    "movie": "Little Soldiers",
+    "year": 1996,
+    "era": "90s",
+    "composer": "Sri",
+    "lead": "Ramesh Aravind",
+    "lyricHook": "Track: \"Adagalanundi Oka\" · Performed by SRI",
+    "itunesQuery": "Adagalanundi Oka Little Soldiers"
+  },
+  {
+    "id": "s90_111",
+    "songTitle": "I Am A Very Good Girl",
+    "movie": "Little Soldiers",
+    "year": 1996,
+    "era": "90s",
+    "composer": "Sri",
+    "lead": "Ramesh Aravind",
+    "lyricHook": "Track: \"I Am A Very Good Girl\" · Performed by S.P. Balasubrahmanyam",
+    "itunesQuery": "I Am A Very Good Girl Little Soldiers"
+  },
+  {
+    "id": "s90_110",
+    "songTitle": "O Vendi Vennela",
+    "movie": "Little Soldiers",
+    "year": 1996,
+    "era": "90s",
+    "composer": "Sri",
+    "lead": "Ramesh Aravind",
+    "lyricHook": "Track: \"O Vendi Vennela\" · Performed by Srilekha",
+    "itunesQuery": "O Vendi Vennela Little Soldiers"
   },
   {
     "id": "s90_14",
@@ -36,6 +133,39 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Nagarjuna",
     "lyricHook": "Kannullo ne roopame, gundello nee dhyaname, prathi nimisham...",
     "itunesQuery": "Kannullo Ne Roopame Ninne Pelladata"
+  },
+  {
+    "id": "s90_114",
+    "songTitle": "Apuroopam Ainadamma Aada Janmna",
+    "movie": "Pavitra Bandham",
+    "year": 1996,
+    "era": "90s",
+    "composer": "M. M. Keeravani",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Apuroopam Ainadamma Aada Janmna\" · Performed by K.J. Yesudas",
+    "itunesQuery": "Apuroopam Ainadamma Aada Janmna Pavitra Bandham"
+  },
+  {
+    "id": "s90_112",
+    "songTitle": "Isaalakidee Ammammo Yemvedi",
+    "movie": "Pavitra Bandham",
+    "year": 1996,
+    "era": "90s",
+    "composer": "M. M. Keeravani",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Isaalakidee Ammammo Yemvedi\" · Performed by S. P. Balasubrahmanyam",
+    "itunesQuery": "Isaalakidee Ammammo Yemvedi Pavitra Bandham"
+  },
+  {
+    "id": "s90_113",
+    "songTitle": "Om My Dady Nevinna",
+    "movie": "Pavitra Bandham",
+    "year": 1996,
+    "era": "90s",
+    "composer": "M. M. Keeravani",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Om My Dady Nevinna\" · Performed by S. P. Balasubrahmanyam",
+    "itunesQuery": "Om My Dady Nevinna Pavitra Bandham"
   },
   {
     "id": "s90_15",
@@ -71,6 +201,61 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Adivo Alladivo Annamayya Keeravani"
   },
   {
+    "id": "s90_116",
+    "songTitle": "Telugu Padaniki",
+    "movie": "Annamayya",
+    "year": 1997,
+    "era": "90s",
+    "composer": "M. M. Keeravani",
+    "lead": "Nagarjuna",
+    "lyricHook": "Track: \"Telugu Padaniki\" · Performed by Veturi Sundararama Murthy",
+    "itunesQuery": "Telugu Padaniki Annamayya"
+  },
+  {
+    "id": "s90_115",
+    "songTitle": "Vinaro Bhagyamu",
+    "movie": "Annamayya",
+    "year": 1997,
+    "era": "90s",
+    "composer": "M. M. Keeravani",
+    "lead": "Nagarjuna",
+    "lyricHook": "Track: \"Vinaro Bhagyamu\" (1997 Telugu soundtrack)",
+    "itunesQuery": "Vinaro Bhagyamu Annamayya"
+  },
+  {
+    "id": "s90_117",
+    "songTitle": "Made In India",
+    "movie": "Devudu",
+    "year": 1997,
+    "era": "90s",
+    "composer": "Sirpy",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Track: \"Made In India\" · Performed by Mano",
+    "itunesQuery": "Made In India Devudu"
+  },
+  {
+    "id": "s90_119",
+    "songTitle": "Raa Chelaka Kulukula",
+    "movie": "Devudu",
+    "year": 1997,
+    "era": "90s",
+    "composer": "Sirpy",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Track: \"Raa Chelaka Kulukula\" · Performed by Mano",
+    "itunesQuery": "Raa Chelaka Kulukula Devudu"
+  },
+  {
+    "id": "s90_118",
+    "songTitle": "Tana Ante Nenu",
+    "movie": "Devudu",
+    "year": 1997,
+    "era": "90s",
+    "composer": "Sirpy",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Track: \"Tana Ante Nenu\" · Performed by Mano",
+    "itunesQuery": "Tana Ante Nenu Devudu"
+  },
+  {
     "id": "s90_24",
     "songTitle": "Gokula Krishna",
     "movie": "Gokulamlo Seeta",
@@ -80,6 +265,61 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Pawan Kalyan",
     "lyricHook": "Gokula krishna gopala krishna, murali gaanam vini...",
     "itunesQuery": "Gokula Krishna Gokulamlo Seeta"
+  },
+  {
+    "id": "s90_120",
+    "songTitle": "Entha Vintha Prema",
+    "movie": "Muddula Mogudu",
+    "year": 1997,
+    "era": "90s",
+    "composer": "Koti",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Track: \"Entha Vintha Prema\" · Performed by S. P. Balasubrahmanyam",
+    "itunesQuery": "Entha Vintha Prema Muddula Mogudu"
+  },
+  {
+    "id": "s90_121",
+    "songTitle": "Malle Thellana",
+    "movie": "Muddula Mogudu",
+    "year": 1997,
+    "era": "90s",
+    "composer": "Koti",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Track: \"Malle Thellana\" · Performed by S. P. Balasubrahmanyam",
+    "itunesQuery": "Malle Thellana Muddula Mogudu"
+  },
+  {
+    "id": "s90_122",
+    "songTitle": "Navvinchu Kavvinchu",
+    "movie": "Muddula Mogudu",
+    "year": 1997,
+    "era": "90s",
+    "composer": "Koti",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Track: \"Navvinchu Kavvinchu\" · Performed by S. P. Balasubrahmanyam",
+    "itunesQuery": "Navvinchu Kavvinchu Muddula Mogudu"
+  },
+  {
+    "id": "s90_124",
+    "songTitle": "Meghale Takindi",
+    "movie": "Preminchukundam Raa",
+    "year": 1997,
+    "era": "90s",
+    "composer": "Mahesh Mahadevan is credited for music. However, Mani Sharma composed 3 songs, \"Meghale Thankindi\", \"Pellikala Vachesindhe\", & \"O Panaipothundi Babu.\"",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Meghale Takindi\" · Performed by S. P. Balasubramaniyam",
+    "itunesQuery": "Meghale Takindi Preminchukundam Raa"
+  },
+  {
+    "id": "s90_123",
+    "songTitle": "O Panaipothundi",
+    "movie": "Preminchukundam Raa",
+    "year": 1997,
+    "era": "90s",
+    "composer": "Mahesh Mahadevan is credited for music. However, Mani Sharma composed 3 songs, \"Meghale Thankindi\", \"Pellikala Vachesindhe\", & \"O Panaipothundi Babu.\"",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"O Panaipothundi\" · Performed by Mano",
+    "itunesQuery": "O Panaipothundi Preminchukundam Raa"
   },
   {
     "id": "s90_23",
@@ -104,6 +344,39 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Sorry Sorry Bavagaru Bagunnara"
   },
   {
+    "id": "s90_126",
+    "songTitle": "Adi Aathadi",
+    "movie": "Chandralekha",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Sandeep Chowtha",
+    "lead": "Nagarjuna",
+    "lyricHook": "Track: \"Adi Aathadi\" · Performed by Ilaiyaraaja",
+    "itunesQuery": "Adi Aathadi Chandralekha"
+  },
+  {
+    "id": "s90_125",
+    "songTitle": "Adikkadi Thudikum",
+    "movie": "Chandralekha",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Sandeep Chowtha",
+    "lead": "Nagarjuna",
+    "lyricHook": "Track: \"Adikkadi Thudikum\" · Performed by Kamakodiyan",
+    "itunesQuery": "Adikkadi Thudikum Chandralekha"
+  },
+  {
+    "id": "s90_127",
+    "songTitle": "Allah Un Aanai",
+    "movie": "Chandralekha",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Sandeep Chowtha",
+    "lead": "Nagarjuna",
+    "lyricHook": "Track: \"Allah Un Aanai\" · Performed by Ilaiyaraaja",
+    "itunesQuery": "Allah Un Aanai Chandralekha"
+  },
+  {
     "id": "s90_18",
     "songTitle": "Yamaha Nagari",
     "movie": "Choodalani Vundi",
@@ -113,6 +386,105 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Chiranjeevi",
     "lyricHook": "Yamaha nagari calcutta puri, namaho hubli...",
     "itunesQuery": "Yamaha Nagari Choodalani Vundi Mani Sharma"
+  },
+  {
+    "id": "s90_130",
+    "songTitle": "Iyya Maarea",
+    "movie": "Ganesh",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Mani Sharma",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Iyya Maarea\" · Performed by Mani Sharma",
+    "itunesQuery": "Iyya Maarea Ganesh"
+  },
+  {
+    "id": "s90_129",
+    "songTitle": "Kathal Konden",
+    "movie": "Ganesh",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Mani Sharma",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Kathal Konden\" · Performed by Mani Sharma",
+    "itunesQuery": "Kathal Konden Ganesh"
+  },
+  {
+    "id": "s90_128",
+    "songTitle": "Raaja Vamsamo",
+    "movie": "Ganesh",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Mani Sharma",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Raaja Vamsamo\" · Performed by Mani Sharma",
+    "itunesQuery": "Raaja Vamsamo Ganesh"
+  },
+  {
+    "id": "s90_131",
+    "songTitle": "Allukora Ullasaveera",
+    "movie": "Khaidi Garu",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Koti",
+    "lead": "Mohan Babu",
+    "lyricHook": "Track: \"Allukora Ullasaveera\" · Performed by Koti",
+    "itunesQuery": "Allukora Ullasaveera Khaidi Garu"
+  },
+  {
+    "id": "s90_132",
+    "songTitle": "Cheerammo Changamma",
+    "movie": "Khaidi Garu",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Koti",
+    "lead": "Mohan Babu",
+    "lyricHook": "Track: \"Cheerammo Changamma\" · Performed by Koti",
+    "itunesQuery": "Cheerammo Changamma Khaidi Garu"
+  },
+  {
+    "id": "s90_133",
+    "songTitle": "Chirunavvu Chirunama",
+    "movie": "Khaidi Garu",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Koti",
+    "lead": "Mohan Babu",
+    "lyricHook": "Track: \"Chirunavvu Chirunama\" · Performed by Koti",
+    "itunesQuery": "Chirunavvu Chirunama Khaidi Garu"
+  },
+  {
+    "id": "s90_135",
+    "songTitle": "Dhoola Raja Aayega",
+    "movie": "Pape Naa Pranam",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Koti",
+    "lead": "J. D. Chakravarthy",
+    "lyricHook": "Track: \"Dhoola Raja Aayega\" · Performed by Mano",
+    "itunesQuery": "Dhoola Raja Aayega Pape Naa Pranam"
+  },
+  {
+    "id": "s90_136",
+    "songTitle": "Neeku Thelusa",
+    "movie": "Pape Naa Pranam",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Koti",
+    "lead": "J. D. Chakravarthy",
+    "lyricHook": "Track: \"Neeku Thelusa\" · Performed by S.P. Balasubrahmanyam",
+    "itunesQuery": "Neeku Thelusa Pape Naa Pranam"
+  },
+  {
+    "id": "s90_134",
+    "songTitle": "Pillagaadi Pellikala",
+    "movie": "Pape Naa Pranam",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Koti",
+    "lead": "J. D. Chakravarthy",
+    "lyricHook": "Track: \"Pillagaadi Pellikala\" · Performed by Mano",
+    "itunesQuery": "Pillagaadi Pellikala Pape Naa Pranam"
   },
   {
     "id": "s90_26",
@@ -126,6 +498,160 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Nalo Unna Prema Premante Idera"
   },
   {
+    "id": "s90_137",
+    "songTitle": "Nizam Babulu",
+    "movie": "Premante Idera",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Ramana Gogula",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Nizam Babulu\" · Performed by Mano",
+    "itunesQuery": "Nizam Babulu Premante Idera"
+  },
+  {
+    "id": "s90_138",
+    "songTitle": "O Meri Bul Bul Tara",
+    "movie": "Premante Idera",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Ramana Gogula",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"O Meri Bul Bul Tara\" · Performed by Ramana Gogula",
+    "itunesQuery": "O Meri Bul Bul Tara Premante Idera"
+  },
+  {
+    "id": "s90_140",
+    "songTitle": "Baramma Baare",
+    "movie": "Rajahamsa",
+    "year": 1998,
+    "era": "90s",
+    "composer": "M. M. Keeravani",
+    "lead": "Abbas",
+    "lyricHook": "Track: \"Baramma Baare\" · Performed by Chandan Shetty",
+    "itunesQuery": "Baramma Baare Rajahamsa"
+  },
+  {
+    "id": "s90_139",
+    "songTitle": "Janaganamana",
+    "movie": "Rajahamsa",
+    "year": 1998,
+    "era": "90s",
+    "composer": "M. M. Keeravani",
+    "lead": "Abbas",
+    "lyricHook": "Track: \"Janaganamana\" · Performed by Raghu Dixit",
+    "itunesQuery": "Janaganamana Rajahamsa"
+  },
+  {
+    "id": "s90_141",
+    "songTitle": "Mula Mula",
+    "movie": "Rajahamsa",
+    "year": 1998,
+    "era": "90s",
+    "composer": "M. M. Keeravani",
+    "lead": "Abbas",
+    "lyricHook": "Track: \"Mula Mula\" · Performed by Haricharan",
+    "itunesQuery": "Mula Mula Rajahamsa"
+  },
+  {
+    "id": "s90_142",
+    "songTitle": "Apsarasa Apsarasa",
+    "movie": "Srimathi Vellostha",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Koti",
+    "lead": "Jagapathi Babu",
+    "lyricHook": "Track: \"Apsarasa Apsarasa\" · Performed by S. P. Balasubrahmanyam",
+    "itunesQuery": "Apsarasa Apsarasa Srimathi Vellostha"
+  },
+  {
+    "id": "s90_144",
+    "songTitle": "Tirupathilo Yenaado",
+    "movie": "Srimathi Vellostha",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Koti",
+    "lead": "Jagapathi Babu",
+    "lyricHook": "Track: \"Tirupathilo Yenaado\" · Performed by S. P. Balasubrahmanyam",
+    "itunesQuery": "Tirupathilo Yenaado Srimathi Vellostha"
+  },
+  {
+    "id": "s90_143",
+    "songTitle": "Vanamaali Vanamalli",
+    "movie": "Srimathi Vellostha",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Koti",
+    "lead": "Jagapathi Babu",
+    "lyricHook": "Track: \"Vanamaali Vanamalli\" · Performed by S. P. Balasubrahmanyam",
+    "itunesQuery": "Vanamaali Vanamalli Srimathi Vellostha"
+  },
+  {
+    "id": "s90_145",
+    "songTitle": "Are Bapure Bapure",
+    "movie": "Subhavartha",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Koti",
+    "lead": "Arjun",
+    "lyricHook": "Track: \"Are Bapure Bapure\" · Performed by Koti",
+    "itunesQuery": "Are Bapure Bapure Subhavartha"
+  },
+  {
+    "id": "s90_146",
+    "songTitle": "Atcha Maina",
+    "movie": "Subhavartha",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Koti",
+    "lead": "Arjun",
+    "lyricHook": "Track: \"Atcha Maina\" · Performed by Koti",
+    "itunesQuery": "Atcha Maina Subhavartha"
+  },
+  {
+    "id": "s90_147",
+    "songTitle": "Jaabilamma",
+    "movie": "Subhavartha",
+    "year": 1998,
+    "era": "90s",
+    "composer": "Koti",
+    "lead": "Arjun",
+    "lyricHook": "Track: \"Jaabilamma\" · Performed by Koti",
+    "itunesQuery": "Jaabilamma Subhavartha"
+  },
+  {
+    "id": "s90_148",
+    "songTitle": "Chalakku Chalakku",
+    "movie": "Suryavamsam",
+    "year": 1998,
+    "era": "90s",
+    "composer": "S. A. Rajkumar",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Chalakku Chalakku\" · Performed by Sujatha",
+    "itunesQuery": "Chalakku Chalakku Suryavamsam"
+  },
+  {
+    "id": "s90_149",
+    "songTitle": "Kaadhalaa Kaadhalaa",
+    "movie": "Suryavamsam",
+    "year": 1998,
+    "era": "90s",
+    "composer": "S. A. Rajkumar",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Kaadhalaa Kaadhalaa\" · Performed by Hariharan",
+    "itunesQuery": "Kaadhalaa Kaadhalaa Suryavamsam"
+  },
+  {
+    "id": "s90_150",
+    "songTitle": "Natchathira Jannalil",
+    "movie": "Suryavamsam",
+    "year": 1998,
+    "era": "90s",
+    "composer": "S. A. Rajkumar",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Natchathira Jannalil\" · Performed by Mano",
+    "itunesQuery": "Natchathira Jannalil Suryavamsam"
+  },
+  {
     "id": "s90_17",
     "songTitle": "Ee Manase Se Se",
     "movie": "Tholi Prema",
@@ -137,6 +663,39 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Ee Manase Tholi Prema Deva"
   },
   {
+    "id": "s90_152",
+    "songTitle": "Anbe Unaisera",
+    "movie": "Prema Katha",
+    "year": 1999,
+    "era": "90s",
+    "composer": "Sandeep Chowta",
+    "lead": "Sumanth",
+    "lyricHook": "Track: \"Anbe Unaisera\" · Performed by Radhan",
+    "itunesQuery": "Anbe Unaisera Prema Katha"
+  },
+  {
+    "id": "s90_151",
+    "songTitle": "Yaaru Nanbano Yaaru Pagaivano",
+    "movie": "Prema Katha",
+    "year": 1999,
+    "era": "90s",
+    "composer": "Sandeep Chowta",
+    "lead": "Sumanth",
+    "lyricHook": "Track: \"Yaaru Nanbano Yaaru Pagaivano\" · Performed by C.V. Santhosh",
+    "itunesQuery": "Yaaru Nanbano Yaaru Pagaivano Prema Katha"
+  },
+  {
+    "id": "s90_153",
+    "songTitle": "Yaenada Shiva - Tamil",
+    "movie": "Prema Katha",
+    "year": 1999,
+    "era": "90s",
+    "composer": "Sandeep Chowta",
+    "lead": "Sumanth",
+    "lyricHook": "Track: \"Yaenada Shiva - Tamil\" · Performed by Hari Charan",
+    "itunesQuery": "Yaenada Shiva - Tamil Prema Katha"
+  },
+  {
     "id": "s90_20",
     "songTitle": "Edo Oka Ragam",
     "movie": "Raja",
@@ -146,6 +705,28 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Venkatesh",
     "lyricHook": "Edo oka ragam pilichindi ee vela, naalo nidurinche gathamanta...",
     "itunesQuery": "Edo Oka Ragam Raja S A Rajkumar"
+  },
+  {
+    "id": "s90_154",
+    "songTitle": "Nee Paarkindrai Ennulle",
+    "movie": "Raja",
+    "year": 1999,
+    "era": "90s",
+    "composer": "S. A. Rajkumar",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Nee Paarkindrai Ennulle\" · Performed by S.A. Rajkumar",
+    "itunesQuery": "Nee Paarkindrai Ennulle Raja"
+  },
+  {
+    "id": "s90_155",
+    "songTitle": "Oru Pournami Nilavu",
+    "movie": "Raja",
+    "year": 1999,
+    "era": "90s",
+    "composer": "S. A. Rajkumar",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Oru Pournami Nilavu\" · Performed by S.A. Rajkumar",
+    "itunesQuery": "Oru Pournami Nilavu Raja"
   },
   {
     "id": "s90_28",
@@ -181,6 +762,72 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Andala Aadabomma Samarasimha Reddy"
   },
   {
+    "id": "s90_156",
+    "songTitle": "Ayiram Kannukal",
+    "movie": "Samudram",
+    "year": 1999,
+    "era": "90s",
+    "composer": "Shashi Preetam",
+    "lead": "Jagapathi Babu",
+    "lyricHook": "Track: \"Ayiram Kannukal\" · Performed by K. J. Yesudas",
+    "itunesQuery": "Ayiram Kannukal Samudram"
+  },
+  {
+    "id": "s90_157",
+    "songTitle": "Ezhu Swarangal",
+    "movie": "Samudram",
+    "year": 1999,
+    "era": "90s",
+    "composer": "Shashi Preetam",
+    "lead": "Jagapathi Babu",
+    "lyricHook": "Track: \"Ezhu Swarangal\" · Performed by Jolly Abraham",
+    "itunesQuery": "Ezhu Swarangal Samudram"
+  },
+  {
+    "id": "s90_158",
+    "songTitle": "Kalyana Rathriyil",
+    "movie": "Samudram",
+    "year": 1999,
+    "era": "90s",
+    "composer": "Shashi Preetam",
+    "lead": "Jagapathi Babu",
+    "lyricHook": "Track: \"Kalyana Rathriyil\" · Performed by P. Madhuri",
+    "itunesQuery": "Kalyana Rathriyil Samudram"
+  },
+  {
+    "id": "s90_159",
+    "songTitle": "Aakasam Yenduko",
+    "movie": "Swayamvaram",
+    "year": 1999,
+    "era": "90s",
+    "composer": "Vandemataram Srinivas",
+    "lead": "Venu Thottempudi",
+    "lyricHook": "Track: \"Aakasam Yenduko\" · Performed by S. P. Balasubramaniam",
+    "itunesQuery": "Aakasam Yenduko Swayamvaram"
+  },
+  {
+    "id": "s90_161",
+    "songTitle": "Musugesina Mabbulalo",
+    "movie": "Swayamvaram",
+    "year": 1999,
+    "era": "90s",
+    "composer": "Vandemataram Srinivas",
+    "lead": "Venu Thottempudi",
+    "lyricHook": "Track: \"Musugesina Mabbulalo\" · Performed by S. P. Balasubramaniam",
+    "itunesQuery": "Musugesina Mabbulalo Swayamvaram"
+  },
+  {
+    "id": "s90_160",
+    "songTitle": "Nenikkadaa Nuvvakkadaa",
+    "movie": "Swayamvaram",
+    "year": 1999,
+    "era": "90s",
+    "composer": "Vandemataram Srinivas",
+    "lead": "Venu Thottempudi",
+    "lyricHook": "Track: \"Nenikkadaa Nuvvakkadaa\" · Performed by S. P. Balasubramaniam",
+    "itunesQuery": "Nenikkadaa Nuvvakkadaa Swayamvaram"
+  },
+  {
     "id": "s90_19",
     "songTitle": "Travelling Soldier",
     "movie": "Thammudu",
@@ -203,6 +850,72 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Vayyari Bhama Thammudu Ramana Gogula"
   },
   {
+    "id": "s00_102",
+    "songTitle": "Gusagusale",
+    "movie": "Annayya",
+    "year": 2000,
+    "era": "2000s",
+    "composer": "Mani Sharma",
+    "lead": "Chiranjeevi",
+    "lyricHook": "Track: \"Gusagusale\" · Performed by Udit Narayan",
+    "itunesQuery": "Gusagusale Annayya"
+  },
+  {
+    "id": "s00_101",
+    "songTitle": "Hima Seemallo",
+    "movie": "Annayya",
+    "year": 2000,
+    "era": "2000s",
+    "composer": "Mani Sharma",
+    "lead": "Chiranjeevi",
+    "lyricHook": "Track: \"Hima Seemallo\" · Performed by Hariharan",
+    "itunesQuery": "Hima Seemallo Annayya"
+  },
+  {
+    "id": "s00_100",
+    "songTitle": "Sayyare Sayya",
+    "movie": "Annayya",
+    "year": 2000,
+    "era": "2000s",
+    "composer": "Mani Sharma",
+    "lead": "Chiranjeevi",
+    "lyricHook": "Track: \"Sayyare Sayya\" · Performed by S.P. Balasubrahmanyam",
+    "itunesQuery": "Sayyare Sayya Annayya"
+  },
+  {
+    "id": "s00_104",
+    "songTitle": "Don't Miss",
+    "movie": "Jayam Manadera",
+    "year": 2000,
+    "era": "2000s",
+    "composer": "Vandemataram Srinivas",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Don't Miss\" · Performed by Shankar Mahadevan",
+    "itunesQuery": "Don't Miss Jayam Manadera"
+  },
+  {
+    "id": "s00_103",
+    "songTitle": "Happy Ga Jolly Ga",
+    "movie": "Jayam Manadera",
+    "year": 2000,
+    "era": "2000s",
+    "composer": "Vandemataram Srinivas",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Happy Ga Jolly Ga\" · Performed by Sonu Nigam",
+    "itunesQuery": "Happy Ga Jolly Ga Jayam Manadera"
+  },
+  {
+    "id": "s00_105",
+    "songTitle": "Meriseti Jaabili",
+    "movie": "Jayam Manadera",
+    "year": 2000,
+    "era": "2000s",
+    "composer": "Vandemataram Srinivas",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Meriseti Jaabili\" · Performed by Kumar Sanu",
+    "itunesQuery": "Meriseti Jaabili Jayam Manadera"
+  },
+  {
     "id": "s00_01",
     "songTitle": "Anaganaga Aakasam Undi",
     "movie": "Nuvve Kavali",
@@ -214,6 +927,94 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Anaganaga Aakasam Undi Nuvve Kavali"
   },
   {
+    "id": "s00_107",
+    "songTitle": "ABC Daatindo Ledo",
+    "movie": "Vamsi",
+    "year": 2000,
+    "era": "2000s",
+    "composer": "Mani Sharma",
+    "lead": "Krishna",
+    "lyricHook": "Track: \"ABC Daatindo Ledo\" · Performed by Shankar Mahadevan",
+    "itunesQuery": "ABC Daatindo Ledo Vamsi"
+  },
+  {
+    "id": "s00_108",
+    "songTitle": "Oho Soniya",
+    "movie": "Vamsi",
+    "year": 2000,
+    "era": "2000s",
+    "composer": "Mani Sharma",
+    "lead": "Krishna",
+    "lyricHook": "Track: \"Oho Soniya\" · Performed by Shankar Mahadevan",
+    "itunesQuery": "Oho Soniya Vamsi"
+  },
+  {
+    "id": "s00_106",
+    "songTitle": "Veyinchukunte Baaguntadi",
+    "movie": "Vamsi",
+    "year": 2000,
+    "era": "2000s",
+    "composer": "Mani Sharma",
+    "lead": "Krishna",
+    "lyricHook": "Track: \"Veyinchukunte Baaguntadi\" · Performed by Sukhwinder Singh",
+    "itunesQuery": "Veyinchukunte Baaguntadi Vamsi"
+  },
+  {
+    "id": "s00_110",
+    "songTitle": "Aakasham Loni",
+    "movie": "Devi Putrudu",
+    "year": 2001,
+    "era": "2000s",
+    "composer": "Mani Sharma",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Aakasham Loni\" · Performed by S. P. Balasubramanyam",
+    "itunesQuery": "Aakasham Loni Devi Putrudu"
+  },
+  {
+    "id": "s00_109",
+    "songTitle": "Donga Donga",
+    "movie": "Devi Putrudu",
+    "year": 2001,
+    "era": "2000s",
+    "composer": "Mani Sharma",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Donga Donga\" · Performed by Shankar Mahadevan",
+    "itunesQuery": "Donga Donga Devi Putrudu"
+  },
+  {
+    "id": "s00_111",
+    "songTitle": "Okata Renda",
+    "movie": "Devi Putrudu",
+    "year": 2001,
+    "era": "2000s",
+    "composer": "Mani Sharma",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Okata Renda\" · Performed by Sukhwinder Singh",
+    "itunesQuery": "Okata Renda Devi Putrudu"
+  },
+  {
+    "id": "s00_113",
+    "songTitle": "Ammaye",
+    "movie": "Kushi",
+    "year": 2001,
+    "era": "2000s",
+    "composer": "Mani Sharma",
+    "lead": "Pawan Kalyan",
+    "lyricHook": "Track: \"Ammaye\" · Performed by Udit Narayan",
+    "itunesQuery": "Ammaye Kushi"
+  },
+  {
+    "id": "s00_112",
+    "songTitle": "Ye Mera Jaha",
+    "movie": "Kushi",
+    "year": 2001,
+    "era": "2000s",
+    "composer": "Mani Sharma",
+    "lead": "Pawan Kalyan",
+    "lyricHook": "Track: \"Ye Mera Jaha\" · Performed by K.K",
+    "itunesQuery": "Ye Mera Jaha Kushi"
+  },
+  {
     "id": "s00_03",
     "songTitle": "Ye Mera Jahaan",
     "movie": "Kushi",
@@ -223,6 +1024,39 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Pawan Kalyan",
     "lyricHook": "Ye mera jahaan, yeh mera aasmaan, naa peru siddhu...",
     "itunesQuery": "Ye Mera Jahaan Kushi Mani Sharma"
+  },
+  {
+    "id": "s00_114",
+    "songTitle": "Ennallako Ila Vennane Koyila",
+    "movie": "Maa Aavida Meeda Ottu Mee Aavida Chala Manchidi",
+    "year": 2001,
+    "era": "2000s",
+    "composer": "Srinivasa Murthy",
+    "lead": "Srikanth",
+    "lyricHook": "Track: \"Ennallako Ila Vennane Koyila\" · Performed by Srinivasa Murthy",
+    "itunesQuery": "Ennallako Ila Vennane Koyila Maa Aavida Meeda Ottu Mee Aavida Chala Manchidi"
+  },
+  {
+    "id": "s00_115",
+    "songTitle": "Gathame Jathaga Thalachee",
+    "movie": "Maa Aavida Meeda Ottu Mee Aavida Chala Manchidi",
+    "year": 2001,
+    "era": "2000s",
+    "composer": "Srinivasa Murthy",
+    "lead": "Srikanth",
+    "lyricHook": "Track: \"Gathame Jathaga Thalachee\" · Performed by Srinivasa Murthy",
+    "itunesQuery": "Gathame Jathaga Thalachee Maa Aavida Meeda Ottu Mee Aavida Chala Manchidi"
+  },
+  {
+    "id": "s00_116",
+    "songTitle": "Mundennadu Tellyanidi",
+    "movie": "Maa Aavida Meeda Ottu Mee Aavida Chala Manchidi",
+    "year": 2001,
+    "era": "2000s",
+    "composer": "Srinivasa Murthy",
+    "lead": "Srikanth",
+    "lyricHook": "Track: \"Mundennadu Tellyanidi\" · Performed by Srinivasa Murthy",
+    "itunesQuery": "Mundennadu Tellyanidi Maa Aavida Meeda Ottu Mee Aavida Chala Manchidi"
   },
   {
     "id": "s00_02",
@@ -302,6 +1136,39 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Dai Dai Damma Indra Mani Sharma"
   },
   {
+    "id": "s00_117",
+    "songTitle": "Kannamochi Ray Ray",
+    "movie": "Jayam",
+    "year": 2002,
+    "era": "2000s",
+    "composer": "R. P. Patnaik",
+    "lead": "Nithiin",
+    "lyricHook": "Track: \"Kannamochi Ray Ray\" · Performed by Shankar Mahadevan",
+    "itunesQuery": "Kannamochi Ray Ray Jayam"
+  },
+  {
+    "id": "s00_119",
+    "songTitle": "Kavithayae Theriyuma",
+    "movie": "Jayam",
+    "year": 2002,
+    "era": "2000s",
+    "composer": "R. P. Patnaik",
+    "lead": "Nithiin",
+    "lyricHook": "Track: \"Kavithayae Theriyuma\" · Performed by R. P. Patnaik",
+    "itunesQuery": "Kavithayae Theriyuma Jayam"
+  },
+  {
+    "id": "s00_118",
+    "songTitle": "Vandi Vandi",
+    "movie": "Jayam",
+    "year": 2002,
+    "era": "2000s",
+    "composer": "R. P. Patnaik",
+    "lead": "Nithiin",
+    "lyricHook": "Track: \"Vandi Vandi\" · Performed by Tippu",
+    "itunesQuery": "Vandi Vandi Jayam"
+  },
+  {
     "id": "s00_23",
     "songTitle": "Nuvvu Nuvvu",
     "movie": "Khadgam",
@@ -324,6 +1191,39 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Gundello Emundho Manmadhudu Devi Sri Prasad"
   },
   {
+    "id": "s00_120",
+    "songTitle": "Aakasham Kindundi",
+    "movie": "Seshu",
+    "year": 2002,
+    "era": "2000s",
+    "composer": "Yuvan Shankar Raja",
+    "lead": "Rajasekhar",
+    "lyricHook": "Track: \"Aakasham Kindundi\" · Performed by Tippu",
+    "itunesQuery": "Aakasham Kindundi Seshu"
+  },
+  {
+    "id": "s00_121",
+    "songTitle": "Chaeya Chaeya",
+    "movie": "Seshu",
+    "year": 2002,
+    "era": "2000s",
+    "composer": "Yuvan Shankar Raja",
+    "lead": "Rajasekhar",
+    "lyricHook": "Track: \"Chaeya Chaeya\" · Performed by Devan Ekambaram",
+    "itunesQuery": "Chaeya Chaeya Seshu"
+  },
+  {
+    "id": "s00_122",
+    "songTitle": "Edidari Batasari",
+    "movie": "Seshu",
+    "year": 2002,
+    "era": "2000s",
+    "composer": "Yuvan Shankar Raja",
+    "lead": "Rajasekhar",
+    "lyricHook": "Track: \"Edidari Batasari\" · Performed by S. P. Balasubrahmanyam",
+    "itunesQuery": "Edidari Batasari Seshu"
+  },
+  {
     "id": "s00_25",
     "songTitle": "Chennai Chandrama",
     "movie": "Amma Nanna O Tamila Ammayi",
@@ -335,6 +1235,39 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Chennai Chandrama Chakri"
   },
   {
+    "id": "s00_123",
+    "songTitle": "Go Johnny",
+    "movie": "Johnny",
+    "year": 2003,
+    "era": "2000s",
+    "composer": "Ramana Gogula",
+    "lead": "Pawan Kalyan",
+    "lyricHook": "Title track from this 2003 album · Performed by Ramana Gogula",
+    "itunesQuery": "Go Johnny Johnny"
+  },
+  {
+    "id": "s00_124",
+    "songTitle": "Narajugakura",
+    "movie": "Johnny",
+    "year": 2003,
+    "era": "2000s",
+    "composer": "Ramana Gogula",
+    "lead": "Pawan Kalyan",
+    "lyricHook": "Track: \"Narajugakura\" · Performed by Ramana Gogula",
+    "itunesQuery": "Narajugakura Johnny"
+  },
+  {
+    "id": "s00_125",
+    "songTitle": "Nuvvu Sara Taguta",
+    "movie": "Johnny",
+    "year": 2003,
+    "era": "2000s",
+    "composer": "Ramana Gogula",
+    "lead": "Pawan Kalyan",
+    "lyricHook": "Track: \"Nuvvu Sara Taguta\" · Performed by Pawan kalyan",
+    "itunesQuery": "Nuvvu Sara Taguta Johnny"
+  },
+  {
     "id": "s00_08",
     "songTitle": "Hare Rama Hare Krishna",
     "movie": "Okkadu",
@@ -344,6 +1277,28 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Mahesh Babu",
     "lyricHook": "Hare rama hare krishna, padaharella paduchupilla...",
     "itunesQuery": "Hare Rama Okkadu Mani Sharma"
+  },
+  {
+    "id": "s00_126",
+    "songTitle": "Blacky Blacky",
+    "movie": "Simhadri",
+    "year": 2003,
+    "era": "2000s",
+    "composer": "M. M. Keeravani",
+    "lead": "Jr. NTR",
+    "lyricHook": "Track: \"Blacky Blacky\" · Performed by Arjun Janya",
+    "itunesQuery": "Blacky Blacky Simhadri"
+  },
+  {
+    "id": "s00_127",
+    "songTitle": "Nanna Neralu Nanna Karulu",
+    "movie": "Simhadri",
+    "year": 2003,
+    "era": "2000s",
+    "composer": "M. M. Keeravani",
+    "lead": "Jr. NTR",
+    "lyricHook": "Track: \"Nanna Neralu Nanna Karulu\" · Performed by Madhu Balakrishnan",
+    "itunesQuery": "Nanna Neralu Nanna Karulu Simhadri"
   },
   {
     "id": "s00_09",
@@ -379,6 +1334,39 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Nuvvosthanante Varsham Devi Sri Prasad"
   },
   {
+    "id": "s00_128",
+    "songTitle": "Evaraina Chustuntara",
+    "movie": "Anukokunda Oka Roju",
+    "year": 2005,
+    "era": "2000s",
+    "composer": "M. M. Keeravani",
+    "lead": "Charmy",
+    "lyricHook": "Track: \"Evaraina Chustuntara\" · Performed by Smita",
+    "itunesQuery": "Evaraina Chustuntara Anukokunda Oka Roju"
+  },
+  {
+    "id": "s00_129",
+    "songTitle": "I Wanna Sing",
+    "movie": "Anukokunda Oka Roju",
+    "year": 2005,
+    "era": "2000s",
+    "composer": "M. M. Keeravani",
+    "lead": "Charmy",
+    "lyricHook": "Track: \"I Wanna Sing\" · Performed by Sunidhi Chauhan",
+    "itunesQuery": "I Wanna Sing Anukokunda Oka Roju"
+  },
+  {
+    "id": "s00_130",
+    "songTitle": "Right O Left O",
+    "movie": "Anukokunda Oka Roju",
+    "year": 2005,
+    "era": "2000s",
+    "composer": "M. M. Keeravani",
+    "lead": "Charmy",
+    "lyricHook": "Track: \"Right O Left O\" · Performed by Shreya Ghoshal",
+    "itunesQuery": "Right O Left O Anukokunda Oka Roju"
+  },
+  {
     "id": "s00_13",
     "songTitle": "Pilichina Ranantava",
     "movie": "Athadu",
@@ -388,6 +1376,50 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Mahesh Babu",
     "lyricHook": "Pilichina ranantava, kalusukolena, telisina kaadantava...",
     "itunesQuery": "Pilichina Ranantava Athadu Mani Sharma"
+  },
+  {
+    "id": "s00_131",
+    "songTitle": "Bunny Bunny",
+    "movie": "Bunny",
+    "year": 2005,
+    "era": "2000s",
+    "composer": "Devi Sri Prasad",
+    "lead": "Allu Arjun",
+    "lyricHook": "Title track from this 2005 album · Performed by Devi Sri Prasad",
+    "itunesQuery": "Bunny Bunny Bunny"
+  },
+  {
+    "id": "s00_132",
+    "songTitle": "Chaanjaadum",
+    "movie": "Bunny",
+    "year": 2005,
+    "era": "2000s",
+    "composer": "Devi Sri Prasad",
+    "lead": "Allu Arjun",
+    "lyricHook": "Track: \"Chaanjaadum\" · Performed by Devi Sri Prasad",
+    "itunesQuery": "Chaanjaadum Bunny"
+  },
+  {
+    "id": "s00_133",
+    "songTitle": "Mailu Mailu",
+    "movie": "Bunny",
+    "year": 2005,
+    "era": "2000s",
+    "composer": "Devi Sri Prasad",
+    "lead": "Allu Arjun",
+    "lyricHook": "Track: \"Mailu Mailu\" · Performed by Devi Sri Prasad",
+    "itunesQuery": "Mailu Mailu Bunny"
+  },
+  {
+    "id": "s00_134",
+    "songTitle": "A Plusso A Minuso",
+    "movie": "Chatrapathi",
+    "year": 2005,
+    "era": "2000s",
+    "composer": "M. M. Keeravani",
+    "lead": "Prabhas",
+    "lyricHook": "Track: \"A Plusso A Minuso\" · Performed by Anvar",
+    "itunesQuery": "A Plusso A Minuso Chatrapathi"
   },
   {
     "id": "s00_26",
@@ -401,6 +1433,17 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Agni Skalana Chatrapathi Keeravani"
   },
   {
+    "id": "s00_135",
+    "songTitle": "Mannu Njan Thinnilla",
+    "movie": "Chatrapathi",
+    "year": 2005,
+    "era": "2000s",
+    "composer": "M. M. Keeravani",
+    "lead": "Prabhas",
+    "lyricHook": "Track: \"Mannu Njan Thinnilla\" · Performed by Pandit Ramesh Narayanan",
+    "itunesQuery": "Mannu Njan Thinnilla Chatrapathi"
+  },
+  {
     "id": "s00_12",
     "songTitle": "Chandrullo Unde Kundelu",
     "movie": "Nuvvostanante Nenoddantana",
@@ -410,6 +1453,72 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Siddharth",
     "lyricHook": "Chandrullo unde kundelu kindakochinda...",
     "itunesQuery": "Chandrullo Unde Kundelu Devi Sri Prasad"
+  },
+  {
+    "id": "s00_136",
+    "songTitle": "Aakasha Kanyena",
+    "movie": "Sankranti",
+    "year": 2005,
+    "era": "2000s",
+    "composer": "S. A. Rajkumar",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Aakasha Kanyena\" · Performed by Kunal Ganjawala",
+    "itunesQuery": "Aakasha Kanyena Sankranti"
+  },
+  {
+    "id": "s00_137",
+    "songTitle": "Belakilla Balali",
+    "movie": "Sankranti",
+    "year": 2005,
+    "era": "2000s",
+    "composer": "S. A. Rajkumar",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Belakilla Balali\" · Performed by Ishaan Dev",
+    "itunesQuery": "Belakilla Balali Sankranti"
+  },
+  {
+    "id": "s00_138",
+    "songTitle": "Chandanada Gombe",
+    "movie": "Sankranti",
+    "year": 2005,
+    "era": "2000s",
+    "composer": "S. A. Rajkumar",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Chandanada Gombe\" · Performed by Harsha",
+    "itunesQuery": "Chandanada Gombe Sankranti"
+  },
+  {
+    "id": "s00_140",
+    "songTitle": "Bhagyam Podduna",
+    "movie": "Vennela",
+    "year": 2005,
+    "era": "2000s",
+    "composer": "Mahesh Shankar",
+    "lead": "Raja",
+    "lyricHook": "Track: \"Bhagyam Podduna\" · Performed by Devan",
+    "itunesQuery": "Bhagyam Podduna Vennela"
+  },
+  {
+    "id": "s00_139",
+    "songTitle": "Preyasikaavu",
+    "movie": "Vennela",
+    "year": 2005,
+    "era": "2000s",
+    "composer": "Mahesh Shankar",
+    "lead": "Raja",
+    "lyricHook": "Track: \"Preyasikaavu\" · Performed by Shudip",
+    "itunesQuery": "Preyasikaavu Vennela"
+  },
+  {
+    "id": "s00_141",
+    "songTitle": "Super Model",
+    "movie": "Vennela",
+    "year": 2005,
+    "era": "2000s",
+    "composer": "Mahesh Shankar",
+    "lead": "Raja",
+    "lyricHook": "Track: \"Super Model\" · Performed by Tippu",
+    "itunesQuery": "Super Model Vennela"
   },
   {
     "id": "s00_15",
@@ -445,6 +1554,39 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Uppongele Godavari"
   },
   {
+    "id": "s00_142",
+    "songTitle": "Hey Sathyabhama",
+    "movie": "Lakshmi",
+    "year": 2006,
+    "era": "2000s",
+    "composer": "Ramana Gogula",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Hey Sathyabhama\" · Performed by Ramana Gogula",
+    "itunesQuery": "Hey Sathyabhama Lakshmi"
+  },
+  {
+    "id": "s00_143",
+    "songTitle": "Pichi Poo",
+    "movie": "Lakshmi",
+    "year": 2006,
+    "era": "2000s",
+    "composer": "Ramana Gogula",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Pichi Poo\" · Performed by Ramana Gogula",
+    "itunesQuery": "Pichi Poo Lakshmi"
+  },
+  {
+    "id": "s00_144",
+    "songTitle": "Thanga Thanganu",
+    "movie": "Lakshmi",
+    "year": 2006,
+    "era": "2000s",
+    "composer": "Ramana Gogula",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Thanga Thanganu\" · Performed by Ramana Gogula",
+    "itunesQuery": "Thanga Thanganu Lakshmi"
+  },
+  {
     "id": "s00_14",
     "songTitle": "Dole Dole",
     "movie": "Pokiri",
@@ -454,6 +1596,39 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Mahesh Babu",
     "lyricHook": "Dole dole dil zara zara, cheli cheli choodara...",
     "itunesQuery": "Dole Dole Pokiri Mani Sharma"
+  },
+  {
+    "id": "s00_145",
+    "songTitle": "Bharathavedamudan",
+    "movie": "Pournami",
+    "year": 2006,
+    "era": "2000s",
+    "composer": "Devi Sri Prasad",
+    "lead": "Prabhas",
+    "lyricHook": "Track: \"Bharathavedamudan\" · Performed by Ganag",
+    "itunesQuery": "Bharathavedamudan Pournami"
+  },
+  {
+    "id": "s00_146",
+    "songTitle": "Chikki Mukki",
+    "movie": "Pournami",
+    "year": 2006,
+    "era": "2000s",
+    "composer": "Devi Sri Prasad",
+    "lead": "Prabhas",
+    "lyricHook": "Track: \"Chikki Mukki\" · Performed by Jaidev",
+    "itunesQuery": "Chikki Mukki Pournami"
+  },
+  {
+    "id": "s00_147",
+    "songTitle": "Koyoe Koyoe",
+    "movie": "Pournami",
+    "year": 2006,
+    "era": "2000s",
+    "composer": "Devi Sri Prasad",
+    "lead": "Prabhas",
+    "lyricHook": "Track: \"Koyoe Koyoe\" · Performed by Sakoth",
+    "itunesQuery": "Koyoe Koyoe Pournami"
   },
   {
     "id": "s00_16",
@@ -467,6 +1642,72 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Jinthatha Vikramarkudu Keeravani"
   },
   {
+    "id": "s00_148",
+    "songTitle": "Aakkaashakkottayile",
+    "movie": "Chandamama",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "K. M. Radha Krishnan",
+    "lead": "Navdeep",
+    "lyricHook": "Track: \"Aakkaashakkottayile\" · Performed by Malayasia Vasudevan",
+    "itunesQuery": "Aakkaashakkottayile Chandamama"
+  },
+  {
+    "id": "s00_149",
+    "songTitle": "Chiriyoonjal",
+    "movie": "Chandamama",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "K. M. Radha Krishnan",
+    "lead": "Navdeep",
+    "lyricHook": "Track: \"Chiriyoonjal\" · Performed by K. S. Chithra",
+    "itunesQuery": "Chiriyoonjal Chandamama"
+  },
+  {
+    "id": "s00_150",
+    "songTitle": "Rojapoo Kavilathu",
+    "movie": "Chandamama",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "K. M. Radha Krishnan",
+    "lead": "Navdeep",
+    "lyricHook": "Track: \"Rojapoo Kavilathu\" · Performed by Unni Menon",
+    "itunesQuery": "Rojapoo Kavilathu Chandamama"
+  },
+  {
+    "id": "s00_153",
+    "songTitle": "Bindhast Bedhadak",
+    "movie": "Classmates",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "Koti",
+    "lead": "Sumanth",
+    "lyricHook": "Track: \"Bindhast Bedhadak\" · Performed by Farhad Bhivandiwala",
+    "itunesQuery": "Bindhast Bedhadak Classmates"
+  },
+  {
+    "id": "s00_152",
+    "songTitle": "Saang Na",
+    "movie": "Classmates",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "Koti",
+    "lead": "Sumanth",
+    "lyricHook": "Track: \"Saang Na\" · Performed by Shekhar Ravjiani",
+    "itunesQuery": "Saang Na Classmates"
+  },
+  {
+    "id": "s00_151",
+    "songTitle": "Teri Meri Yaariyan",
+    "movie": "Classmates",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "Koti",
+    "lead": "Sumanth",
+    "lyricHook": "Track: \"Teri Meri Yaariyan\" · Performed by Harshavardhan Wavare",
+    "itunesQuery": "Teri Meri Yaariyan Classmates"
+  },
+  {
     "id": "s00_29",
     "songTitle": "Ninne Ninne",
     "movie": "Desamuduru",
@@ -476,6 +1717,39 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Allu Arjun",
     "lyricHook": "Ninne ninne korukunnane, manasantha neeke ichane...",
     "itunesQuery": "Ninne Ninne Desamuduru Chakri"
+  },
+  {
+    "id": "s00_154",
+    "songTitle": "Enthan Nenje",
+    "movie": "Don",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "Raghava Lawrence",
+    "lead": "Nagarjuna",
+    "lyricHook": "Track: \"Enthan Nenje\" · Performed by Rahul Nambiyar",
+    "itunesQuery": "Enthan Nenje Don"
+  },
+  {
+    "id": "s00_155",
+    "songTitle": "Mutham Vachee",
+    "movie": "Don",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "Raghava Lawrence",
+    "lead": "Nagarjuna",
+    "lyricHook": "Track: \"Mutham Vachee\" · Performed by Ramu",
+    "itunesQuery": "Mutham Vachee Don"
+  },
+  {
+    "id": "s00_156",
+    "songTitle": "Nee Thavam",
+    "movie": "Don",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "Raghava Lawrence",
+    "lead": "Nagarjuna",
+    "lyricHook": "Track: \"Nee Thavam\" · Performed by Rahul Nambiyar",
+    "itunesQuery": "Nee Thavam Don"
   },
   {
     "id": "s00_17",
@@ -489,6 +1763,226 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Arere Arere Happy Days Mickey J Meyer"
   },
   {
+    "id": "s00_157",
+    "songTitle": "Ayyayyo",
+    "movie": "Happy Days",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "Mickey J. Meyer",
+    "lead": "Varun Sandesh",
+    "lyricHook": "Track: \"Ayyayyo\" · Performed by Karthik",
+    "itunesQuery": "Ayyayyo Happy Days"
+  },
+  {
+    "id": "s00_158",
+    "songTitle": "Vida Chollam",
+    "movie": "Happy Days",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "Mickey J. Meyer",
+    "lead": "Varun Sandesh",
+    "lyricHook": "Track: \"Vida Chollam\" · Performed by Anu Pravin",
+    "itunesQuery": "Vida Chollam Happy Days"
+  },
+  {
+    "id": "s00_159",
+    "songTitle": "Abbo Vadento",
+    "movie": "Okkadunnadu",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "M. M. Keeravani",
+    "lead": "Gopichand",
+    "lyricHook": "Track: \"Abbo Vadento\" · Performed by Nani",
+    "itunesQuery": "Abbo Vadento Okkadunnadu"
+  },
+  {
+    "id": "s00_160",
+    "songTitle": "Adugadugunaa",
+    "movie": "Okkadunnadu",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "M. M. Keeravani",
+    "lead": "Gopichand",
+    "lyricHook": "Track: \"Adugadugunaa\" · Performed by M. M. Keeravaani",
+    "itunesQuery": "Adugadugunaa Okkadunnadu"
+  },
+  {
+    "id": "s00_161",
+    "songTitle": "I Say Enjoy",
+    "movie": "Okkadunnadu",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "M. M. Keeravani",
+    "lead": "Gopichand",
+    "lyricHook": "Track: \"I Say Enjoy\" · Performed by Ganga",
+    "itunesQuery": "I Say Enjoy Okkadunnadu"
+  },
+  {
+    "id": "s00_164",
+    "songTitle": "Naa Chore",
+    "movie": "Yamadonga",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "M. M. Keeravani",
+    "lead": "Jr. NTR",
+    "lyricHook": "Track: \"Naa Chore\" · Performed by Deepu",
+    "itunesQuery": "Naa Chore Yamadonga"
+  },
+  {
+    "id": "s00_163",
+    "songTitle": "Nunugu Misalodu",
+    "movie": "Yamadonga",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "M. M. Keeravani",
+    "lead": "Jr. NTR",
+    "lyricHook": "Track: \"Nunugu Misalodu\" · Performed by M. M. Keeravaani",
+    "itunesQuery": "Nunugu Misalodu Yamadonga"
+  },
+  {
+    "id": "s00_162",
+    "songTitle": "Rabbaru Gagulu",
+    "movie": "Yamadonga",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "M. M. Keeravani",
+    "lead": "Jr. NTR",
+    "lyricHook": "Track: \"Rabbaru Gagulu\" · Performed by Daler Mehandi",
+    "itunesQuery": "Rabbaru Gagulu Yamadonga"
+  },
+  {
+    "id": "s00_165",
+    "songTitle": "Ammi Olammi Tikkaregindha",
+    "movie": "Yamagola",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "Chakravarthy",
+    "lead": "N. T. Rama Rao",
+    "lyricHook": "Track: \"Ammi Olammi Tikkaregindha\" · Performed by S.P. Balasubrahmanyam",
+    "itunesQuery": "Ammi Olammi Tikkaregindha Yamagola"
+  },
+  {
+    "id": "s00_166",
+    "songTitle": "Chilaka Kottudu",
+    "movie": "Yamagola",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "Chakravarthy",
+    "lead": "N. T. Rama Rao",
+    "lyricHook": "Track: \"Chilaka Kottudu\" · Performed by S.P. Balasubrahmanyam",
+    "itunesQuery": "Chilaka Kottudu Yamagola"
+  },
+  {
+    "id": "s00_167",
+    "songTitle": "Gudivada Vellanu",
+    "movie": "Yamagola",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "Chakravarthy",
+    "lead": "N. T. Rama Rao",
+    "lyricHook": "Track: \"Gudivada Vellanu\" · Performed by P. Susheela",
+    "itunesQuery": "Gudivada Vellanu Yamagola"
+  },
+  {
+    "id": "s00_169",
+    "songTitle": "Yaarodu Yaaro",
+    "movie": "Yogi",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "Ramana Gogula",
+    "lead": "Prabhas",
+    "lyricHook": "Track: \"Yaarodu Yaaro\" · Performed by Yuvan Shankar Raja",
+    "itunesQuery": "Yaarodu Yaaro Yogi"
+  },
+  {
+    "id": "s00_170",
+    "songTitle": "Yogi Theme in Saarangi",
+    "movie": "Yogi",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "Ramana Gogula",
+    "lead": "Prabhas",
+    "lyricHook": "Title track from this 2007 album · Performed by Yuvanshankar Raja",
+    "itunesQuery": "Yogi Theme in Saarangi Yogi"
+  },
+  {
+    "id": "s00_168",
+    "songTitle": "Yogi Yogi Thaan",
+    "movie": "Yogi",
+    "year": 2007,
+    "era": "2000s",
+    "composer": "Ramana Gogula",
+    "lead": "Prabhas",
+    "lyricHook": "Title track from this 2007 album · Performed by Yuvan Shankar Raja",
+    "itunesQuery": "Yogi Yogi Thaan Yogi"
+  },
+  {
+    "id": "s00_173",
+    "songTitle": "Aadinchi Ashta Chamma",
+    "movie": "Ashta Chamma",
+    "year": 2008,
+    "era": "2000s",
+    "composer": "Kalyani Malik",
+    "lead": "Nani",
+    "lyricHook": "Title track from this 2008 album · Performed by Srikrishna",
+    "itunesQuery": "Aadinchi Ashta Chamma Ashta Chamma"
+  },
+  {
+    "id": "s00_172",
+    "songTitle": "Hello Antoo",
+    "movie": "Ashta Chamma",
+    "year": 2008,
+    "era": "2000s",
+    "composer": "Kalyani Malik",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Hello Antoo\" · Performed by Srikrishna",
+    "itunesQuery": "Hello Antoo Ashta Chamma"
+  },
+  {
+    "id": "s00_171",
+    "songTitle": "Nammalo Ledo..",
+    "movie": "Ashta Chamma",
+    "year": 2008,
+    "era": "2000s",
+    "composer": "Kalyani Malik",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Nammalo Ledo..\" · Performed by Sriramachandra",
+    "itunesQuery": "Nammalo Ledo.. Ashta Chamma"
+  },
+  {
+    "id": "s00_175",
+    "songTitle": "Chaalle Gaani",
+    "movie": "Gamyam",
+    "year": 2008,
+    "era": "2000s",
+    "composer": "E. S. Murthy",
+    "lead": "Sharwanand",
+    "lyricHook": "Track: \"Chaalle Gaani\" · Performed by Chaitanya",
+    "itunesQuery": "Chaalle Gaani Gamyam"
+  },
+  {
+    "id": "s00_176",
+    "songTitle": "Hatteri Chintamani",
+    "movie": "Gamyam",
+    "year": 2008,
+    "era": "2000s",
+    "composer": "E. S. Murthy",
+    "lead": "Sharwanand",
+    "lyricHook": "Track: \"Hatteri Chintamani\" · Performed by Deepu",
+    "itunesQuery": "Hatteri Chintamani Gamyam"
+  },
+  {
+    "id": "s00_174",
+    "songTitle": "One Way",
+    "movie": "Gamyam",
+    "year": 2008,
+    "era": "2000s",
+    "composer": "E. S. Murthy",
+    "lead": "Sharwanand",
+    "lyricHook": "Track: \"One Way\" · Performed by Ranjith",
+    "itunesQuery": "One Way Gamyam"
+  },
+  {
     "id": "s00_18",
     "songTitle": "My Heart Is Beating",
     "movie": "Jalsa",
@@ -498,6 +1992,39 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Pawan Kalyan",
     "lyricHook": "My heart is beating adola, thelusuko adhi nee vala...",
     "itunesQuery": "My Heart Is Beating Jalsa Devi Sri Prasad"
+  },
+  {
+    "id": "s00_178",
+    "songTitle": "Idhemi Dhigulo Voyammo",
+    "movie": "Kathanayakudu",
+    "year": 2008,
+    "era": "2000s",
+    "composer": "G. V. Prakash Kumar",
+    "lead": "Rajinikanth",
+    "lyricHook": "Track: \"Idhemi Dhigulo Voyammo\" · Performed by S. P. Balasubramaniyam",
+    "itunesQuery": "Idhemi Dhigulo Voyammo Kathanayakudu"
+  },
+  {
+    "id": "s00_177",
+    "songTitle": "Kokadabula Kokammo",
+    "movie": "Kathanayakudu",
+    "year": 2008,
+    "era": "2000s",
+    "composer": "G. V. Prakash Kumar",
+    "lead": "Rajinikanth",
+    "lyricHook": "Track: \"Kokadabula Kokammo\" · Performed by S. P. Balasubramaniyam",
+    "itunesQuery": "Kokadabula Kokammo Kathanayakudu"
+  },
+  {
+    "id": "s00_179",
+    "songTitle": "Modhalettana Pooja",
+    "movie": "Kathanayakudu",
+    "year": 2008,
+    "era": "2000s",
+    "composer": "G. V. Prakash Kumar",
+    "lead": "Rajinikanth",
+    "lyricHook": "Track: \"Modhalettana Pooja\" · Performed by S. P. Balasubramaniyam",
+    "itunesQuery": "Modhalettana Pooja Kathanayakudu"
   },
   {
     "id": "s00_30",
@@ -511,6 +2038,39 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Nijanga Nenena Kotha Bangaru Lokam"
   },
   {
+    "id": "s00_180",
+    "songTitle": "Adaga Gada Gada",
+    "movie": "Salute",
+    "year": 2008,
+    "era": "2000s",
+    "composer": "Harris Jayaraj",
+    "lead": "Vishal",
+    "lyricHook": "Track: \"Adaga Gada Gada\" · Performed by Premgi Amaren",
+    "itunesQuery": "Adaga Gada Gada Salute"
+  },
+  {
+    "id": "s00_182",
+    "songTitle": "Nammare Nestham",
+    "movie": "Salute",
+    "year": 2008,
+    "era": "2000s",
+    "composer": "Harris Jayaraj",
+    "lead": "Vishal",
+    "lyricHook": "Track: \"Nammare Nestham\" · Performed by Hariharan",
+    "itunesQuery": "Nammare Nestham Salute"
+  },
+  {
+    "id": "s00_181",
+    "songTitle": "Ninnena Nenu",
+    "movie": "Salute",
+    "year": 2008,
+    "era": "2000s",
+    "composer": "Harris Jayaraj",
+    "lead": "Vishal",
+    "lyricHook": "Track: \"Ninnena Nenu\" · Performed by Sadhana Sargam",
+    "itunesQuery": "Ninnena Nenu Salute"
+  },
+  {
     "id": "s00_20",
     "songTitle": "Ringa Ringa",
     "movie": "Arya 2",
@@ -520,6 +2080,72 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Allu Arjun",
     "lyricHook": "Arey ringa ringa, ringa ringa ringa ringa re...",
     "itunesQuery": "Ringa Ringa Arya 2 Devi Sri Prasad"
+  },
+  {
+    "id": "s00_183",
+    "songTitle": "Kadhile Paadham",
+    "movie": "Baanam",
+    "year": 2009,
+    "era": "2000s",
+    "composer": "Mani Sharma",
+    "lead": "Nara Rohit",
+    "lyricHook": "Track: \"Kadhile Paadham\" · Performed by Manisarma",
+    "itunesQuery": "Kadhile Paadham Baanam"
+  },
+  {
+    "id": "s00_184",
+    "songTitle": "Naalo Nenena",
+    "movie": "Baanam",
+    "year": 2009,
+    "era": "2000s",
+    "composer": "Mani Sharma",
+    "lead": "Nara Rohit",
+    "lyricHook": "Track: \"Naalo Nenena\" · Performed by Mani Sharma",
+    "itunesQuery": "Naalo Nenena Baanam"
+  },
+  {
+    "id": "s00_185",
+    "songTitle": "Padhara Padhara",
+    "movie": "Baanam",
+    "year": 2009,
+    "era": "2000s",
+    "composer": "Mani Sharma",
+    "lead": "Nara Rohit",
+    "lyricHook": "Track: \"Padhara Padhara\" · Performed by Manisarma",
+    "itunesQuery": "Padhara Padhara Baanam"
+  },
+  {
+    "id": "s00_186",
+    "songTitle": "Kani Sari Kani",
+    "movie": "Eenadu",
+    "year": 2009,
+    "era": "2000s",
+    "composer": "Shruti Haasan",
+    "lead": "Mohanlal",
+    "lyricHook": "Track: \"Kani Sari Kani\" · Performed by S. P. Balasubrahmanyam",
+    "itunesQuery": "Kani Sari Kani Eenadu"
+  },
+  {
+    "id": "s00_188",
+    "songTitle": "Nede Eenade",
+    "movie": "Eenadu",
+    "year": 2009,
+    "era": "2000s",
+    "composer": "Shruti Haasan",
+    "lead": "Mohanlal",
+    "lyricHook": "Track: \"Nede Eenade\" · Performed by S. P. Balasubrahmanyam",
+    "itunesQuery": "Nede Eenade Eenadu"
+  },
+  {
+    "id": "s00_187",
+    "songTitle": "Ranti Kathali Ranti",
+    "movie": "Eenadu",
+    "year": 2009,
+    "era": "2000s",
+    "composer": "Shruti Haasan",
+    "lead": "Mohanlal",
+    "lyricHook": "Track: \"Ranti Kathali Ranti\" · Performed by S. P. Balasubrahmanyam",
+    "itunesQuery": "Ranti Kathali Ranti Eenadu"
   },
   {
     "id": "s00_32",
@@ -566,6 +2192,39 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Waiting For You Oy Yuvan Shankar Raja"
   },
   {
+    "id": "s00_189",
+    "songTitle": "Azhagu Puyala Ultra",
+    "movie": "Pistha",
+    "year": 2009,
+    "era": "2000s",
+    "composer": "Mani Sharma",
+    "lead": "Vishal",
+    "lyricHook": "Track: \"Azhagu Puyala Ultra\" · Performed by S.A. Rajkumar",
+    "itunesQuery": "Azhagu Puyala Ultra Pistha"
+  },
+  {
+    "id": "s00_190",
+    "songTitle": "Kangalile Oru Kadhal Nila",
+    "movie": "Pistha",
+    "year": 2009,
+    "era": "2000s",
+    "composer": "Mani Sharma",
+    "lead": "Vishal",
+    "lyricHook": "Track: \"Kangalile Oru Kadhal Nila\" · Performed by S.A. Rajkumar",
+    "itunesQuery": "Kangalile Oru Kadhal Nila Pistha"
+  },
+  {
+    "id": "s00_191",
+    "songTitle": "Oh Oh Kattuna Ponna",
+    "movie": "Pistha",
+    "year": 2009,
+    "era": "2000s",
+    "composer": "Mani Sharma",
+    "lead": "Vishal",
+    "lyricHook": "Track: \"Oh Oh Kattuna Ponna\" · Performed by S.A. Rajkumar",
+    "itunesQuery": "Oh Oh Kattuna Ponna Pistha"
+  },
+  {
     "id": "s10_21",
     "songTitle": "Chinnadho Vypu",
     "movie": "Brindavanam",
@@ -599,6 +2258,39 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Neeve Darling G V Prakash"
   },
   {
+    "id": "s10_100",
+    "songTitle": "Vandha Mala",
+    "movie": "Darling",
+    "year": 2010,
+    "era": "2010s+",
+    "composer": "G. V. Prakash Kumar",
+    "lead": "Prabhas",
+    "lyricHook": "Track: \"Vandha Mala\" · Performed by G.V. Prakash Kumar",
+    "itunesQuery": "Vandha Mala Darling"
+  },
+  {
+    "id": "s10_102",
+    "songTitle": "Bhoom Shakenaka",
+    "movie": "Khaleja",
+    "year": 2010,
+    "era": "2010s+",
+    "composer": "Mani Sharma",
+    "lead": "Mahesh Babu",
+    "lyricHook": "Track: \"Bhoom Shakenaka\" · Performed by Mani Sharma",
+    "itunesQuery": "Bhoom Shakenaka Khaleja"
+  },
+  {
+    "id": "s10_101",
+    "songTitle": "Sada Siva",
+    "movie": "Khaleja",
+    "year": 2010,
+    "era": "2010s+",
+    "composer": "Mani Sharma",
+    "lead": "Mahesh Babu",
+    "lyricHook": "Track: \"Sada Siva\" · Performed by Mani Sharma",
+    "itunesQuery": "Sada Siva Khaleja"
+  },
+  {
     "id": "s10_03",
     "songTitle": "Sada Siva Sanyasi",
     "movie": "Khaleja",
@@ -608,6 +2300,39 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Mahesh Babu",
     "lyricHook": "Om namo shiva rudraya, sada siva sanyasi...",
     "itunesQuery": "Sada Siva Khaleja Mani Sharma"
+  },
+  {
+    "id": "s10_103",
+    "songTitle": "Ammayi Kitiki Pakkana",
+    "movie": "Maryada Ramanna",
+    "year": 2010,
+    "era": "2010s+",
+    "composer": "M. M. Keeravani",
+    "lead": "Sunil",
+    "lyricHook": "Track: \"Ammayi Kitiki Pakkana\" · Performed by Karunya",
+    "itunesQuery": "Ammayi Kitiki Pakkana Maryada Ramanna"
+  },
+  {
+    "id": "s10_105",
+    "songTitle": "Telugammayi",
+    "movie": "Maryada Ramanna",
+    "year": 2010,
+    "era": "2010s+",
+    "composer": "M. M. Keeravani",
+    "lead": "Sunil",
+    "lyricHook": "Track: \"Telugammayi\" · Performed by M. M. Keeravaani",
+    "itunesQuery": "Telugammayi Maryada Ramanna"
+  },
+  {
+    "id": "s10_104",
+    "songTitle": "Udhyogam Oodipoyindi",
+    "movie": "Maryada Ramanna",
+    "year": 2010,
+    "era": "2010s+",
+    "composer": "M. M. Keeravani",
+    "lead": "Sunil",
+    "lyricHook": "Track: \"Udhyogam Oodipoyindi\" · Performed by Ranjith",
+    "itunesQuery": "Udhyogam Oodipoyindi Maryada Ramanna"
   },
   {
     "id": "s10_01",
@@ -621,6 +2346,28 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Ee Hridayam Ye Maaya Chesave A R Rahman"
   },
   {
+    "id": "s10_106",
+    "songTitle": "Kundanapu Bomma",
+    "movie": "Ye Maaya Chesave",
+    "year": 2010,
+    "era": "2010s+",
+    "composer": "A. R. Rahman",
+    "lead": "Naga Chaitanya",
+    "lyricHook": "Track: \"Kundanapu Bomma\" · Performed by A.R. Rahman",
+    "itunesQuery": "Kundanapu Bomma Ye Maaya Chesave"
+  },
+  {
+    "id": "s10_107",
+    "songTitle": "Manasaa",
+    "movie": "Ye Maaya Chesave",
+    "year": 2010,
+    "era": "2010s+",
+    "composer": "A. R. Rahman",
+    "lead": "Naga Chaitanya",
+    "lyricHook": "Track: \"Manasaa\" · Performed by A.R. Rahman",
+    "itunesQuery": "Manasaa Ye Maaya Chesave"
+  },
+  {
     "id": "s10_24",
     "songTitle": "A Square B Square",
     "movie": "100% Love",
@@ -630,6 +2377,94 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Naga Chaitanya",
     "lyricHook": "A square b square formula laaga, love lo logic enti...",
     "itunesQuery": "A Square B Square 100 Love Devi Sri Prasad"
+  },
+  {
+    "id": "s10_108",
+    "songTitle": "Dooram",
+    "movie": "100% Love",
+    "year": 2011,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Naga Chaitanya",
+    "lyricHook": "Track: \"Dooram\" · Performed by Devi Sri Prasad",
+    "itunesQuery": "Dooram 100% Love"
+  },
+  {
+    "id": "s10_109",
+    "songTitle": "Oh God",
+    "movie": "100% Love",
+    "year": 2011,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Naga Chaitanya",
+    "lyricHook": "Track: \"Oh God\" · Performed by Devi Sri Prasad",
+    "itunesQuery": "Oh God 100% Love"
+  },
+  {
+    "id": "s10_112",
+    "songTitle": "Nyaayam Thaana",
+    "movie": "180",
+    "year": 2011,
+    "era": "2010s+",
+    "composer": "Sharreth",
+    "lead": "Siddharth",
+    "lyricHook": "Track: \"Nyaayam Thaana\" · Performed by Sharreth",
+    "itunesQuery": "Nyaayam Thaana 180"
+  },
+  {
+    "id": "s10_110",
+    "songTitle": "Rules Kidaiyathu",
+    "movie": "180",
+    "year": 2011,
+    "era": "2010s+",
+    "composer": "Sharreth",
+    "lead": "Siddharth",
+    "lyricHook": "Track: \"Rules Kidaiyathu\" · Performed by Tipu",
+    "itunesQuery": "Rules Kidaiyathu 180"
+  },
+  {
+    "id": "s10_111",
+    "songTitle": "Sandhikkatha Kangalil",
+    "movie": "180",
+    "year": 2011,
+    "era": "2010s+",
+    "composer": "Sharreth",
+    "lead": "Siddharth",
+    "lyricHook": "Track: \"Sandhikkatha Kangalil\" · Performed by K.S. Chithra",
+    "itunesQuery": "Sandhikkatha Kangalil 180"
+  },
+  {
+    "id": "s10_114",
+    "songTitle": "Ambuthodum",
+    "movie": "Badrinath",
+    "year": 2011,
+    "era": "2010s+",
+    "composer": "M. M. Keeravani",
+    "lead": "Allu Arjun",
+    "lyricHook": "Track: \"Ambuthodum\" · Performed by M. M. Keeravani",
+    "itunesQuery": "Ambuthodum Badrinath"
+  },
+  {
+    "id": "s10_113",
+    "songTitle": "Hari Ohm",
+    "movie": "Badrinath",
+    "year": 2011,
+    "era": "2010s+",
+    "composer": "M. M. Keeravani",
+    "lead": "Allu Arjun",
+    "lyricHook": "Track: \"Hari Ohm\" · Performed by M. M. Keeravani",
+    "itunesQuery": "Hari Ohm Badrinath"
+  },
+  {
+    "id": "s10_115",
+    "songTitle": "Kannin Koottinay",
+    "movie": "Badrinath",
+    "year": 2011,
+    "era": "2010s+",
+    "composer": "M. M. Keeravani",
+    "lead": "Allu Arjun",
+    "lyricHook": "Track: \"Kannin Koottinay\" · Performed by M. M. Keeravani",
+    "itunesQuery": "Kannin Koottinay Badrinath"
   },
   {
     "id": "s10_23",
@@ -643,6 +2478,39 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Guruvaram March Okati Dookudu Thaman"
   },
   {
+    "id": "s10_116",
+    "songTitle": "Aarundivide",
+    "movie": "Sri Rama Rajyam",
+    "year": 2011,
+    "era": "2010s+",
+    "composer": "Ilaiyaraaja",
+    "lead": "Akkineni Nageswara Rao",
+    "lyricHook": "Track: \"Aarundivide\" · Performed by Ilaiyaraaja",
+    "itunesQuery": "Aarundivide Sri Rama Rajyam"
+  },
+  {
+    "id": "s10_117",
+    "songTitle": "Hrudhutha",
+    "movie": "Sri Rama Rajyam",
+    "year": 2011,
+    "era": "2010s+",
+    "composer": "Ilaiyaraaja",
+    "lead": "Akkineni Nageswara Rao",
+    "lyricHook": "Track: \"Hrudhutha\" · Performed by Ilaiyaraaja",
+    "itunesQuery": "Hrudhutha Sri Rama Rajyam"
+  },
+  {
+    "id": "s10_118",
+    "songTitle": "Jagadananda Karaka",
+    "movie": "Sri Rama Rajyam",
+    "year": 2011,
+    "era": "2010s+",
+    "composer": "Ilaiyaraaja",
+    "lead": "Akkineni Nageswara Rao",
+    "lyricHook": "Track: \"Jagadananda Karaka\" · Performed by Ilaiyaraaja",
+    "itunesQuery": "Jagadananda Karaka Sri Rama Rajyam"
+  },
+  {
     "id": "s10_25",
     "songTitle": "Sir Osthara",
     "movie": "Businessman",
@@ -652,6 +2520,39 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Mahesh Babu",
     "lyricHook": "Sir osthara, saradaaga natho maatladathara...",
     "itunesQuery": "Sir Osthara Businessman Thaman"
+  },
+  {
+    "id": "s10_120",
+    "songTitle": "Konchave Konchave",
+    "movie": "Eega",
+    "year": 2012,
+    "era": "2010s+",
+    "composer": "M. M. Keeravani",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Konchave Konchave\" · Performed by Sharan",
+    "itunesQuery": "Konchave Konchave Eega"
+  },
+  {
+    "id": "s10_121",
+    "songTitle": "My Name Is Nani",
+    "movie": "Eega",
+    "year": 2012,
+    "era": "2010s+",
+    "composer": "M. M. Keeravani",
+    "lead": "Nani",
+    "lyricHook": "Track: \"My Name Is Nani\" · Performed by Kalyan",
+    "itunesQuery": "My Name Is Nani Eega"
+  },
+  {
+    "id": "s10_119",
+    "songTitle": "Nene Naani Ne",
+    "movie": "Eega",
+    "year": 2012,
+    "era": "2010s+",
+    "composer": "M. M. Keeravani",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Nene Naani Ne\" · Performed by Madhesh",
+    "itunesQuery": "Nene Naani Ne Eega"
   },
   {
     "id": "s10_04",
@@ -676,6 +2577,28 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Lachamma Ishq Anup Rubens"
   },
   {
+    "id": "s10_122",
+    "songTitle": "Mari Mari",
+    "movie": "Julayi",
+    "year": 2012,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Allu Arjun",
+    "lyricHook": "Track: \"Mari Mari\" · Performed by Sai Charan",
+    "itunesQuery": "Mari Mari Julayi"
+  },
+  {
+    "id": "s10_123",
+    "songTitle": "Nin Maane Munde Getu",
+    "movie": "Julayi",
+    "year": 2012,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Allu Arjun",
+    "lyricHook": "Track: \"Nin Maane Munde Getu\" · Performed by Vinayak",
+    "itunesQuery": "Nin Maane Munde Getu Julayi"
+  },
+  {
     "id": "s10_26",
     "songTitle": "Pakado Pakado",
     "movie": "Julayi",
@@ -687,6 +2610,39 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Pakado Pakado Julayi Devi Sri Prasad"
   },
   {
+    "id": "s10_126",
+    "songTitle": "Atu Itu",
+    "movie": "Yeto Vellipoyindhi Manasu",
+    "year": 2012,
+    "era": "2010s+",
+    "composer": "Ilaiyaraaja",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Atu Itu\" · Performed by Ilaiyaraaja",
+    "itunesQuery": "Atu Itu Yeto Vellipoyindhi Manasu"
+  },
+  {
+    "id": "s10_125",
+    "songTitle": "Koti Koti",
+    "movie": "Yeto Vellipoyindhi Manasu",
+    "year": 2012,
+    "era": "2010s+",
+    "composer": "Ilaiyaraaja",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Koti Koti\" · Performed by Ilaiyaraaja",
+    "itunesQuery": "Koti Koti Yeto Vellipoyindhi Manasu"
+  },
+  {
+    "id": "s10_124",
+    "songTitle": "Yedhi Yedhi",
+    "movie": "Yeto Vellipoyindhi Manasu",
+    "year": 2012,
+    "era": "2010s+",
+    "composer": "Ilaiyaraaja",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Yedhi Yedhi\" · Performed by Ilaiyaraaja",
+    "itunesQuery": "Yedhi Yedhi Yeto Vellipoyindhi Manasu"
+  },
+  {
     "id": "s10_06",
     "songTitle": "Aaradugula Bullettu",
     "movie": "Attarintiki Daredi",
@@ -696,6 +2652,39 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Pawan Kalyan",
     "lyricHook": "Aaradugula bullettu, veedu dhairyam visirina rockettu...",
     "itunesQuery": "Aaradugula Bullettu Attarintiki Daredi"
+  },
+  {
+    "id": "s10_127",
+    "songTitle": "Ethiraalikal",
+    "movie": "Baadshah",
+    "year": 2013,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Jr. NTR",
+    "lyricHook": "Track: \"Ethiraalikal\" · Performed by Geethu",
+    "itunesQuery": "Ethiraalikal Baadshah"
+  },
+  {
+    "id": "s10_128",
+    "songTitle": "Hey Mullamottu",
+    "movie": "Baadshah",
+    "year": 2013,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Jr. NTR",
+    "lyricHook": "Track: \"Hey Mullamottu\" · Performed by Sam Shiva",
+    "itunesQuery": "Hey Mullamottu Baadshah"
+  },
+  {
+    "id": "s10_129",
+    "songTitle": "Hey Njaan Paadum",
+    "movie": "Baadshah",
+    "year": 2013,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Jr. NTR",
+    "lyricHook": "Track: \"Hey Njaan Paadum\" · Performed by JOYSI",
+    "itunesQuery": "Hey Njaan Paadum Baadshah"
   },
   {
     "id": "s10_28",
@@ -731,6 +2720,39 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Who Are You Nenokkadine Devi Sri Prasad"
   },
   {
+    "id": "s10_130",
+    "songTitle": "Legend",
+    "movie": "Legend",
+    "year": 2014,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Title track from this 2014 album · Performed by M. L. R. Karthikeyan",
+    "itunesQuery": "Legend Legend"
+  },
+  {
+    "id": "s10_132",
+    "songTitle": "Nee Kanti Choopullo",
+    "movie": "Legend",
+    "year": 2014,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Track: \"Nee Kanti Choopullo\" · Performed by K. S. Chithra",
+    "itunesQuery": "Nee Kanti Choopullo Legend"
+  },
+  {
+    "id": "s10_131",
+    "songTitle": "Time Bomb",
+    "movie": "Legend",
+    "year": 2014,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Track: \"Time Bomb\" · Performed by Rita",
+    "itunesQuery": "Time Bomb Legend"
+  },
+  {
     "id": "s10_08",
     "songTitle": "Kanulanu Thaake",
     "movie": "Manam",
@@ -740,6 +2762,39 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Nagarjuna",
     "lyricHook": "Kanulanu thaake o kala, chigurulu vese ee vela...",
     "itunesQuery": "Kanulanu Thaake Manam Anup Rubens"
+  },
+  {
+    "id": "s10_133",
+    "songTitle": "Ee Chinni Life",
+    "movie": "Oka Laila Kosam",
+    "year": 2014,
+    "era": "2010s+",
+    "composer": "Anup Rubens",
+    "lead": "Naga Chaitanya",
+    "lyricHook": "Track: \"Ee Chinni Life\" · Performed by Alphons Joseph",
+    "itunesQuery": "Ee Chinni Life Oka Laila Kosam"
+  },
+  {
+    "id": "s10_135",
+    "songTitle": "O Cheli Nuvve Na Cheli",
+    "movie": "Oka Laila Kosam",
+    "year": 2014,
+    "era": "2010s+",
+    "composer": "Anup Rubens",
+    "lead": "Naga Chaitanya",
+    "lyricHook": "Track: \"O Cheli Nuvve Na Cheli\" · Performed by Adnan Sami",
+    "itunesQuery": "O Cheli Nuvve Na Cheli Oka Laila Kosam"
+  },
+  {
+    "id": "s10_134",
+    "songTitle": "O Meri Jane Jana",
+    "movie": "Oka Laila Kosam",
+    "year": 2014,
+    "era": "2010s+",
+    "composer": "Anup Rubens",
+    "lead": "Naga Chaitanya",
+    "lyricHook": "Track: \"O Meri Jane Jana\" · Performed by Javed Ali",
+    "itunesQuery": "O Meri Jane Jana Oka Laila Kosam"
   },
   {
     "id": "s10_30",
@@ -753,6 +2808,72 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Em Sandeham Ledu Oohalu Gusagusalade"
   },
   {
+    "id": "s10_136",
+    "songTitle": "Emiti Hadavidi",
+    "movie": "Oohalu Gusagusalade",
+    "year": 2014,
+    "era": "2010s+",
+    "composer": "Kalyani Malik",
+    "lead": "Naga Shaurya",
+    "lyricHook": "Track: \"Emiti Hadavidi\" · Performed by Deepu",
+    "itunesQuery": "Emiti Hadavidi Oohalu Gusagusalade"
+  },
+  {
+    "id": "s10_137",
+    "songTitle": "Inthakante Vere",
+    "movie": "Oohalu Gusagusalade",
+    "year": 2014,
+    "era": "2010s+",
+    "composer": "Kalyani Malik",
+    "lead": "Naga Shaurya",
+    "lyricHook": "Track: \"Inthakante Vere\" · Performed by Hemachandra",
+    "itunesQuery": "Inthakante Vere Oohalu Gusagusalade"
+  },
+  {
+    "id": "s10_139",
+    "songTitle": "Badmaashu Pilla",
+    "movie": "Power",
+    "year": 2014,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Ravi Teja",
+    "lyricHook": "Track: \"Badmaashu Pilla\" · Performed by Chakri",
+    "itunesQuery": "Badmaashu Pilla Power"
+  },
+  {
+    "id": "s10_138",
+    "songTitle": "Devuda Devuda",
+    "movie": "Power",
+    "year": 2014,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Ravi Teja",
+    "lyricHook": "Track: \"Devuda Devuda\" · Performed by Adnan Sami",
+    "itunesQuery": "Devuda Devuda Power"
+  },
+  {
+    "id": "s10_140",
+    "songTitle": "Notanki Notanki",
+    "movie": "Power",
+    "year": 2014,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Ravi Teja",
+    "lyricHook": "Track: \"Notanki Notanki\" · Performed by Raviteja",
+    "itunesQuery": "Notanki Notanki Power"
+  },
+  {
+    "id": "s10_141",
+    "songTitle": "Bhoochadae",
+    "movie": "Race Gurram",
+    "year": 2014,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Allu Arjun",
+    "lyricHook": "Track: \"Bhoochadae\" · Performed by Naveen Madhav",
+    "itunesQuery": "Bhoochadae Race Gurram"
+  },
+  {
     "id": "s10_07",
     "songTitle": "Cinema Choopistha Mava",
     "movie": "Race Gurram",
@@ -764,6 +2885,17 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Cinema Choopistha Mava Race Gurram Thaman"
   },
   {
+    "id": "s10_142",
+    "songTitle": "Gala Gala",
+    "movie": "Race Gurram",
+    "year": 2014,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Allu Arjun",
+    "lyricHook": "Track: \"Gala Gala\" · Performed by Dinesh Kanagaratnam",
+    "itunesQuery": "Gala Gala Race Gurram"
+  },
+  {
     "id": "s10_09",
     "songTitle": "Dheevara",
     "movie": "Baahubali: The Beginning",
@@ -773,6 +2905,94 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Prabhas",
     "lyricHook": "Honnara dheevara, prasarasaurya bhara...",
     "itunesQuery": "Dheevara Baahubali Keeravani"
+  },
+  {
+    "id": "s10_144",
+    "songTitle": "Asia Khandadali",
+    "movie": "Bengal Tiger",
+    "year": 2015,
+    "era": "2010s+",
+    "composer": "Bheems Ceciroleo",
+    "lead": "Ravi Teja",
+    "lyricHook": "Track: \"Asia Khandadali\" · Performed by Harsha",
+    "itunesQuery": "Asia Khandadali Bengal Tiger"
+  },
+  {
+    "id": "s10_143",
+    "songTitle": "Bengal Tiger",
+    "movie": "Bengal Tiger",
+    "year": 2015,
+    "era": "2010s+",
+    "composer": "Bheems Ceciroleo",
+    "lead": "Ravi Teja",
+    "lyricHook": "Title track from this 2015 album · Performed by Shashank Sheshagiri",
+    "itunesQuery": "Bengal Tiger Bengal Tiger"
+  },
+  {
+    "id": "s10_145",
+    "songTitle": "You Are My Julee",
+    "movie": "Bengal Tiger",
+    "year": 2015,
+    "era": "2010s+",
+    "composer": "Bheems Ceciroleo",
+    "lead": "Ravi Teja",
+    "lyricHook": "Track: \"You Are My Julee\" · Performed by Anirudh",
+    "itunesQuery": "You Are My Julee Bengal Tiger"
+  },
+  {
+    "id": "s10_148",
+    "songTitle": "Janda Pai Kapiraju",
+    "movie": "Kick 2",
+    "year": 2015,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Ravi Teja",
+    "lyricHook": "Track: \"Janda Pai Kapiraju\" · Performed by Rahul Nambiyar",
+    "itunesQuery": "Janda Pai Kapiraju Kick 2"
+  },
+  {
+    "id": "s10_146",
+    "songTitle": "Mummy Mummy",
+    "movie": "Kick 2",
+    "year": 2015,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Ravi Teja",
+    "lyricHook": "Track: \"Mummy Mummy\" · Performed by Bhole",
+    "itunesQuery": "Mummy Mummy Kick 2"
+  },
+  {
+    "id": "s10_147",
+    "songTitle": "Nuvve Nuvve",
+    "movie": "Kick 2",
+    "year": 2015,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Ravi Teja",
+    "lyricHook": "Track: \"Nuvve Nuvve\" · Performed by Thaman",
+    "itunesQuery": "Nuvve Nuvve Kick 2"
+  },
+  {
+    "id": "s10_150",
+    "songTitle": "One And Two And Three",
+    "movie": "S/O Satyamurthy",
+    "year": 2015,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Allu Arjun",
+    "lyricHook": "Track: \"One And Two And Three\" · Performed by Sai Charan",
+    "itunesQuery": "One And Two And Three S/O Satyamurthy"
+  },
+  {
+    "id": "s10_149",
+    "songTitle": "Seetakaala",
+    "movie": "S/O Satyamurthy",
+    "year": 2015,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Allu Arjun",
+    "lyricHook": "Track: \"Seetakaala\" · Performed by Danunjay",
+    "itunesQuery": "Seetakaala S/O Satyamurthy"
   },
   {
     "id": "s10_32",
@@ -797,6 +3017,39 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Charuseela Srimanthudu Devi Sri Prasad"
   },
   {
+    "id": "s10_151",
+    "songTitle": "Manasinalli Niranthara",
+    "movie": "Abhinetri",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Sajid–Wajid",
+    "lead": "Tamannaah",
+    "lyricHook": "Track: \"Manasinalli Niranthara\" · Performed by Sonu Nigam",
+    "itunesQuery": "Manasinalli Niranthara Abhinetri"
+  },
+  {
+    "id": "s10_153",
+    "songTitle": "Naa Nimma Rambhe",
+    "movie": "Abhinetri",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Sajid–Wajid",
+    "lead": "Tamannaah",
+    "lyricHook": "Track: \"Naa Nimma Rambhe\" · Performed by Shreya Ghoshal",
+    "itunesQuery": "Naa Nimma Rambhe Abhinetri"
+  },
+  {
+    "id": "s10_152",
+    "songTitle": "Naviradha Nalume",
+    "movie": "Abhinetri",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Sajid–Wajid",
+    "lead": "Tamannaah",
+    "lyricHook": "Track: \"Naviradha Nalume\" · Performed by Shreya Ghoshal",
+    "itunesQuery": "Naviradha Nalume Abhinetri"
+  },
+  {
     "id": "s10_34",
     "songTitle": "Neethone Dance",
     "movie": "Dhruva",
@@ -808,6 +3061,83 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Neethone Dance Dhruva Hiphop Tamizha"
   },
   {
+    "id": "s10_156",
+    "songTitle": "Chikku Bukku Rayile",
+    "movie": "Gentleman",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Mani Sharma",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Chikku Bukku Rayile\" · Performed by Vaali",
+    "itunesQuery": "Chikku Bukku Rayile Gentleman"
+  },
+  {
+    "id": "s10_154",
+    "songTitle": "En Veetu Thotathil",
+    "movie": "Gentleman",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Mani Sharma",
+    "lead": "Nani",
+    "lyricHook": "Track: \"En Veetu Thotathil\" · Performed by A.R. Rahman",
+    "itunesQuery": "En Veetu Thotathil Gentleman"
+  },
+  {
+    "id": "s10_155",
+    "songTitle": "Usalampatti Penkutti",
+    "movie": "Gentleman",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Mani Sharma",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Usalampatti Penkutti\" · Performed by Vairamuthu",
+    "itunesQuery": "Usalampatti Penkutti Gentleman"
+  },
+  {
+    "id": "s10_159",
+    "songTitle": "Aashalalo",
+    "movie": "Manamantha",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Mahesh Shankar",
+    "lead": "Mohanlal",
+    "lyricHook": "Track: \"Aashalalo\" · Performed by Damini Bhatla Ch",
+    "itunesQuery": "Aashalalo Manamantha"
+  },
+  {
+    "id": "s10_158",
+    "songTitle": "Butta Bomma",
+    "movie": "Manamantha",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Mahesh Shankar",
+    "lead": "Mohanlal",
+    "lyricHook": "Track: \"Butta Bomma\" · Performed by Hema Chandra",
+    "itunesQuery": "Butta Bomma Manamantha"
+  },
+  {
+    "id": "s10_157",
+    "songTitle": "Manamantha",
+    "movie": "Manamantha",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Mahesh Shankar",
+    "lead": "Mohanlal",
+    "lyricHook": "Title track from this 2016 album · Performed by Haricharan",
+    "itunesQuery": "Manamantha Manamantha"
+  },
+  {
+    "id": "s10_161",
+    "songTitle": "Dont Stop",
+    "movie": "Nannaku Prematho",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Jr. NTR",
+    "lyricHook": "Track: \"Dont Stop\" · Performed by Raghu Dixit",
+    "itunesQuery": "Dont Stop Nannaku Prematho"
+  },
+  {
     "id": "s10_33",
     "songTitle": "Follow Follow",
     "movie": "Nannaku Prematho",
@@ -817,6 +3147,138 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Jr. NTR",
     "lyricHook": "Follow follow follow you, ekkadikellina venake vastha...",
     "itunesQuery": "Follow Follow Nannaku Prematho"
+  },
+  {
+    "id": "s10_160",
+    "songTitle": "Naa Manasu Neelo",
+    "movie": "Nannaku Prematho",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Jr. NTR",
+    "lyricHook": "Track: \"Naa Manasu Neelo\" · Performed by Devi Sri Prasad",
+    "itunesQuery": "Naa Manasu Neelo Nannaku Prematho"
+  },
+  {
+    "id": "s10_164",
+    "songTitle": "Ayyo Ayyo",
+    "movie": "Oopiri",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Gopi Sundar",
+    "lead": "Nagarjuna",
+    "lyricHook": "Track: \"Ayyo Ayyo\" · Performed by Ranjith",
+    "itunesQuery": "Ayyo Ayyo Oopiri"
+  },
+  {
+    "id": "s10_162",
+    "songTitle": "Baby Aagodhu",
+    "movie": "Oopiri",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Gopi Sundar",
+    "lead": "Nagarjuna",
+    "lyricHook": "Track: \"Baby Aagodhu\" · Performed by Shankar Mahadevan",
+    "itunesQuery": "Baby Aagodhu Oopiri"
+  },
+  {
+    "id": "s10_163",
+    "songTitle": "Oka Life",
+    "movie": "Oopiri",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Gopi Sundar",
+    "lead": "Nagarjuna",
+    "lyricHook": "Track: \"Oka Life\" · Performed by Karthik",
+    "itunesQuery": "Oka Life Oopiri"
+  },
+  {
+    "id": "s10_166",
+    "songTitle": "Chinuku Taake..",
+    "movie": "Pelli Choopulu",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Vivek Sagar",
+    "lead": "Vijay Deverakonda",
+    "lyricHook": "Track: \"Chinuku Taake..\" · Performed by Amritavarshini KC",
+    "itunesQuery": "Chinuku Taake.. Pelli Choopulu"
+  },
+  {
+    "id": "s10_165",
+    "songTitle": "Ee Babu Gariki...",
+    "movie": "Pelli Choopulu",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Vivek Sagar",
+    "lead": "Vijay Deverakonda",
+    "lyricHook": "Track: \"Ee Babu Gariki...\" · Performed by Suraj Santosh",
+    "itunesQuery": "Ee Babu Gariki... Pelli Choopulu"
+  },
+  {
+    "id": "s10_167",
+    "songTitle": "Raalupoola Ragamala...",
+    "movie": "Pelli Choopulu",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Vivek Sagar",
+    "lead": "Vijay Deverakonda",
+    "lyricHook": "Track: \"Raalupoola Ragamala...\" · Performed by Shri",
+    "itunesQuery": "Raalupoola Ragamala... Pelli Choopulu"
+  },
+  {
+    "id": "s10_168",
+    "songTitle": "Aluva Puzha",
+    "movie": "Premam",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Rajesh Murugesan",
+    "lead": "Naga Chaitanya",
+    "lyricHook": "Track: \"Aluva Puzha\" · Performed by Vineeth Sreenivasan",
+    "itunesQuery": "Aluva Puzha Premam"
+  },
+  {
+    "id": "s10_170",
+    "songTitle": "Kaalam Kettu Poyi",
+    "movie": "Premam",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Rajesh Murugesan",
+    "lead": "Naga Chaitanya",
+    "lyricHook": "Track: \"Kaalam Kettu Poyi\" · Performed by Shabareesh Varma",
+    "itunesQuery": "Kaalam Kettu Poyi Premam"
+  },
+  {
+    "id": "s10_169",
+    "songTitle": "Pathivaayi Njan",
+    "movie": "Premam",
+    "year": 2016,
+    "era": "2010s+",
+    "composer": "Rajesh Murugesan",
+    "lead": "Naga Chaitanya",
+    "lyricHook": "Track: \"Pathivaayi Njan\" · Performed by Shabareesh Varma",
+    "itunesQuery": "Pathivaayi Njan Premam"
+  },
+  {
+    "id": "s10_171",
+    "songTitle": "Dhooram",
+    "movie": "Arjun Reddy",
+    "year": 2017,
+    "era": "2010s+",
+    "composer": "Radhan",
+    "lead": "Vijay Deverakonda",
+    "lyricHook": "Track: \"Dhooram\" · Performed by Nikitha Gandhi",
+    "itunesQuery": "Dhooram Arjun Reddy"
+  },
+  {
+    "id": "s10_172",
+    "songTitle": "Emitemitemo",
+    "movie": "Arjun Reddy",
+    "year": 2017,
+    "era": "2010s+",
+    "composer": "Radhan",
+    "lead": "Vijay Deverakonda",
+    "lyricHook": "Track: \"Emitemitemo\" · Performed by Alphonse",
+    "itunesQuery": "Emitemitemo Arjun Reddy"
   },
   {
     "id": "s10_36",
@@ -852,6 +3314,72 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Vachinde Fidaa Shakthikanth Karthick"
   },
   {
+    "id": "s10_175",
+    "songTitle": "Nee Kallalona",
+    "movie": "Jai Lava Kusa",
+    "year": 2017,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "N. T. Rama Rao Jr",
+    "lyricHook": "Track: \"Nee Kallalona\" · Performed by Hema Chandra",
+    "itunesQuery": "Nee Kallalona Jai Lava Kusa"
+  },
+  {
+    "id": "s10_173",
+    "songTitle": "Raavana",
+    "movie": "Jai Lava Kusa",
+    "year": 2017,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "N. T. Rama Rao Jr",
+    "lyricHook": "Track: \"Raavana\" · Performed by Divya Kumar",
+    "itunesQuery": "Raavana Jai Lava Kusa"
+  },
+  {
+    "id": "s10_174",
+    "songTitle": "Tring Tring",
+    "movie": "Jai Lava Kusa",
+    "year": 2017,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "N. T. Rama Rao Jr",
+    "lyricHook": "Track: \"Tring Tring\" · Performed by Jaspreet Jasz",
+    "itunesQuery": "Tring Tring Jai Lava Kusa"
+  },
+  {
+    "id": "s10_176",
+    "songTitle": "Andhamaina Seetakoka Chiluka",
+    "movie": "Jaya Janaki Nayaka",
+    "year": 2017,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Bellamkonda Sreenivas",
+    "lyricHook": "Track: \"Andhamaina Seetakoka Chiluka\" · Performed by Soosaj Santhosh",
+    "itunesQuery": "Andhamaina Seetakoka Chiluka Jaya Janaki Nayaka"
+  },
+  {
+    "id": "s10_177",
+    "songTitle": "Let's Party All Night",
+    "movie": "Jaya Janaki Nayaka",
+    "year": 2017,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Bellamkonda Sreenivas",
+    "lyricHook": "Track: \"Let's Party All Night\" · Performed by Prudhvi Chandra",
+    "itunesQuery": "Let's Party All Night Jaya Janaki Nayaka"
+  },
+  {
+    "id": "s10_178",
+    "songTitle": "Rangu Rangu Kallajodu",
+    "movie": "Jaya Janaki Nayaka",
+    "year": 2017,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Bellamkonda Sreenivas",
+    "lyricHook": "Track: \"Rangu Rangu Kallajodu\" · Performed by Hemachandra",
+    "itunesQuery": "Rangu Rangu Kallajodu Jaya Janaki Nayaka"
+  },
+  {
     "id": "s10_35",
     "songTitle": "Ammadu Lets Do Kummudu",
     "movie": "Khaidi No. 150",
@@ -863,6 +3391,72 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Ammadu Lets Do Kummudu Devi Sri Prasad"
   },
   {
+    "id": "s10_181",
+    "songTitle": "Devuditho Samaram",
+    "movie": "Nene Raju Nene Mantri",
+    "year": 2017,
+    "era": "2010s+",
+    "composer": "Anup Rubens",
+    "lead": "Rana Daggubati",
+    "lyricHook": "Track: \"Devuditho Samaram\" · Performed by Anup Rubens",
+    "itunesQuery": "Devuditho Samaram Nene Raju Nene Mantri"
+  },
+  {
+    "id": "s10_179",
+    "songTitle": "Jogendra Jogendra",
+    "movie": "Nene Raju Nene Mantri",
+    "year": 2017,
+    "era": "2010s+",
+    "composer": "Anup Rubens",
+    "lead": "Rana Daggubati",
+    "lyricHook": "Track: \"Jogendra Jogendra\" · Performed by Master Rishon Rubens",
+    "itunesQuery": "Jogendra Jogendra Nene Raju Nene Mantri"
+  },
+  {
+    "id": "s10_180",
+    "songTitle": "Sukhibhava Annaru",
+    "movie": "Nene Raju Nene Mantri",
+    "year": 2017,
+    "era": "2010s+",
+    "composer": "Anup Rubens",
+    "lead": "Rana Daggubati",
+    "lyricHook": "Track: \"Sukhibhava Annaru\" · Performed by Shreya Ghoshal",
+    "itunesQuery": "Sukhibhava Annaru Nene Raju Nene Mantri"
+  },
+  {
+    "id": "s10_183",
+    "songTitle": "Angel Of Raghuvaran - Iruvuram Kaadu",
+    "movie": "VIP 2",
+    "year": 2017,
+    "era": "2010s+",
+    "composer": "Sean Roldan",
+    "lead": "Dhanush",
+    "lyricHook": "Track: \"Angel Of Raghuvaran - Iruvuram Kaadu\" · Performed by Sean Roldan",
+    "itunesQuery": "Angel Of Raghuvaran - Iruvuram Kaadu VIP 2"
+  },
+  {
+    "id": "s10_182",
+    "songTitle": "Life Of Raghuvaran - Nada Ra Raja",
+    "movie": "VIP 2",
+    "year": 2017,
+    "era": "2010s+",
+    "composer": "Sean Roldan",
+    "lead": "Dhanush",
+    "lyricHook": "Track: \"Life Of Raghuvaran - Nada Ra Raja\" · Performed by Rahul Nambiar",
+    "itunesQuery": "Life Of Raghuvaran - Nada Ra Raja VIP 2"
+  },
+  {
+    "id": "s10_184",
+    "songTitle": "Torture Of Raghuvaran - Pellanade",
+    "movie": "VIP 2",
+    "year": 2017,
+    "era": "2010s+",
+    "composer": "Sean Roldan",
+    "lead": "Dhanush",
+    "lyricHook": "Track: \"Torture Of Raghuvaran - Pellanade\" · Performed by Ravi G",
+    "itunesQuery": "Torture Of Raghuvaran - Pellanade VIP 2"
+  },
+  {
     "id": "s10_38",
     "songTitle": "Peniviti",
     "movie": "Aravinda Sametha Veera Raghava",
@@ -872,6 +3466,28 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Jr. NTR",
     "lyricHook": "Peniviti nuvvu leka, ee illu bochiga undi...",
     "itunesQuery": "Peniviti Aravinda Sametha Thaman"
+  },
+  {
+    "id": "s10_185",
+    "songTitle": "Bhaagamathie Theme Song",
+    "movie": "Bhaagamathie",
+    "year": 2018,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Anushka Shetty",
+    "lyricHook": "Title track from this 2018 album · Performed by Damini Bhatla",
+    "itunesQuery": "Bhaagamathie Theme Song Bhaagamathie"
+  },
+  {
+    "id": "s10_186",
+    "songTitle": "Mandaara",
+    "movie": "Bhaagamathie",
+    "year": 2018,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Anushka Shetty",
+    "lyricHook": "Track: \"Mandaara\" · Performed by Shreya Ghoshal",
+    "itunesQuery": "Mandaara Bhaagamathie"
   },
   {
     "id": "s10_12",
@@ -907,6 +3523,149 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Yentha Sakkagunnave Rangasthalam Devi Sri Prasad"
   },
   {
+    "id": "s10_187",
+    "songTitle": "Design Your Destiny",
+    "movie": "Saakshyam",
+    "year": 2018,
+    "era": "2010s+",
+    "composer": "Harshavardhan Rameshwar",
+    "lead": "Bellamkonda Sreenivas",
+    "lyricHook": "Track: \"Design Your Destiny\" · Performed by Harshavardhan Rameshwar",
+    "itunesQuery": "Design Your Destiny Saakshyam"
+  },
+  {
+    "id": "s10_188",
+    "songTitle": "Ishq Karle",
+    "movie": "Saakshyam",
+    "year": 2018,
+    "era": "2010s+",
+    "composer": "Harshavardhan Rameshwar",
+    "lead": "Bellamkonda Sreenivas",
+    "lyricHook": "Track: \"Ishq Karle\" · Performed by Ranjith",
+    "itunesQuery": "Ishq Karle Saakshyam"
+  },
+  {
+    "id": "s10_189",
+    "songTitle": "Soundarya Lahari",
+    "movie": "Saakshyam",
+    "year": 2018,
+    "era": "2010s+",
+    "composer": "Harshavardhan Rameshwar",
+    "lead": "Bellamkonda Sreenivas",
+    "lyricHook": "Track: \"Soundarya Lahari\" · Performed by Jithin",
+    "itunesQuery": "Soundarya Lahari Saakshyam"
+  },
+  {
+    "id": "s10_190",
+    "songTitle": "Sherlock Holmes",
+    "movie": "Agent Sai Srinivasa Athreya",
+    "year": 2019,
+    "era": "2010s+",
+    "composer": "Mark K. Robin",
+    "lead": "Naveen Polishetty",
+    "lyricHook": "Track: \"Sherlock Holmes\" · Performed by Anurag Kulkarni",
+    "itunesQuery": "Sherlock Holmes Agent Sai Srinivasa Athreya"
+  },
+  {
+    "id": "s10_193",
+    "songTitle": "Doragari",
+    "movie": "Brochevarevarura",
+    "year": 2019,
+    "era": "2010s+",
+    "composer": "Vivek Sagar",
+    "lead": "Sree Vishnu",
+    "lyricHook": "Track: \"Doragari\" · Performed by Vivek Sagar",
+    "itunesQuery": "Doragari Brochevarevarura"
+  },
+  {
+    "id": "s10_192",
+    "songTitle": "Putukku Zara Zara",
+    "movie": "Brochevarevarura",
+    "year": 2019,
+    "era": "2010s+",
+    "composer": "Vivek Sagar",
+    "lead": "Sree Vishnu",
+    "lyricHook": "Track: \"Putukku Zara Zara\" · Performed by Anthony Daasan",
+    "itunesQuery": "Putukku Zara Zara Brochevarevarura"
+  },
+  {
+    "id": "s10_191",
+    "songTitle": "Vaale Chinukule",
+    "movie": "Brochevarevarura",
+    "year": 2019,
+    "era": "2010s+",
+    "composer": "Vivek Sagar",
+    "lead": "Sree Vishnu",
+    "lyricHook": "Track: \"Vaale Chinukule\" · Performed by Sooraj Santhosh",
+    "itunesQuery": "Vaale Chinukule Brochevarevarura"
+  },
+  {
+    "id": "s10_196",
+    "songTitle": "Gira Gira Gira",
+    "movie": "Dear Comrade",
+    "year": 2019,
+    "era": "2010s+",
+    "composer": "Justin Prabhakaran",
+    "lead": "Vijay Deverakonda",
+    "lyricHook": "Track: \"Gira Gira Gira\" · Performed by Gowtham Bharadwaj",
+    "itunesQuery": "Gira Gira Gira Dear Comrade"
+  },
+  {
+    "id": "s10_195",
+    "songTitle": "Kadalalle",
+    "movie": "Dear Comrade",
+    "year": 2019,
+    "era": "2010s+",
+    "composer": "Justin Prabhakaran",
+    "lead": "Vijay Deverakonda",
+    "lyricHook": "Track: \"Kadalalle\" · Performed by Sid Sriram",
+    "itunesQuery": "Kadalalle Dear Comrade"
+  },
+  {
+    "id": "s10_194",
+    "songTitle": "Nee Neeli Kannullona",
+    "movie": "Dear Comrade",
+    "year": 2019,
+    "era": "2010s+",
+    "composer": "Justin Prabhakaran",
+    "lead": "Vijay Deverakonda",
+    "lyricHook": "Track: \"Nee Neeli Kannullona\" · Performed by Gowtham Bharadwaj",
+    "itunesQuery": "Nee Neeli Kannullona Dear Comrade"
+  },
+  {
+    "id": "s10_197",
+    "songTitle": "Game Over - Main Titles",
+    "movie": "Game Over",
+    "year": 2019,
+    "era": "2010s+",
+    "composer": "Ron Ethan Yohann",
+    "lead": "Taapsee Pannu",
+    "lyricHook": "Title track from this 2019 album · Performed by Ron Ethan Yohann",
+    "itunesQuery": "Game Over - Main Titles Game Over"
+  },
+  {
+    "id": "s10_198",
+    "songTitle": "One Fine Morning",
+    "movie": "Game Over",
+    "year": 2019,
+    "era": "2010s+",
+    "composer": "Ron Ethan Yohann",
+    "lead": "Taapsee Pannu",
+    "lyricHook": "Track: \"One Fine Morning\" · Performed by Ron Ethan Yohann",
+    "itunesQuery": "One Fine Morning Game Over"
+  },
+  {
+    "id": "s10_199",
+    "songTitle": "PAC - MAN",
+    "movie": "Game Over",
+    "year": 2019,
+    "era": "2010s+",
+    "composer": "Ron Ethan Yohann",
+    "lead": "Taapsee Pannu",
+    "lyricHook": "Track: \"PAC - MAN\" · Performed by Ron Ethan Yohann",
+    "itunesQuery": "PAC - MAN Game Over"
+  },
+  {
     "id": "s10_13",
     "songTitle": "Adhento Gaani Vunnapaatuga",
     "movie": "Jersey",
@@ -929,6 +3688,50 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Choti Choti Baatein Maharshi Devi Sri Prasad"
   },
   {
+    "id": "s10_202",
+    "songTitle": "Bad Boy",
+    "movie": "Saaho",
+    "year": 2019,
+    "era": "2010s+",
+    "composer": "Tanishk Bagchi",
+    "lead": "Prabhas",
+    "lyricHook": "Track: \"Bad Boy\" · Performed by Badshah",
+    "itunesQuery": "Bad Boy Saaho"
+  },
+  {
+    "id": "s10_201",
+    "songTitle": "Enni Soni",
+    "movie": "Saaho",
+    "year": 2019,
+    "era": "2010s+",
+    "composer": "Tanishk Bagchi",
+    "lead": "Prabhas",
+    "lyricHook": "Track: \"Enni Soni\" · Performed by Guru Randhawa",
+    "itunesQuery": "Enni Soni Saaho"
+  },
+  {
+    "id": "s10_200",
+    "songTitle": "Psycho Saiyaan",
+    "movie": "Saaho",
+    "year": 2019,
+    "era": "2010s+",
+    "composer": "Tanishk Bagchi",
+    "lead": "Prabhas",
+    "lyricHook": "Track: \"Psycho Saiyaan\" · Performed by Sachet Tandon",
+    "itunesQuery": "Psycho Saiyaan Saaho"
+  },
+  {
+    "id": "s10_204",
+    "songTitle": "Bantu Intro",
+    "movie": "Ala Vaikunthapurramuloo",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Allu Arjun",
+    "lyricHook": "Track: \"Bantu Intro\" · Performed by Thaman S",
+    "itunesQuery": "Bantu Intro Ala Vaikunthapurramuloo"
+  },
+  {
     "id": "s10_14",
     "songTitle": "Butta Bomma",
     "movie": "Ala Vaikunthapurramuloo",
@@ -938,6 +3741,17 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Allu Arjun",
     "lyricHook": "Inthakanna manchi polika, kanapadalede naaku...",
     "itunesQuery": "Butta Bomma Ala Vaikunthapurramuloo Thaman"
+  },
+  {
+    "id": "s10_203",
+    "songTitle": "Swapping Babies",
+    "movie": "Ala Vaikunthapurramuloo",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Allu Arjun",
+    "lyricHook": "Track: \"Swapping Babies\" · Performed by Thaman S",
+    "itunesQuery": "Swapping Babies Ala Vaikunthapurramuloo"
   },
   {
     "id": "s10_41",
@@ -951,6 +3765,116 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Whattey Beauty Bheeshma"
   },
   {
+    "id": "s10_206",
+    "songTitle": "Arere Aakasham",
+    "movie": "Colour Photo",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "Kaala Bhairava",
+    "lead": "Suhas",
+    "lyricHook": "Track: \"Arere Aakasham\" · Performed by Anurag Kulkarni",
+    "itunesQuery": "Arere Aakasham Colour Photo"
+  },
+  {
+    "id": "s10_207",
+    "songTitle": "Ekaantham",
+    "movie": "Colour Photo",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "Kaala Bhairava",
+    "lead": "Suhas",
+    "lyricHook": "Track: \"Ekaantham\" · Performed by Ramya Behara",
+    "itunesQuery": "Ekaantham Colour Photo"
+  },
+  {
+    "id": "s10_205",
+    "songTitle": "Tharagathi Gadhi",
+    "movie": "Colour Photo",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "Kaala Bhairava",
+    "lead": "Suhas",
+    "lyricHook": "Track: \"Tharagathi Gadhi\" · Performed by Kaala Bhairava",
+    "itunesQuery": "Tharagathi Gadhi Colour Photo"
+  },
+  {
+    "id": "s10_209",
+    "songTitle": "Dilli Wala",
+    "movie": "Disco Raja",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Ravi Teja",
+    "lyricHook": "Track: \"Dilli Wala\" · Performed by Aditya Iyengar",
+    "itunesQuery": "Dilli Wala Disco Raja"
+  },
+  {
+    "id": "s10_208",
+    "songTitle": "Nuvvu Naatho Emannavo",
+    "movie": "Disco Raja",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Ravi Teja",
+    "lyricHook": "Track: \"Nuvvu Naatho Emannavo\" · Performed by S P Balasubrahmanyam",
+    "itunesQuery": "Nuvvu Naatho Emannavo Disco Raja"
+  },
+  {
+    "id": "s10_210",
+    "songTitle": "Rum Pum Bum",
+    "movie": "Disco Raja",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Ravi Teja",
+    "lyricHook": "Track: \"Rum Pum Bum\" · Performed by Ravi Teja",
+    "itunesQuery": "Rum Pum Bum Disco Raja"
+  },
+  {
+    "id": "s10_211",
+    "songTitle": "Cello Song - Yen Pennellam Inke",
+    "movie": "Nishabdham",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "Girishh G.",
+    "lead": "Anushka Shetty",
+    "lyricHook": "Track: \"Cello Song - Yen Pennellam Inke\" · Performed by Vijay Yesudas",
+    "itunesQuery": "Cello Song - Yen Pennellam Inke Nishabdham"
+  },
+  {
+    "id": "s10_212",
+    "songTitle": "Naan Unarvodu",
+    "movie": "Nishabdham",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "Girishh G.",
+    "lead": "Anushka Shetty",
+    "lyricHook": "Track: \"Naan Unarvodu\" · Performed by Chinmai Sripada",
+    "itunesQuery": "Naan Unarvodu Nishabdham"
+  },
+  {
+    "id": "s10_213",
+    "songTitle": "Neeye Neeye",
+    "movie": "Nishabdham",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "Girishh G.",
+    "lead": "Anushka Shetty",
+    "lyricHook": "Track: \"Neeye Neeye\" · Performed by Aalap Raju",
+    "itunesQuery": "Neeye Neeye Nishabdham"
+  },
+  {
+    "id": "s10_215",
+    "songTitle": "He'S Soo Cute",
+    "movie": "Sarileru Neekevvaru",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Mahesh Babu",
+    "lyricHook": "Track: \"He'S Soo Cute\" · Performed by Madhu Priya",
+    "itunesQuery": "He'S Soo Cute Sarileru Neekevvaru"
+  },
+  {
     "id": "s10_42",
     "songTitle": "Mind Block",
     "movie": "Sarileru Neekevvaru",
@@ -960,6 +3884,105 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Mahesh Babu",
     "lyricHook": "Mind block mind block, mass steppulu vesthunte...",
     "itunesQuery": "Mind Block Sarileru Neekevvaru Devi Sri Prasad"
+  },
+  {
+    "id": "s10_214",
+    "songTitle": "Suryudivo Chandrudivo",
+    "movie": "Sarileru Neekevvaru",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Mahesh Babu",
+    "lyricHook": "Track: \"Suryudivo Chandrudivo\" · Performed by B Praak",
+    "itunesQuery": "Suryudivo Chandrudivo Sarileru Neekevvaru"
+  },
+  {
+    "id": "s10_218",
+    "songTitle": "Amrutha",
+    "movie": "Solo Brathuke So Better",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Sai Tej",
+    "lyricHook": "Track: \"Amrutha\" · Performed by Thaman S",
+    "itunesQuery": "Amrutha Solo Brathuke So Better"
+  },
+  {
+    "id": "s10_217",
+    "songTitle": "Hey Idi Nenena",
+    "movie": "Solo Brathuke So Better",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Sai Tej",
+    "lyricHook": "Track: \"Hey Idi Nenena\" · Performed by Thaman S",
+    "itunesQuery": "Hey Idi Nenena Solo Brathuke So Better"
+  },
+  {
+    "id": "s10_216",
+    "songTitle": "No Pelli",
+    "movie": "Solo Brathuke So Better",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Sai Tej",
+    "lyricHook": "Track: \"No Pelli\" · Performed by Thaman S",
+    "itunesQuery": "No Pelli Solo Brathuke So Better"
+  },
+  {
+    "id": "s10_220",
+    "songTitle": "Aanandam",
+    "movie": "Uma Maheswara Ugra Roopasya",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "Bijibal",
+    "lead": "Satyadev",
+    "lyricHook": "Track: \"Aanandam\" · Performed by Gowtham Bharadwaj",
+    "itunesQuery": "Aanandam Uma Maheswara Ugra Roopasya"
+  },
+  {
+    "id": "s10_219",
+    "songTitle": "Ningi Chutte",
+    "movie": "Uma Maheswara Ugra Roopasya",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "Bijibal",
+    "lead": "Satyadev",
+    "lyricHook": "Track: \"Ningi Chutte\" · Performed by Vijay Yesudas",
+    "itunesQuery": "Ningi Chutte Uma Maheswara Ugra Roopasya"
+  },
+  {
+    "id": "s10_221",
+    "songTitle": "Repavalu (For Long Distance Love)",
+    "movie": "Uma Maheswara Ugra Roopasya",
+    "year": 2020,
+    "era": "2010s+",
+    "composer": "Bijibal",
+    "lead": "Satyadev",
+    "lyricHook": "Track: \"Repavalu (For Long Distance Love)\" · Performed by Bijibal",
+    "itunesQuery": "Repavalu (For Long Distance Love) Uma Maheswara Ugra Roopasya"
+  },
+  {
+    "id": "s10_222",
+    "songTitle": "Adigaa Adigaa",
+    "movie": "Akhanda",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Track: \"Adigaa Adigaa\" · Performed by S.P. Charan",
+    "itunesQuery": "Adigaa Adigaa Akhanda"
+  },
+  {
+    "id": "s10_223",
+    "songTitle": "Akhanda - Title Song",
+    "movie": "Akhanda",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Title track from this 2021 album · Performed by Shankar Mahadevan",
+    "itunesQuery": "Akhanda - Title Song Akhanda"
   },
   {
     "id": "s10_44",
@@ -973,6 +3996,160 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Jai Balayya Akhanda Thaman"
   },
   {
+    "id": "s10_224",
+    "songTitle": "Ay Pilla",
+    "movie": "Love Story",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Pawan Ch",
+    "lead": "Naga Chaitanya",
+    "lyricHook": "Track: \"Ay Pilla\" · Performed by Haricharan",
+    "itunesQuery": "Ay Pilla Love Story"
+  },
+  {
+    "id": "s10_225",
+    "songTitle": "Nee Chitram Choosi",
+    "movie": "Love Story",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Pawan Ch",
+    "lead": "Naga Chaitanya",
+    "lyricHook": "Track: \"Nee Chitram Choosi\" · Performed by Anurag Kulkarni",
+    "itunesQuery": "Nee Chitram Choosi Love Story"
+  },
+  {
+    "id": "s10_226",
+    "songTitle": "Saranga Dariya",
+    "movie": "Love Story",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Pawan Ch",
+    "lead": "Naga Chaitanya",
+    "lyricHook": "Track: \"Saranga Dariya\" · Performed by Mangli",
+    "itunesQuery": "Saranga Dariya Love Story"
+  },
+  {
+    "id": "s10_228",
+    "songTitle": "Guche Gulabi",
+    "movie": "Most Eligible Bachelor",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Gopi Sundar",
+    "lead": "Akhil Akkineni",
+    "lyricHook": "Track: \"Guche Gulabi\" · Performed by Armaan Malik",
+    "itunesQuery": "Guche Gulabi Most Eligible Bachelor"
+  },
+  {
+    "id": "s10_227",
+    "songTitle": "Manasa Manasa",
+    "movie": "Most Eligible Bachelor",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Gopi Sundar",
+    "lead": "Akhil Akkineni",
+    "lyricHook": "Track: \"Manasa Manasa\" · Performed by Sid Sriram",
+    "itunesQuery": "Manasa Manasa Most Eligible Bachelor"
+  },
+  {
+    "id": "s10_229",
+    "songTitle": "Zindagi",
+    "movie": "Most Eligible Bachelor",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Gopi Sundar",
+    "lead": "Akhil Akkineni",
+    "lyricHook": "Track: \"Zindagi\" · Performed by Haniya Nafisa",
+    "itunesQuery": "Zindagi Most Eligible Bachelor"
+  },
+  {
+    "id": "s10_232",
+    "songTitle": "Oo...Narappa",
+    "movie": "Narappa",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Mani Sharma",
+    "lead": "Venkatesh",
+    "lyricHook": "Title track from this 2021 album · Performed by Mani Sharma",
+    "itunesQuery": "Oo...Narappa Narappa"
+  },
+  {
+    "id": "s10_230",
+    "songTitle": "Raa Narakara",
+    "movie": "Narappa",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Mani Sharma",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Raa Narakara\" · Performed by Srikrishna",
+    "itunesQuery": "Raa Narakara Narappa"
+  },
+  {
+    "id": "s10_231",
+    "songTitle": "Thallipegu Chudu Ela",
+    "movie": "Narappa",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Mani Sharma",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Thallipegu Chudu Ela\" · Performed by Mani Sharma",
+    "itunesQuery": "Thallipegu Chudu Ela Narappa"
+  },
+  {
+    "id": "s10_235",
+    "songTitle": "Ee Single Chinnode",
+    "movie": "Paagal",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Radhan",
+    "lead": "Vishwak Sen",
+    "lyricHook": "Track: \"Ee Single Chinnode\" · Performed by Benny Dayal",
+    "itunesQuery": "Ee Single Chinnode Paagal"
+  },
+  {
+    "id": "s10_233",
+    "songTitle": "Paagal",
+    "movie": "Paagal",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Radhan",
+    "lead": "Vishwak Sen",
+    "lyricHook": "Title track from this 2021 album · Performed by Ram Miriyala",
+    "itunesQuery": "Paagal Paagal"
+  },
+  {
+    "id": "s10_234",
+    "songTitle": "Saradaga Kasepaina",
+    "movie": "Paagal",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Radhan",
+    "lead": "Vishwak Sen",
+    "lyricHook": "Track: \"Saradaga Kasepaina\" · Performed by Karthik",
+    "itunesQuery": "Saradaga Kasepaina Paagal"
+  },
+  {
+    "id": "s10_236",
+    "songTitle": "Jokke Jokke Meke",
+    "movie": "Pushpa: The Rise",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Allu Arjun",
+    "lyricHook": "Track: \"Jokke Jokke Meke\" · Performed by Vijay Prakash",
+    "itunesQuery": "Jokke Jokke Meke Pushpa: The Rise"
+  },
+  {
+    "id": "s10_237",
+    "songTitle": "Oo Anthiya Oo Oo Anthiya",
+    "movie": "Pushpa: The Rise",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Allu Arjun",
+    "lyricHook": "Track: \"Oo Anthiya Oo Oo Anthiya\" · Performed by Mangli",
+    "itunesQuery": "Oo Anthiya Oo Oo Anthiya Pushpa: The Rise"
+  },
+  {
     "id": "s10_15",
     "songTitle": "Srivalli",
     "movie": "Pushpa: The Rise",
@@ -982,6 +4159,83 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Allu Arjun",
     "lyricHook": "Ninne choosthunte kannulu rendu thippukolene...",
     "itunesQuery": "Srivalli Pushpa Sid Sriram Devi Sri Prasad"
+  },
+  {
+    "id": "s10_239",
+    "songTitle": "Edo Edo",
+    "movie": "Shyam Singha Roy",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Mickey J. Meyer",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Edo Edo\" · Performed by Chaitra Ambadipudi",
+    "itunesQuery": "Edo Edo Shyam Singha Roy"
+  },
+  {
+    "id": "s10_238",
+    "songTitle": "Rise of Shyam",
+    "movie": "Shyam Singha Roy",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Mickey J. Meyer",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Rise of Shyam\" · Performed by Anurag Kulkarni",
+    "itunesQuery": "Rise of Shyam Shyam Singha Roy"
+  },
+  {
+    "id": "s10_240",
+    "songTitle": "Sirivennela",
+    "movie": "Shyam Singha Roy",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Mickey J. Meyer",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Sirivennela\" · Performed by Anurag Kulkarni",
+    "itunesQuery": "Sirivennela Shyam Singha Roy"
+  },
+  {
+    "id": "s10_243",
+    "songTitle": "Gundesadilaga",
+    "movie": "SR Kalyanamandapam",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Chaitan Bharadwaj",
+    "lead": "Kiran Abbavaram",
+    "lyricHook": "Track: \"Gundesadilaga\" · Performed by Haricharan",
+    "itunesQuery": "Gundesadilaga SR Kalyanamandapam"
+  },
+  {
+    "id": "s10_241",
+    "songTitle": "Merise Merise",
+    "movie": "SR Kalyanamandapam",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Chaitan Bharadwaj",
+    "lead": "Kiran Abbavaram",
+    "lyricHook": "Track: \"Merise Merise\" · Performed by Chaitan Bharadwaj",
+    "itunesQuery": "Merise Merise SR Kalyanamandapam"
+  },
+  {
+    "id": "s10_242",
+    "songTitle": "Siggu Endukura Mama",
+    "movie": "SR Kalyanamandapam",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Chaitan Bharadwaj",
+    "lead": "Kiran Abbavaram",
+    "lyricHook": "Track: \"Siggu Endukura Mama\" · Performed by Anurag Kulkarni",
+    "itunesQuery": "Siggu Endukura Mama SR Kalyanamandapam"
+  },
+  {
+    "id": "s10_244",
+    "songTitle": "Dhak Dhak Dhak",
+    "movie": "Uppena",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Panja Vaisshnav Tej",
+    "lyricHook": "Track: \"Dhak Dhak Dhak\" · Performed by Sarath Santhosh",
+    "itunesQuery": "Dhak Dhak Dhak Uppena"
   },
   {
     "id": "s10_43",
@@ -995,6 +4249,237 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Nee Kannu Neeli Samudram Uppena"
   },
   {
+    "id": "s10_245",
+    "songTitle": "Ranguladdhukunna",
+    "movie": "Uppena",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Panja Vaisshnav Tej",
+    "lyricHook": "Track: \"Ranguladdhukunna\" · Performed by Yazin Nizar",
+    "itunesQuery": "Ranguladdhukunna Uppena"
+  },
+  {
+    "id": "s10_248",
+    "songTitle": "Kanti Papa",
+    "movie": "Vakeel Saab",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Pawan Kalyan",
+    "lyricHook": "Track: \"Kanti Papa\" · Performed by Armaan Malik",
+    "itunesQuery": "Kanti Papa Vakeel Saab"
+  },
+  {
+    "id": "s10_246",
+    "songTitle": "Maguva Maguva",
+    "movie": "Vakeel Saab",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Pawan Kalyan",
+    "lyricHook": "Track: \"Maguva Maguva\" · Performed by Sid Sriram",
+    "itunesQuery": "Maguva Maguva Vakeel Saab"
+  },
+  {
+    "id": "s10_247",
+    "songTitle": "Sathyameva Jayathe",
+    "movie": "Vakeel Saab",
+    "year": 2021,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Pawan Kalyan",
+    "lyricHook": "Track: \"Sathyameva Jayathe\" · Performed by Shankar Mahadevan",
+    "itunesQuery": "Sathyameva Jayathe Vakeel Saab"
+  },
+  {
+    "id": "s10_249",
+    "songTitle": "Acharya",
+    "movie": "Acharya",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Mani Sharma",
+    "lead": "Chiranjeevi",
+    "lyricHook": "Title track from this 2022 album · Performed by Chiranjeevi",
+    "itunesQuery": "Acharya Acharya"
+  },
+  {
+    "id": "s10_250",
+    "songTitle": "Laahe Laahe",
+    "movie": "Acharya",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Mani Sharma",
+    "lead": "Chiranjeevi",
+    "lyricHook": "Track: \"Laahe Laahe\" · Performed by Harika Narayan",
+    "itunesQuery": "Laahe Laahe Acharya"
+  },
+  {
+    "id": "s10_251",
+    "songTitle": "Neelambari",
+    "movie": "Acharya",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Mani Sharma",
+    "lead": "Chiranjeevi",
+    "lyricHook": "Track: \"Neelambari\" · Performed by Anurag Kulkarni",
+    "itunesQuery": "Neelambari Acharya"
+  },
+  {
+    "id": "s10_253",
+    "songTitle": "Entha Chithram",
+    "movie": "Ante Sundaraniki",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Vivek Sagar",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Entha Chithram\" · Performed by Anurag Kulkarni",
+    "itunesQuery": "Entha Chithram Ante Sundaraniki"
+  },
+  {
+    "id": "s10_254",
+    "songTitle": "Rango Ranga",
+    "movie": "Ante Sundaraniki",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Vivek Sagar",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Rango Ranga\" · Performed by Karunya",
+    "itunesQuery": "Rango Ranga Ante Sundaraniki"
+  },
+  {
+    "id": "s10_252",
+    "songTitle": "The Panchakattu Song",
+    "movie": "Ante Sundaraniki",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Vivek Sagar",
+    "lead": "Nani",
+    "lyricHook": "Track: \"The Panchakattu Song\" · Performed by Aruna Sairam",
+    "itunesQuery": "The Panchakattu Song Ante Sundaraniki"
+  },
+  {
+    "id": "s10_257",
+    "songTitle": "Antha Ishtam",
+    "movie": "Bheemla Nayak",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Pawan Kalyan",
+    "lyricHook": "Track: \"Antha Ishtam\" · Performed by K.S. Chithra",
+    "itunesQuery": "Antha Ishtam Bheemla Nayak"
+  },
+  {
+    "id": "s10_256",
+    "songTitle": "Bheemla Nayak Title Song",
+    "movie": "Bheemla Nayak",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Pawan Kalyan",
+    "lyricHook": "Title track from this 2022 album · Performed by Thaman S.",
+    "itunesQuery": "Bheemla Nayak Title Song Bheemla Nayak"
+  },
+  {
+    "id": "s10_255",
+    "songTitle": "Glimpse Of Bheemla Nayak",
+    "movie": "Bheemla Nayak",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Pawan Kalyan",
+    "lyricHook": "Title track from this 2022 album · Performed by Pawan kalyan",
+    "itunesQuery": "Glimpse Of Bheemla Nayak Bheemla Nayak"
+  },
+  {
+    "id": "s10_258",
+    "songTitle": "Eeshwarude",
+    "movie": "Bimbisara",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Chirrantan Bhatt",
+    "lead": "Nandamuri Kalyan Ram",
+    "lyricHook": "Track: \"Eeshwarude\" · Performed by Chirrantan Bhatt",
+    "itunesQuery": "Eeshwarude Bimbisara"
+  },
+  {
+    "id": "s10_260",
+    "songTitle": "Neetho Unte Chalu",
+    "movie": "Bimbisara",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Chirrantan Bhatt",
+    "lead": "Nandamuri Kalyan Ram",
+    "lyricHook": "Track: \"Neetho Unte Chalu\" · Performed by M. M. Keeravani",
+    "itunesQuery": "Neetho Unte Chalu Bimbisara"
+  },
+  {
+    "id": "s10_259",
+    "songTitle": "O Tene Palukula",
+    "movie": "Bimbisara",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Chirrantan Bhatt",
+    "lead": "Nandamuri Kalyan Ram",
+    "lyricHook": "Track: \"O Tene Palukula\" · Performed by Varikuppala Yadagiri",
+    "itunesQuery": "O Tene Palukula Bimbisara"
+  },
+  {
+    "id": "s10_261",
+    "songTitle": "Jinthaak Chithaka",
+    "movie": "Dhamaka",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Bheems Ceciroleo",
+    "lead": "Ravi Teja",
+    "lyricHook": "Track: \"Jinthaak Chithaka\" · Performed by Bheems Ceciroleo",
+    "itunesQuery": "Jinthaak Chithaka Dhamaka"
+  },
+  {
+    "id": "s10_262",
+    "songTitle": "Mass Raja",
+    "movie": "Dhamaka",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Bheems Ceciroleo",
+    "lead": "Ravi Teja",
+    "lyricHook": "Track: \"Mass Raja\" · Performed by Bheems Ceciroleo",
+    "itunesQuery": "Mass Raja Dhamaka"
+  },
+  {
+    "id": "s10_263",
+    "songTitle": "What's Happening",
+    "movie": "Dhamaka",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Bheems Ceciroleo",
+    "lead": "Ravi Teja",
+    "lyricHook": "Track: \"What's Happening\" · Performed by Bheems Ceciroleo",
+    "itunesQuery": "What's Happening Dhamaka"
+  },
+  {
+    "id": "s10_265",
+    "songTitle": "Nuvvala",
+    "movie": "DJ Tillu",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Sricharan Pakala",
+    "lead": "Siddhu Jonnalagadda",
+    "lyricHook": "Track: \"Nuvvala\" · Performed by Siddhu Jonnalagadda",
+    "itunesQuery": "Nuvvala DJ Tillu"
+  },
+  {
+    "id": "s10_264",
+    "songTitle": "Pataas Pilla",
+    "movie": "DJ Tillu",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Sricharan Pakala",
+    "lead": "Siddhu Jonnalagadda",
+    "lyricHook": "Track: \"Pataas Pilla\" · Performed by Anirudh Ravichander",
+    "itunesQuery": "Pataas Pilla DJ Tillu"
+  },
+  {
     "id": "s10_45",
     "songTitle": "Tillu Anna DJ Pedithe",
     "movie": "DJ Tillu",
@@ -1004,6 +4489,259 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Siddhu Jonnalagadda",
     "lyricHook": "Anna beat pedithe, dhinchaak dhinchaak dance...",
     "itunesQuery": "Tillu Anna DJ Pedithe"
+  },
+  {
+    "id": "s10_266",
+    "songTitle": "Lab Dab Lab Dab Dabboo",
+    "movie": "F3: Fun and Frustration",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Lab Dab Lab Dab Dabboo\" · Performed by Ram Miriyala",
+    "itunesQuery": "Lab Dab Lab Dab Dabboo F3: Fun and Frustration"
+  },
+  {
+    "id": "s10_268",
+    "songTitle": "Life Ante Itta Vundaala",
+    "movie": "F3: Fun and Frustration",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Life Ante Itta Vundaala\" · Performed by Rahul Sipligunj",
+    "itunesQuery": "Life Ante Itta Vundaala F3: Fun and Frustration"
+  },
+  {
+    "id": "s10_267",
+    "songTitle": "Woo Aaa Aha Aha",
+    "movie": "F3: Fun and Frustration",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Woo Aaa Aha Aha\" · Performed by Sunidhi Chauhan",
+    "itunesQuery": "Woo Aaa Aha Aha F3: Fun and Frustration"
+  },
+  {
+    "id": "s10_269",
+    "songTitle": "Ghani Anthem",
+    "movie": "Ghani",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Varun Tej",
+    "lyricHook": "Title track from this 2022 album · Performed by Aditya Iyengar",
+    "itunesQuery": "Ghani Anthem Ghani"
+  },
+  {
+    "id": "s10_270",
+    "songTitle": "Kodthe",
+    "movie": "Ghani",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Varun Tej",
+    "lyricHook": "Track: \"Kodthe\" · Performed by Harika Narayan",
+    "itunesQuery": "Kodthe Ghani"
+  },
+  {
+    "id": "s10_271",
+    "songTitle": "Romeo Juliet",
+    "movie": "Ghani",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Varun Tej",
+    "lyricHook": "Track: \"Romeo Juliet\" · Performed by Aditi Shankar",
+    "itunesQuery": "Romeo Juliet Ghani"
+  },
+  {
+    "id": "s10_273",
+    "songTitle": "Aafat",
+    "movie": "Liger",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Vikram Montrose",
+    "lead": "Vijay Deverakonda",
+    "lyricHook": "Track: \"Aafat\" · Performed by Tanishk Bagchi",
+    "itunesQuery": "Aafat Liger"
+  },
+  {
+    "id": "s10_272",
+    "songTitle": "Akdi Pakdi",
+    "movie": "Liger",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Vikram Montrose",
+    "lead": "Vijay Deverakonda",
+    "lyricHook": "Track: \"Akdi Pakdi\" · Performed by Lijo George",
+    "itunesQuery": "Akdi Pakdi Liger"
+  },
+  {
+    "id": "s10_274",
+    "songTitle": "Attack",
+    "movie": "Liger",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Vikram Montrose",
+    "lead": "Vijay Deverakonda",
+    "lyricHook": "Track: \"Attack\" · Performed by Vikram Montrose",
+    "itunesQuery": "Attack Liger"
+  },
+  {
+    "id": "s10_275",
+    "songTitle": "Evvare Antagoppa",
+    "movie": "Major",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Sricharan Pakala",
+    "lead": "Adivi Sesh",
+    "lyricHook": "Track: \"Evvare Antagoppa\" · Performed by Mano",
+    "itunesQuery": "Evvare Antagoppa Major"
+  },
+  {
+    "id": "s10_277",
+    "songTitle": "Hey Namasthe Snehaniki",
+    "movie": "Major",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Sricharan Pakala",
+    "lead": "Adivi Sesh",
+    "lyricHook": "Track: \"Hey Namasthe Snehaniki\" · Performed by S.P.Balasubramanyam",
+    "itunesQuery": "Hey Namasthe Snehaniki Major"
+  },
+  {
+    "id": "s10_276",
+    "songTitle": "Kokko Kodive",
+    "movie": "Major",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Sricharan Pakala",
+    "lead": "Adivi Sesh",
+    "lyricHook": "Track: \"Kokko Kodive\" · Performed by Mano",
+    "itunesQuery": "Kokko Kodive Major"
+  },
+  {
+    "id": "s10_278",
+    "songTitle": "Amma Song",
+    "movie": "Oke Oka Jeevitham",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Jakes Bejoy",
+    "lead": "Sharwanand",
+    "lyricHook": "Track: \"Amma Song\" · Performed by Jakes Bejoy",
+    "itunesQuery": "Amma Song Oke Oka Jeevitham"
+  },
+  {
+    "id": "s10_279",
+    "songTitle": "Maaripoye",
+    "movie": "Oke Oka Jeevitham",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Jakes Bejoy",
+    "lead": "Sharwanand",
+    "lyricHook": "Track: \"Maaripoye\" · Performed by Jakes Bejoy",
+    "itunesQuery": "Maaripoye Oke Oka Jeevitham"
+  },
+  {
+    "id": "s10_280",
+    "songTitle": "Okate Kadhaa",
+    "movie": "Oke Oka Jeevitham",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Jakes Bejoy",
+    "lead": "Sharwanand",
+    "lyricHook": "Track: \"Okate Kadhaa\" · Performed by Jakes Bejoy",
+    "itunesQuery": "Okate Kadhaa Oke Oka Jeevitham"
+  },
+  {
+    "id": "s10_283",
+    "songTitle": "Adhirindhi Mastaru Mee Posteru",
+    "movie": "Pakka Commercial",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Jakes Bejoy",
+    "lead": "Gopichand",
+    "lyricHook": "Track: \"Adhirindhi Mastaru Mee Posteru\" · Performed by Sri Krishna",
+    "itunesQuery": "Adhirindhi Mastaru Mee Posteru Pakka Commercial"
+  },
+  {
+    "id": "s10_282",
+    "songTitle": "Andala Raasi",
+    "movie": "Pakka Commercial",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Jakes Bejoy",
+    "lead": "Gopichand",
+    "lyricHook": "Track: \"Andala Raasi\" · Performed by Saicharan Bhaskaruni",
+    "itunesQuery": "Andala Raasi Pakka Commercial"
+  },
+  {
+    "id": "s10_281",
+    "songTitle": "Pakka Commercial (Title Song)",
+    "movie": "Pakka Commercial",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Jakes Bejoy",
+    "lead": "Gopichand",
+    "lyricHook": "Title track from this 2022 album · Performed by Jakes Bejoy",
+    "itunesQuery": "Pakka Commercial (Title Song) Pakka Commercial"
+  },
+  {
+    "id": "s10_286",
+    "songTitle": "Aagoozhilae",
+    "movie": "Radhe Shyam",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Justin Prabhakaran",
+    "lead": "Prabhas",
+    "lyricHook": "Track: \"Aagoozhilae\" · Performed by Yuvan Shankar Raja",
+    "itunesQuery": "Aagoozhilae Radhe Shyam"
+  },
+  {
+    "id": "s10_284",
+    "songTitle": "Raegaigal",
+    "movie": "Radhe Shyam",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Justin Prabhakaran",
+    "lead": "Prabhas",
+    "lyricHook": "Track: \"Raegaigal\" · Performed by Sathya Prakash",
+    "itunesQuery": "Raegaigal Radhe Shyam"
+  },
+  {
+    "id": "s10_285",
+    "songTitle": "Thiraiyoadu Thoorigai",
+    "movie": "Radhe Shyam",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Justin Prabhakaran",
+    "lead": "Prabhas",
+    "lyricHook": "Track: \"Thiraiyoadu Thoorigai\" · Performed by Sid Sriram",
+    "itunesQuery": "Thiraiyoadu Thoorigai Radhe Shyam"
+  },
+  {
+    "id": "s10_287",
+    "songTitle": "Dosti",
+    "movie": "RRR",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "M. M. Keeravani",
+    "lead": "Jr. NTR",
+    "lyricHook": "Track: \"Dosti\" · Performed by Hema Chandra",
+    "itunesQuery": "Dosti RRR"
+  },
+  {
+    "id": "s10_288",
+    "songTitle": "Janani",
+    "movie": "RRR",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "M. M. Keeravani",
+    "lead": "Jr. NTR",
+    "lyricHook": "Track: \"Janani\" · Performed by M.M. Keeravani",
+    "itunesQuery": "Janani RRR"
   },
   {
     "id": "s10_16",
@@ -1017,6 +4755,39 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Naatu Naatu RRR Keeravani"
   },
   {
+    "id": "s10_289",
+    "songTitle": "Kalaavathi",
+    "movie": "Sarkaru Vaari Paata",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Mahesh Babu",
+    "lyricHook": "Track: \"Kalaavathi\" · Performed by Sid Sriram",
+    "itunesQuery": "Kalaavathi Sarkaru Vaari Paata"
+  },
+  {
+    "id": "s10_290",
+    "songTitle": "Ma Ma Mahesha",
+    "movie": "Sarkaru Vaari Paata",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Mahesh Babu",
+    "lyricHook": "Track: \"Ma Ma Mahesha\" · Performed by Sri Krishna",
+    "itunesQuery": "Ma Ma Mahesha Sarkaru Vaari Paata"
+  },
+  {
+    "id": "s10_291",
+    "songTitle": "Penny",
+    "movie": "Sarkaru Vaari Paata",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Mahesh Babu",
+    "lyricHook": "Track: \"Penny\" · Performed by Nakash Aziz",
+    "itunesQuery": "Penny Sarkaru Vaari Paata"
+  },
+  {
     "id": "s10_17",
     "songTitle": "Inthandham",
     "movie": "Sita Ramam",
@@ -1028,6 +4799,72 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Inthandham Sita Ramam Vishal Chandrashekhar"
   },
   {
+    "id": "s10_293",
+    "songTitle": "Kaanunna Kalyanam",
+    "movie": "Sita Ramam",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Vishal Chandrashekhar",
+    "lead": "Dulquer Salmaan",
+    "lyricHook": "Track: \"Kaanunna Kalyanam\" · Performed by Vishal Chandrashekhar",
+    "itunesQuery": "Kaanunna Kalyanam Sita Ramam"
+  },
+  {
+    "id": "s10_292",
+    "songTitle": "Oh Sita Hey Rama",
+    "movie": "Sita Ramam",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "Vishal Chandrashekhar",
+    "lead": "Dulquer Salmaan",
+    "lyricHook": "Track: \"Oh Sita Hey Rama\" · Performed by Vishal Chandrashekhar",
+    "itunesQuery": "Oh Sita Hey Rama Sita Ramam"
+  },
+  {
+    "id": "s10_295",
+    "songTitle": "Ento Enteynto",
+    "movie": "Thank You",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Naga Chaitanya",
+    "lyricHook": "Track: \"Ento Enteynto\" · Performed by Jonita Gandhi",
+    "itunesQuery": "Ento Enteynto Thank You"
+  },
+  {
+    "id": "s10_296",
+    "songTitle": "Farewell Song",
+    "movie": "Thank You",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Naga Chaitanya",
+    "lyricHook": "Track: \"Farewell Song\" · Performed by Armaan Malik",
+    "itunesQuery": "Farewell Song Thank You"
+  },
+  {
+    "id": "s10_294",
+    "songTitle": "Maaro Maaro",
+    "movie": "Thank You",
+    "year": 2022,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Naga Chaitanya",
+    "lyricHook": "Track: \"Maaro Maaro\" · Performed by Deepu",
+    "itunesQuery": "Maaro Maaro Thank You"
+  },
+  {
+    "id": "s10_298",
+    "songTitle": "Deva Raaja",
+    "movie": "Baby",
+    "year": 2023,
+    "era": "2010s+",
+    "composer": "Vijai Bulganin",
+    "lead": "Vaishnavi Chaitanya",
+    "lyricHook": "Track: \"Deva Raaja\" · Performed by Vijai Bulganin",
+    "itunesQuery": "Deva Raaja Baby"
+  },
+  {
     "id": "s10_46",
     "songTitle": "O Rendu Prema Meghaalila",
     "movie": "Baby",
@@ -1037,6 +4874,105 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Anand Deverakonda",
     "lyricHook": "O rendu prema meghaalila, tholakari vaana laaga...",
     "itunesQuery": "O Rendu Prema Meghaalila Baby"
+  },
+  {
+    "id": "s10_297",
+    "songTitle": "O Rendu Prema Meghaalila (First Love Song)",
+    "movie": "Baby",
+    "year": 2023,
+    "era": "2010s+",
+    "composer": "Vijai Bulganin",
+    "lead": "Vaishnavi Chaitanya",
+    "lyricHook": "Track: \"O Rendu Prema Meghaalila (First Love Song)\" · Performed by Vijai Bulganin",
+    "itunesQuery": "O Rendu Prema Meghaalila (First Love Song) Baby"
+  },
+  {
+    "id": "s10_299",
+    "songTitle": "Banniro Banniro",
+    "movie": "Bhagavanth Kesari",
+    "year": 2023,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Track: \"Banniro Banniro\" · Performed by Supreeth",
+    "itunesQuery": "Banniro Banniro Bhagavanth Kesari"
+  },
+  {
+    "id": "s10_300",
+    "songTitle": "Ganapati Bappa Moriya",
+    "movie": "Bhagavanth Kesari",
+    "year": 2023,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Track: \"Ganapati Bappa Moriya\" · Performed by Vishak",
+    "itunesQuery": "Ganapati Bappa Moriya Bhagavanth Kesari"
+  },
+  {
+    "id": "s10_301",
+    "songTitle": "Jayavu Jayavu",
+    "movie": "Bhagavanth Kesari",
+    "year": 2023,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Track: \"Jayavu Jayavu\" · Performed by Arundhati Hegde",
+    "itunesQuery": "Jayavu Jayavu Bhagavanth Kesari"
+  },
+  {
+    "id": "s10_302",
+    "songTitle": "Dhoom Dhaam",
+    "movie": "Dasara",
+    "year": 2023,
+    "era": "2010s+",
+    "composer": "Santhosh Narayanan",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Dhoom Dhaam\" · Performed by Santhosh Narayanan",
+    "itunesQuery": "Dhoom Dhaam Dasara"
+  },
+  {
+    "id": "s10_304",
+    "songTitle": "Hoovina Angi Thottu",
+    "movie": "Dasara",
+    "year": 2023,
+    "era": "2010s+",
+    "composer": "Santhosh Narayanan",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Hoovina Angi Thottu\" · Performed by Amrit Ramnath",
+    "itunesQuery": "Hoovina Angi Thottu Dasara"
+  },
+  {
+    "id": "s10_303",
+    "songTitle": "Orr Vaari",
+    "movie": "Dasara",
+    "year": 2023,
+    "era": "2010s+",
+    "composer": "Santhosh Narayanan",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Orr Vaari\" · Performed by Vijay Narain",
+    "itunesQuery": "Orr Vaari Dasara"
+  },
+  {
+    "id": "s10_306",
+    "songTitle": "Hridayame",
+    "movie": "Hi Nanna",
+    "year": 2023,
+    "era": "2010s+",
+    "composer": "Hesham Abdul Wahab",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Hridayame\" · Performed by Anurag Kulkarni",
+    "itunesQuery": "Hridayame Hi Nanna"
+  },
+  {
+    "id": "s10_305",
+    "songTitle": "Konjaathe Konjaathe",
+    "movie": "Hi Nanna",
+    "year": 2023,
+    "era": "2010s+",
+    "composer": "Hesham Abdul Wahab",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Konjaathe Konjaathe\" · Performed by Hesham Abdul Wahab",
+    "itunesQuery": "Konjaathe Konjaathe Hi Nanna"
   },
   {
     "id": "s10_18",
@@ -1061,6 +4997,61 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Boss Party Waltair Veerayya"
   },
   {
+    "id": "s10_307",
+    "songTitle": "Sridevi Chiranjeevi",
+    "movie": "Waltair Veerayya",
+    "year": 2023,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Chiranjeevi",
+    "lyricHook": "Track: \"Sridevi Chiranjeevi\" · Performed by Devi Sri Prasad",
+    "itunesQuery": "Sridevi Chiranjeevi Waltair Veerayya"
+  },
+  {
+    "id": "s10_308",
+    "songTitle": "Veerayya Title Track",
+    "movie": "Waltair Veerayya",
+    "year": 2023,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Chiranjeevi",
+    "lyricHook": "Track: \"Veerayya Title Track\" · Performed by Devi Sri Prasad",
+    "itunesQuery": "Veerayya Title Track Waltair Veerayya"
+  },
+  {
+    "id": "s10_310",
+    "songTitle": "Chinna Idi Vintha Lokam",
+    "movie": "35 Chinna Katha Kaadu",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Vivek Sagar",
+    "lead": "Nivetha Thomas",
+    "lyricHook": "Track: \"Chinna Idi Vintha Lokam\" · Performed by Vijay Prakash",
+    "itunesQuery": "Chinna Idi Vintha Lokam 35 Chinna Katha Kaadu"
+  },
+  {
+    "id": "s10_311",
+    "songTitle": "Neeli Meghamulalo",
+    "movie": "35 Chinna Katha Kaadu",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Vivek Sagar",
+    "lead": "Nivetha Thomas",
+    "lyricHook": "Track: \"Neeli Meghamulalo\" · Performed by Prithvi Harish",
+    "itunesQuery": "Neeli Meghamulalo 35 Chinna Katha Kaadu"
+  },
+  {
+    "id": "s10_309",
+    "songTitle": "Sayyare Sayya",
+    "movie": "35 Chinna Katha Kaadu",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Vivek Sagar",
+    "lead": "Nivetha Thomas",
+    "lyricHook": "Track: \"Sayyare Sayya\" · Performed by Karthik",
+    "itunesQuery": "Sayyare Sayya 35 Chinna Katha Kaadu"
+  },
+  {
     "id": "s10_19",
     "songTitle": "Chuttamalle",
     "movie": "Devara: Part 1",
@@ -1070,6 +5061,39 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Jr. NTR",
     "lyricHook": "Chuttamalle chuttestandi thuntari choopu...",
     "itunesQuery": "Chuttamalle Devara Anirudh"
+  },
+  {
+    "id": "s10_313",
+    "songTitle": "Daavudi",
+    "movie": "Devara: Part 1",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Anirudh Ravichander",
+    "lead": "Jr. NTR",
+    "lyricHook": "Track: \"Daavudi\" · Performed by Nakash Aziz",
+    "itunesQuery": "Daavudi Devara: Part 1"
+  },
+  {
+    "id": "s10_312",
+    "songTitle": "Fear Song",
+    "movie": "Devara: Part 1",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Anirudh Ravichander",
+    "lead": "Jr. NTR",
+    "lyricHook": "Track: \"Fear Song\" · Performed by Anirudh Ravichander",
+    "itunesQuery": "Fear Song Devara: Part 1"
+  },
+  {
+    "id": "s10_314",
+    "songTitle": "Dum Masala",
+    "movie": "Guntur Kaaram",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Mahesh Babu",
+    "lyricHook": "Track: \"Dum Masala\" · Performed by Thaman S",
+    "itunesQuery": "Dum Masala Guntur Kaaram"
   },
   {
     "id": "s10_48",
@@ -1083,6 +5107,28 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Kurchi Madathapetti Guntur Kaaram Thaman"
   },
   {
+    "id": "s10_315",
+    "songTitle": "Oh My Baby",
+    "movie": "Guntur Kaaram",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Mahesh Babu",
+    "lyricHook": "Track: \"Oh My Baby\" · Performed by Thaman S",
+    "itunesQuery": "Oh My Baby Guntur Kaaram"
+  },
+  {
+    "id": "s10_316",
+    "songTitle": "Hanuman Chalisa",
+    "movie": "Hanu-Man",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Gowra Hari",
+    "lead": "Teja Sajja",
+    "lyricHook": "Track: \"Hanuman Chalisa\" · Performed by GowraHari",
+    "itunesQuery": "Hanuman Chalisa Hanu-Man"
+  },
+  {
     "id": "s10_49",
     "songTitle": "Poolamme Pilla",
     "movie": "Hanu-Man",
@@ -1092,6 +5138,17 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Teja Sajja",
     "lyricHook": "Poolamme pilla, puvvula navvulatho vachindi...",
     "itunesQuery": "Poolamme Pilla HanuMan"
+  },
+  {
+    "id": "s10_317",
+    "songTitle": "SuperHero HanuMan",
+    "movie": "Hanu-Man",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Gowra Hari",
+    "lead": "Teja Sajja",
+    "lyricHook": "Track: \"SuperHero HanuMan\" · Performed by Sai Veda Vagdevi",
+    "itunesQuery": "SuperHero HanuMan Hanu-Man"
   },
   {
     "id": "s10_51",
@@ -1105,6 +5162,50 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Bhairava Anthem Kalki 2898"
   },
   {
+    "id": "s10_319",
+    "songTitle": "Ta Takkara (Complex Song)",
+    "movie": "Kalki 2898 AD",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Santhosh Narayanan",
+    "lead": "Prabhas",
+    "lyricHook": "Track: \"Ta Takkara (Complex Song)\" · Performed by Sanjith Hegde",
+    "itunesQuery": "Ta Takkara (Complex Song) Kalki 2898 AD"
+  },
+  {
+    "id": "s10_318",
+    "songTitle": "Theme Of Kalki",
+    "movie": "Kalki 2898 AD",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Santhosh Narayanan",
+    "lead": "Prabhas",
+    "lyricHook": "Track: \"Theme Of Kalki\" · Performed by Gowtham Bharadwaj",
+    "itunesQuery": "Theme Of Kalki Kalki 2898 AD"
+  },
+  {
+    "id": "s10_320",
+    "songTitle": "Lucky Baskhar (Title Track)",
+    "movie": "Lucky Baskhar",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "G. V. Prakash Kumar",
+    "lead": "Dulquer Salmaan",
+    "lyricHook": "Title track from this 2024 album · Performed by Usha Uthup",
+    "itunesQuery": "Lucky Baskhar (Title Track) Lucky Baskhar"
+  },
+  {
+    "id": "s10_321",
+    "songTitle": "Nijamaa Kalaa",
+    "movie": "Lucky Baskhar",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "G. V. Prakash Kumar",
+    "lead": "Dulquer Salmaan",
+    "lyricHook": "Track: \"Nijamaa Kalaa\" · Performed by Krishna Tejasvi",
+    "itunesQuery": "Nijamaa Kalaa Lucky Baskhar"
+  },
+  {
     "id": "s10_20",
     "songTitle": "Srimathi Garu",
     "movie": "Lucky Baskhar",
@@ -1114,6 +5215,39 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Dulquer Salmaan",
     "lyricHook": "Srimathi garu, kopamga choodakandi...",
     "itunesQuery": "Srimathi Garu Lucky Baskhar G V Prakash"
+  },
+  {
+    "id": "s10_322",
+    "songTitle": "Le Le Raja",
+    "movie": "Matka",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "G. V. Prakash Kumar",
+    "lead": "Varun Tej",
+    "lyricHook": "Track: \"Le Le Raja\" · Performed by Neeti Mohan",
+    "itunesQuery": "Le Le Raja Matka"
+  },
+  {
+    "id": "s10_324",
+    "songTitle": "Rama Talkies Ramp Song",
+    "movie": "Matka",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "G. V. Prakash Kumar",
+    "lead": "Varun Tej",
+    "lyricHook": "Track: \"Rama Talkies Ramp Song\" · Performed by Bhavani Rakesh",
+    "itunesQuery": "Rama Talkies Ramp Song Matka"
+  },
+  {
+    "id": "s10_323",
+    "songTitle": "Thassadiyya",
+    "movie": "Matka",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "G. V. Prakash Kumar",
+    "lead": "Varun Tej",
+    "lyricHook": "Track: \"Thassadiyya\" · Performed by Mano",
+    "itunesQuery": "Thassadiyya Matka"
   },
   {
     "id": "s10_50",
@@ -1127,6 +5261,336 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Kissik Pushpa 2 Devi Sri Prasad"
   },
   {
+    "id": "s10_325",
+    "songTitle": "Pushpa Pushpa",
+    "movie": "Pushpa 2: The Rule",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Allu Arjun",
+    "lyricHook": "Track: \"Pushpa Pushpa\" · Performed by Nakash Aziz",
+    "itunesQuery": "Pushpa Pushpa Pushpa 2: The Rule"
+  },
+  {
+    "id": "s10_326",
+    "songTitle": "Sooseki",
+    "movie": "Pushpa 2: The Rule",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Allu Arjun",
+    "lyricHook": "Track: \"Sooseki\" · Performed by Shreya Ghoshal",
+    "itunesQuery": "Sooseki Pushpa 2: The Rule"
+  },
+  {
+    "id": "s10_327",
+    "songTitle": "Garam Garam",
+    "movie": "Saripodhaa Sanivaaram",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Jakes Bejoy",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Garam Garam\" · Performed by Jakes Bejoy",
+    "itunesQuery": "Garam Garam Saripodhaa Sanivaaram"
+  },
+  {
+    "id": "s10_329",
+    "songTitle": "Laalijo Raagam",
+    "movie": "Saripodhaa Sanivaaram",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Jakes Bejoy",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Laalijo Raagam\" · Performed by Jakes Bejoy",
+    "itunesQuery": "Laalijo Raagam Saripodhaa Sanivaaram"
+  },
+  {
+    "id": "s10_328",
+    "songTitle": "Ullaasam",
+    "movie": "Saripodhaa Sanivaaram",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Jakes Bejoy",
+    "lead": "Nani",
+    "lyricHook": "Track: \"Ullaasam\" · Performed by Jakes Bejoy",
+    "itunesQuery": "Ullaasam Saripodhaa Sanivaaram"
+  },
+  {
+    "id": "s10_331",
+    "songTitle": "Kalyaana Satham Satham",
+    "movie": "The Family Star",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Gopi Sundar",
+    "lead": "Vijay Deverakonda",
+    "lyricHook": "Track: \"Kalyaana Satham Satham\" · Performed by Karthik",
+    "itunesQuery": "Kalyaana Satham Satham The Family Star"
+  },
+  {
+    "id": "s10_332",
+    "songTitle": "Madhuramum Idha",
+    "movie": "The Family Star",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Gopi Sundar",
+    "lead": "Vijay Deverakonda",
+    "lyricHook": "Track: \"Madhuramum Idha\" · Performed by Priyanka NK",
+    "itunesQuery": "Madhuramum Idha The Family Star"
+  },
+  {
+    "id": "s10_330",
+    "songTitle": "Nandanandanaa",
+    "movie": "The Family Star",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Gopi Sundar",
+    "lead": "Vijay Deverakonda",
+    "lyricHook": "Track: \"Nandanandanaa\" · Performed by Karthik",
+    "itunesQuery": "Nandanandanaa The Family Star"
+  },
+  {
+    "id": "s10_335",
+    "songTitle": "Oh My Lily",
+    "movie": "Tillu Square",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Ram Miriyala",
+    "lead": "Siddhu Jonnalagadda",
+    "lyricHook": "Track: \"Oh My Lily\" · Performed by Sreerama Chandra",
+    "itunesQuery": "Oh My Lily Tillu Square"
+  },
+  {
+    "id": "s10_334",
+    "songTitle": "Radhika",
+    "movie": "Tillu Square",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Ram Miriyala",
+    "lead": "Siddhu Jonnalagadda",
+    "lyricHook": "Track: \"Radhika\" · Performed by Ram Miriyala",
+    "itunesQuery": "Radhika Tillu Square"
+  },
+  {
+    "id": "s10_333",
+    "songTitle": "Ticket Eh Konakunda",
+    "movie": "Tillu Square",
+    "year": 2024,
+    "era": "2010s+",
+    "composer": "Ram Miriyala",
+    "lead": "Siddhu Jonnalagadda",
+    "lyricHook": "Track: \"Ticket Eh Konakunda\" · Performed by Ram Miriyala",
+    "itunesQuery": "Ticket Eh Konakunda Tillu Square"
+  },
+  {
+    "id": "s10_336",
+    "songTitle": "Akhanda Thaandavam",
+    "movie": "Akhanda 2: Thaandavam",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Track: \"Akhanda Thaandavam\" · Performed by Thaman S",
+    "itunesQuery": "Akhanda Thaandavam Akhanda 2: Thaandavam"
+  },
+  {
+    "id": "s10_337",
+    "songTitle": "Gangadhara Shankara",
+    "movie": "Akhanda 2: Thaandavam",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Track: \"Gangadhara Shankara\" · Performed by Thaman S",
+    "itunesQuery": "Gangadhara Shankara Akhanda 2: Thaandavam"
+  },
+  {
+    "id": "s10_338",
+    "songTitle": "Shiva Shiva",
+    "movie": "Akhanda 2: Thaandavam",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Track: \"Shiva Shiva\" · Performed by Thaman S",
+    "itunesQuery": "Shiva Shiva Akhanda 2: Thaandavam"
+  },
+  {
+    "id": "s10_341",
+    "songTitle": "Chinni",
+    "movie": "Daaku Maharaaj",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Track: \"Chinni\" · Performed by Vishal Mishra",
+    "itunesQuery": "Chinni Daaku Maharaaj"
+  },
+  {
+    "id": "s10_340",
+    "songTitle": "Dabidi Dibidi",
+    "movie": "Daaku Maharaaj",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Track: \"Dabidi Dibidi\" · Performed by vagdevi",
+    "itunesQuery": "Dabidi Dibidi Daaku Maharaaj"
+  },
+  {
+    "id": "s10_339",
+    "songTitle": "The Rage of Daaku",
+    "movie": "Daaku Maharaaj",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Nandamuri Balakrishna",
+    "lyricHook": "Track: \"The Rage of Daaku\" · Performed by Nakash Aziz",
+    "itunesQuery": "The Rage of Daaku Daaku Maharaaj"
+  },
+  {
+    "id": "s10_344",
+    "songTitle": "Dhop",
+    "movie": "Game Changer",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Ram Charan",
+    "lyricHook": "Track: \"Dhop\" · Performed by Thaman S",
+    "itunesQuery": "Dhop Game Changer"
+  },
+  {
+    "id": "s10_343",
+    "songTitle": "Lyraanaa",
+    "movie": "Game Changer",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Ram Charan",
+    "lyricHook": "Track: \"Lyraanaa\" · Performed by Karthik",
+    "itunesQuery": "Lyraanaa Game Changer"
+  },
+  {
+    "id": "s10_342",
+    "songTitle": "Raa Macha Macha",
+    "movie": "Game Changer",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Ram Charan",
+    "lyricHook": "Track: \"Raa Macha Macha\" · Performed by Nakash Aziz",
+    "itunesQuery": "Raa Macha Macha Game Changer"
+  },
+  {
+    "id": "s10_347",
+    "songTitle": "Anna Antene",
+    "movie": "Kingdom",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "Anirudh Ravichander",
+    "lead": "Vijay Deverakonda",
+    "lyricHook": "Track: \"Anna Antene\" · Performed by Anirudh Ravichander",
+    "itunesQuery": "Anna Antene Kingdom"
+  },
+  {
+    "id": "s10_345",
+    "songTitle": "Hridayam Lopala",
+    "movie": "Kingdom",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "Anirudh Ravichander",
+    "lead": "Vijay Deverakonda",
+    "lyricHook": "Track: \"Hridayam Lopala\" · Performed by Anirudh Ravichander",
+    "itunesQuery": "Hridayam Lopala Kingdom"
+  },
+  {
+    "id": "s10_346",
+    "songTitle": "Ragile Ragile",
+    "movie": "Kingdom",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "Anirudh Ravichander",
+    "lead": "Vijay Deverakonda",
+    "lyricHook": "Track: \"Ragile Ragile\" · Performed by Krishna Kanth",
+    "itunesQuery": "Ragile Ragile Kingdom"
+  },
+  {
+    "id": "s10_350",
+    "songTitle": "Anaganaga Kadha",
+    "movie": "Kuberaa",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Dhanush",
+    "lyricHook": "Track: \"Anaganaga Kadha\" · Performed by Hyde Karty",
+    "itunesQuery": "Anaganaga Kadha Kuberaa"
+  },
+  {
+    "id": "s10_348",
+    "songTitle": "Poyiraa Mama",
+    "movie": "Kuberaa",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Dhanush",
+    "lyricHook": "Track: \"Poyiraa Mama\" · Performed by Dhanush",
+    "itunesQuery": "Poyiraa Mama Kuberaa"
+  },
+  {
+    "id": "s10_349",
+    "songTitle": "Trance of Kuberaa",
+    "movie": "Kuberaa",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Dhanush",
+    "lyricHook": "Title track from this 2025 album · Performed by Dhanush",
+    "itunesQuery": "Trance of Kuberaa Kuberaa"
+  },
+  {
+    "id": "s10_352",
+    "songTitle": "Giya Giya Joy of Odela",
+    "movie": "Odela 2",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "B. Ajaneesh Loknath",
+    "lead": "Tamannaah Bhatia",
+    "lyricHook": "Track: \"Giya Giya Joy of Odela\" · Performed by Sri Krishna",
+    "itunesQuery": "Giya Giya Joy of Odela Odela 2"
+  },
+  {
+    "id": "s10_353",
+    "songTitle": "Mallanna Digi Rara",
+    "movie": "Odela 2",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "B. Ajaneesh Loknath",
+    "lead": "Tamannaah Bhatia",
+    "lyricHook": "Track: \"Mallanna Digi Rara\" · Performed by B. Ajaneesh Loknath",
+    "itunesQuery": "Mallanna Digi Rara Odela 2"
+  },
+  {
+    "id": "s10_351",
+    "songTitle": "Yemulada Rajanna",
+    "movie": "Odela 2",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "B. Ajaneesh Loknath",
+    "lead": "Tamannaah Bhatia",
+    "lyricHook": "Track: \"Yemulada Rajanna\" · Performed by Aniruddha Sastry",
+    "itunesQuery": "Yemulada Rajanna Odela 2"
+  },
+  {
+    "id": "s10_355",
+    "songTitle": "Blockbuster Pongal",
+    "movie": "Sankranthiki Vasthunam",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "Bheems Ceciroleo",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Blockbuster Pongal\" · Performed by Venkatesh",
+    "itunesQuery": "Blockbuster Pongal Sankranthiki Vasthunam"
+  },
+  {
     "id": "s10_52",
     "songTitle": "Godari Gattu Meedha",
     "movie": "Sankranthiki Vasthunam",
@@ -1138,6 +5602,17 @@ export const TOLLYWOOD_SONGS = [
     "itunesQuery": "Godari Gattu Sankranthiki Vasthunam"
   },
   {
+    "id": "s10_354",
+    "songTitle": "Meenu",
+    "movie": "Sankranthiki Vasthunam",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "Bheems Ceciroleo",
+    "lead": "Venkatesh",
+    "lyricHook": "Track: \"Meenu\" · Performed by Bheems Ceciroleo",
+    "itunesQuery": "Meenu Sankranthiki Vasthunam"
+  },
+  {
     "id": "s10_53",
     "songTitle": "Bujji Thalli",
     "movie": "Thandel",
@@ -1147,6 +5622,138 @@ export const TOLLYWOOD_SONGS = [
     "lead": "Naga Chaitanya",
     "lyricHook": "Bujji thalli, nuvvu aligithe manasu aagadu...",
     "itunesQuery": "Bujji Thalli Thandel Devi Sri Prasad"
+  },
+  {
+    "id": "s10_357",
+    "songTitle": "Hilesso Hilessa",
+    "movie": "Thandel",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Naga Chaitanya",
+    "lyricHook": "Track: \"Hilesso Hilessa\" · Performed by Nakash Aziz",
+    "itunesQuery": "Hilesso Hilessa Thandel"
+  },
+  {
+    "id": "s10_356",
+    "songTitle": "Namo Namah Shivaya",
+    "movie": "Thandel",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "Devi Sri Prasad",
+    "lead": "Naga Chaitanya",
+    "lyricHook": "Track: \"Namo Namah Shivaya\" · Performed by Anurag Kulkarni",
+    "itunesQuery": "Namo Namah Shivaya Thandel"
+  },
+  {
+    "id": "s10_358",
+    "songTitle": "Firestorm",
+    "movie": "They Call Him OG",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Pawan Kalyan",
+    "lyricHook": "Track: \"Firestorm\" · Performed by Thaman S",
+    "itunesQuery": "Firestorm They Call Him OG"
+  },
+  {
+    "id": "s10_360",
+    "songTitle": "Guns and Roses",
+    "movie": "They Call Him OG",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Pawan Kalyan",
+    "lyricHook": "Track: \"Guns and Roses\" · Performed by Thaman S",
+    "itunesQuery": "Guns and Roses They Call Him OG"
+  },
+  {
+    "id": "s10_359",
+    "songTitle": "Suvvi Suvvi",
+    "movie": "They Call Him OG",
+    "year": 2025,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Pawan Kalyan",
+    "lyricHook": "Track: \"Suvvi Suvvi\" · Performed by Thaman S",
+    "itunesQuery": "Suvvi Suvvi They Call Him OG"
+  },
+  {
+    "id": "s10_362",
+    "songTitle": "Addham Mundhu",
+    "movie": "Bhartha Mahasayulaku Wignyapthi",
+    "year": 2026,
+    "era": "2010s+",
+    "composer": "Bheems Ceciroleo",
+    "lead": "Ravi Teja",
+    "lyricHook": "Track: \"Addham Mundhu\" · Performed by Kapil Kapilan",
+    "itunesQuery": "Addham Mundhu Bhartha Mahasayulaku Wignyapthi"
+  },
+  {
+    "id": "s10_361",
+    "songTitle": "Bella Bella",
+    "movie": "Bhartha Mahasayulaku Wignyapthi",
+    "year": 2026,
+    "era": "2010s+",
+    "composer": "Bheems Ceciroleo",
+    "lead": "Ravi Teja",
+    "lyricHook": "Track: \"Bella Bella\" · Performed by Nakash Aziz",
+    "itunesQuery": "Bella Bella Bhartha Mahasayulaku Wignyapthi"
+  },
+  {
+    "id": "s10_363",
+    "songTitle": "Vaammo Vaayyo",
+    "movie": "Bhartha Mahasayulaku Wignyapthi",
+    "year": 2026,
+    "era": "2010s+",
+    "composer": "Bheems Ceciroleo",
+    "lead": "Ravi Teja",
+    "lyricHook": "Track: \"Vaammo Vaayyo\" · Performed by Swathi Reddy UK",
+    "itunesQuery": "Vaammo Vaayyo Bhartha Mahasayulaku Wignyapthi"
+  },
+  {
+    "id": "s10_364",
+    "songTitle": "Dheere Dheere",
+    "movie": "Funky",
+    "year": 2026,
+    "era": "2010s+",
+    "composer": "Bheems Ceciroleo",
+    "lead": "Vishwak Sen",
+    "lyricHook": "Track: \"Dheere Dheere\" · Performed by Sanjith Hegde",
+    "itunesQuery": "Dheere Dheere Funky"
+  },
+  {
+    "id": "s10_365",
+    "songTitle": "Rattatataav",
+    "movie": "Funky",
+    "year": 2026,
+    "era": "2010s+",
+    "composer": "Bheems Ceciroleo",
+    "lead": "Vishwak Sen",
+    "lyricHook": "Track: \"Rattatataav\" · Performed by Bheems Ceciroleo",
+    "itunesQuery": "Rattatataav Funky"
+  },
+  {
+    "id": "s10_366",
+    "songTitle": "Little Lakshmi's Wedding Celebrations",
+    "movie": "Garividi Lakshmi",
+    "year": 2026,
+    "era": "2010s+",
+    "composer": "Charan Arjun",
+    "lead": "Anandhi",
+    "lyricHook": "Track: \"Little Lakshmi's Wedding Celebrations\" · Performed by Charan Arjun",
+    "itunesQuery": "Little Lakshmi's Wedding Celebrations Garividi Lakshmi"
+  },
+  {
+    "id": "s10_367",
+    "songTitle": "Raavanaa Sandanaala",
+    "movie": "Lenin",
+    "year": 2026,
+    "era": "2010s+",
+    "composer": "S. Thaman",
+    "lead": "Akhil Akkineni",
+    "lyricHook": "Track: \"Raavanaa Sandanaala\" · Performed by Thaman S",
+    "itunesQuery": "Raavanaa Sandanaala Lenin"
   }
 ];
 

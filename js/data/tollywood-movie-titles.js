@@ -1,4 +1,4 @@
-// Comprehensive Telugu Cinema Master Title List (3086 unique films, 1995–2026)
+// Comprehensive Telugu Cinema Master Title List (3087 unique films, 1995–2026)
 // Built strictly from 1995–2026 Telugu theatrical releases (zero pre-1995 titles).
 
 export const TOLLYWOOD_MOVIE_TITLES = [
@@ -899,6 +899,7 @@ export const TOLLYWOOD_MOVIE_TITLES = [
   "FEB",
   "February 14th Necklace Road",
   "Fidaa",
+  "Filmfare",
   "First Day First Show",
   "First Time",
   "Fools",

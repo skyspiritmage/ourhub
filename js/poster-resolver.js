@@ -49,6 +49,7 @@ async function queryWikiPageImage(title) {
     prop: 'pageimages',
     piprop: 'thumbnail|original',
     pithumbsize: '640',
+    pilicense: 'any',
     format: 'json',
     origin: '*',
   });
@@ -79,6 +80,7 @@ async function queryWikiSearchPoster(movie, year) {
     prop: 'pageimages',
     piprop: 'thumbnail',
     pithumbsize: '640',
+    pilicense: 'any',
     format: 'json',
     origin: '*',
   });

@@ -334,6 +334,7 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
         posterUrl = res.url;
         posterErrorReason = '';
         posterStatus = 'ready';
+        markTilePostersSeen([entry.id], Math.max(400, getAllActiveTilePosters().length - 15));
         renderPlaying();
 
         // Prefetch next poster quietly

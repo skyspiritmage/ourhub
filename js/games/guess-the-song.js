@@ -439,7 +439,9 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
 
   function trySwapBrokenSong(skipAttempt) {
     if (roundDone || config.silentMode || backupPool.length === 0 || skipAttempt >= 6) return false;
-    const replacement = backupPool.shift();
+    const roundMovies = new Set(rounds.map((r) => normalizeSongText(r.movie)));
+    const distinctIdx = backupPool.findIndex((s) => !roundMovies.has(normalizeSongText(s.movie)));
+    const replacement = distinctIdx >= 0 ? backupPool.splice(distinctIdx, 1)[0] : backupPool.shift();
     rounds[currentIndex] = replacement;
     clueLevel = 1;
     searchQuery = '';
@@ -463,8 +465,26 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
 
     const { pool } = getFilteredSongPool(config.era);
     const count = Math.min(config.length, pool.length);
-    rounds = pool.slice(0, count);
-    backupPool = pool.slice(count);
+
+    // Pick distinct movies for this round so the same movie never repeats within a round
+    const chosen = [];
+    const chosenMovies = new Set();
+    const leftovers = [];
+    for (const s of pool) {
+      const mk = normalizeSongText(s.movie);
+      if (chosen.length < count && !chosenMovies.has(mk)) {
+        chosen.push(s);
+        chosenMovies.add(mk);
+      } else {
+        leftovers.push(s);
+      }
+    }
+    while (chosen.length < count && leftovers.length > 0) {
+      chosen.push(leftovers.shift());
+    }
+
+    rounds = chosen;
+    backupPool = leftovers;
     audioAutoSkipCount = 0;
     itemStates = rounds.map(() => ({
       clueLevel: 1,
@@ -501,6 +521,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
       audio.src = res.url;
       audio.load();
       audioStatus = 'ready';
+      markSongsSeen([song.id], Math.max(400, getAllActiveSongs().length - 15));
       renderPlaying();
       if (!roundDone) {
         playAudioFromCurrentOrStart(true);
@@ -545,6 +566,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
 
     if (config.silentMode) {
       audioStatus = 'silent';
+      markSongsSeen([song.id], Math.max(400, getAllActiveSongs().length - 15));
       renderPlaying();
       return;
     }

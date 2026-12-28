@@ -325,6 +325,7 @@ export function createPosterBlur({ container, onBackToHub, onStateChange }) {
         posterUrl = res.url;
         posterErrorReason = '';
         posterStatus = 'ready';
+        markPostersSeen([entry.id], Math.max(400, getAllActivePosters().length - 15));
         renderPlaying();
 
         // Prefetch next poster quietly
