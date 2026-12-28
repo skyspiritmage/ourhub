@@ -33,15 +33,15 @@ import {
   playBuzzer,
 } from '../sound.js';
 
-const TEAM_NAMES_STORAGE_KEY = 'marquee_team_names_v1';
+const TEAM_NAMES_STORAGE_KEY = 'marquee_team_names_v2';
 const TEAM_DROPDOWN_BATCH = 100;
 const TEAM_TILE_MAX_OPENS = 5;
 
 const TEAM_DEFAULTS = [
-  { name: 'Mass Squad', color: 'blue', key: 'A' },
-  { name: 'Class Crew', color: 'orange', key: 'L' },
-  { name: 'Blockbuster Gang', color: 'green', key: 'G' },
-  { name: 'First Show Club', color: 'violet', key: 'P' },
+  { name: 'Team 1', color: 'blue', key: 'A' },
+  { name: 'Team 2', color: 'orange', key: 'L' },
+  { name: 'Team 3', color: 'green', key: 'G' },
+  { name: 'Team 4', color: 'violet', key: 'P' },
 ];
 
 const TEAM_GAME_MODES = [
@@ -1063,7 +1063,7 @@ export function createTeamParty({ container, onBackToHub, initialGame = 'party-m
           </div>
 
           <div class="config-group" style="margin-bottom:16px;">
-            <span class="config-label">Teams</span>
+            <span class="config-label">Teams · Tap Any Name to Edit</span>
             <div class="pill-selector" style="margin-bottom:12px;">
               ${[2, 3, 4]
                 .map(
@@ -1100,6 +1100,23 @@ export function createTeamParty({ container, onBackToHub, initialGame = 'party-m
             </div>
           </div>
 
+          <div class="config-group" style="margin-bottom:16px;">
+            <span class="config-label">Number of Questions</span>
+            <div class="pill-selector">
+              ${[5, 10, 20, 30]
+                .map(
+                  (r) => `
+                <button
+                  type="button"
+                  class="choice-pill ${config.roundsCount === r ? 'selected' : ''}"
+                  data-tp-rounds="${r}"
+                >${r} Questions</button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+
           <div class="config-row-2" style="margin-bottom:16px;">
             <div class="config-group">
               <span class="config-label">Play Style</span>
@@ -1129,7 +1146,7 @@ export function createTeamParty({ container, onBackToHub, initialGame = 'party-m
           </div>
 
           <div class="lobby-summary-row">
-            <span class="lobby-summary-text">${config.roundsCount} rounds · ${escapeTeamHtml(ERA_LABELS[config.era] || config.era)} · ${escapeTeamHtml(currentModeMeta.label)}</span>
+            <span class="lobby-summary-text">${config.roundsCount} questions · ${escapeTeamHtml(ERA_LABELS[config.era] || config.era)} · ${escapeTeamHtml(currentModeMeta.label)}</span>
             <button type="button" class="text-action" id="btn-tp-customize" aria-expanded="${showCustomize}">
               ${showCustomize ? 'Hide options ▴' : 'Customize ▾'}
             </button>
@@ -1139,19 +1156,7 @@ export function createTeamParty({ container, onBackToHub, initialGame = 'party-m
             showCustomize
               ? `
             <div class="customize-drawer">
-              <div class="config-row-2" style="margin-bottom:14px;">
-                <div class="config-group">
-                  <span class="config-label">Rounds</span>
-                  <div class="pill-selector">
-                    ${[6, 8, 10, 12]
-                      .map(
-                        (r) => `
-                      <button type="button" class="choice-pill ${config.roundsCount === r ? 'selected' : ''}" data-tp-rounds="${r}">${r}</button>
-                    `
-                      )
-                      .join('')}
-                  </div>
-                </div>
+              <div class="config-row-2">
                 <div class="config-group">
                   <span class="config-label">Era</span>
                   <div class="pill-selector">
@@ -1164,20 +1169,20 @@ export function createTeamParty({ container, onBackToHub, initialGame = 'party-m
                       .join('')}
                   </div>
                 </div>
-              </div>
-              ${
-                config.gameMode === 'poster-tiles' || config.gameMode === 'party-mix'
-                  ? `
-                <div class="config-group">
-                  <span class="config-label">Poster Tiles: Mask Bottom Title Row</span>
-                  <div class="pill-selector">
-                    <button type="button" class="choice-pill ${config.hideTitleRow ? 'selected' : ''}" data-tp-mask="on">On</button>
-                    <button type="button" class="choice-pill ${!config.hideTitleRow ? 'selected' : ''}" data-tp-mask="off">Off</button>
+                ${
+                  config.gameMode === 'poster-tiles' || config.gameMode === 'party-mix'
+                    ? `
+                  <div class="config-group">
+                    <span class="config-label">Poster Tiles: Mask Bottom Title Row</span>
+                    <div class="pill-selector">
+                      <button type="button" class="choice-pill ${config.hideTitleRow ? 'selected' : ''}" data-tp-mask="on">On</button>
+                      <button type="button" class="choice-pill ${!config.hideTitleRow ? 'selected' : ''}" data-tp-mask="off">Off</button>
+                    </div>
                   </div>
-                </div>
-              `
-                  : ''
-              }
+                `
+                    : ''
+                }
+              </div>
             </div>
           `
               : ''

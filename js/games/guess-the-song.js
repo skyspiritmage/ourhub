@@ -854,7 +854,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
                 <div class="config-group">
                   <span class="config-label">Songs</span>
                   <div class="pill-selector">
-                    ${[5, 8, 10]
+                    ${[5, 10, 20, 30]
                       .map(
                         (len) => `
                       <button type="button" class="choice-pill ${config.length === len ? 'selected' : ''}" data-song-len="${len}">${len}</button>
