@@ -141,6 +141,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   let lastEarnedPts = 0;
   let reviewLog = [];
   let lastResult = null;
+  let itemStates = [];
 
   // Searchable dropdown state
   let searchQuery = '';
@@ -159,17 +160,9 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   let audioLoadToken = 0;
   let lyricManuallyShown = false;
 
-  // Floating +score & 2-second auto-advance timers
+  // Floating +score celebration
   let activeScorePop = null;
   let scorePopTimer = null;
-  let autoNextTimer = null;
-
-  function clearAutoNextTimer() {
-    if (autoNextTimer) {
-      clearTimeout(autoNextTimer);
-      autoNextTimer = null;
-    }
-  }
 
   function clearScoreFloat() {
     if (scorePopTimer) {
@@ -191,7 +184,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     pop.setAttribute('aria-hidden', 'true');
     const unit = earned === 1 ? 'pt' : 'pts';
     const sub = clueLevel === 1 ? `<span class="score-float-sub">5-Second Hit</span>` : '';
-    pop.innerHTML = `<span class="score-float-value">+${earned} ${unit}</span>${sub}`;
+    pop.innerHTML = `<span class="score-float-value">✓ +${earned} ${unit}</span>${sub}`;
 
     document.body.appendChild(pop);
     activeScorePop = pop;
@@ -201,6 +194,33 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     scorePopTimer = setTimeout(() => {
       if (activeScorePop === pop) clearScoreFloat();
     }, 1200);
+  }
+
+  function saveCurrentItemState() {
+    if (!itemStates[currentIndex]) return;
+    itemStates[currentIndex] = {
+      ...itemStates[currentIndex],
+      clueLevel,
+      done: roundDone,
+      won: roundWon,
+      pickedMovie: lastPickedMovie,
+      earnedPts: lastEarnedPts,
+      searchQuery,
+      lyricManuallyShown,
+    };
+  }
+
+  function getAnsweredCount() {
+    return itemStates.filter((st) => st.done).length;
+  }
+
+  function allItemsAnswered() {
+    return itemStates.length > 0 && itemStates.every((st) => st.done);
+  }
+
+  function getNextTargetIndex() {
+    if (currentIndex + 1 < rounds.length) return currentIndex + 1;
+    return itemStates.findIndex((st) => !st.done);
   }
 
   function getClueConfig(level = clueLevel) {
@@ -389,6 +409,14 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     if (!isInput && e.key === ' ' && audioStatus === 'ready') {
       e.preventDefault();
       toggleAudioPlayback();
+      return;
+    }
+    if (!isInput && e.key === 'ArrowLeft' && currentIndex > 0) {
+      e.preventDefault();
+      goToSong(currentIndex - 1);
+    } else if (!isInput && e.key === 'ArrowRight' && currentIndex + 1 < rounds.length) {
+      e.preventDefault();
+      goToSong(currentIndex + 1);
     }
   }
 
@@ -403,6 +431,15 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     const { pool } = getFilteredSongPool(config.era);
     const count = Math.min(config.length, pool.length);
     rounds = pool.slice(0, count);
+    itemStates = rounds.map(() => ({
+      clueLevel: 1,
+      done: false,
+      won: false,
+      pickedMovie: '',
+      earnedPts: 0,
+      searchQuery: '',
+      lyricManuallyShown: false,
+    }));
 
     phase = 'playing';
     currentIndex = 0;
@@ -429,7 +466,9 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
       audio.load();
       audioStatus = 'ready';
       renderPlaying();
-      playAudioFromCurrentOrStart(true);
+      if (!roundDone) {
+        playAudioFromCurrentOrStart(true);
+      }
 
       // Prefetch next song quietly after current song succeeds
       if (currentIndex + 1 < rounds.length) {
@@ -443,21 +482,21 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   }
 
   async function loadSong() {
-    clearAutoNextTimer();
     stopAudio();
     clearScoreFloat();
-    clueLevel = 1;
-    roundDone = false;
-    roundWon = false;
-    lastPickedMovie = '';
-    lastEarnedPts = 0;
+    const st = itemStates[currentIndex];
+    clueLevel = st.clueLevel;
+    roundDone = st.done;
+    roundWon = st.won;
+    lastPickedMovie = st.pickedMovie;
+    lastEarnedPts = st.earnedPts;
     autoplayBlocked = false;
     audioErrorReason = '';
-    searchQuery = '';
+    searchQuery = st.searchQuery || '';
     dropdownOpen = false;
     highlightedIdx = 0;
     dropdownRenderedCount = DROPDOWN_BATCH_SIZE;
-    lyricManuallyShown = false;
+    lyricManuallyShown = Boolean(st.lyricManuallyShown);
 
     const song = rounds[currentIndex];
     const token = ++audioLoadToken;
@@ -471,6 +510,14 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     audioStatus = 'loading';
     renderPlaying();
     await resolveAndAttachSongAudio(song, token);
+  }
+
+  function goToSong(targetIdx) {
+    if (targetIdx < 0 || targetIdx >= rounds.length || targetIdx === currentIndex) return;
+    playClick();
+    saveCurrentItemState();
+    currentIndex = targetIdx;
+    loadSong();
   }
 
   async function retryCurrentSongAudio() {
@@ -542,6 +589,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     if (clueLevel < 5) {
       const prevMaxSec = getMaxClipSeconds();
       clueLevel += 1;
+      saveCurrentItemState();
       const newMaxSec = getMaxClipSeconds();
 
       // Update UI seamlessly in place (keeps dropdown/input untouched and audio unbroken)
@@ -571,13 +619,12 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   }
 
   function finishSingleSong(won, finalGuess) {
-    clearAutoNextTimer();
+    if (roundDone) return;
     roundDone = true;
     roundWon = won;
     lastPickedMovie = finalGuess;
     dropdownOpen = false;
 
-    const song = rounds[currentIndex];
     const clueCfg = getClueConfig();
     let earned = 0;
 
@@ -594,35 +641,22 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
       playWrong();
     }
     lastEarnedPts = earned;
-
-    reviewLog.push({
-      songTitle: song.songTitle,
-      movie: song.movie,
-      year: song.year,
-      composer: song.composer,
-      chosen: finalGuess,
-      status: won ? 'ok' : 'miss',
-      clueUsed: clueLevel,
-      earned,
-    });
+    saveCurrentItemState();
 
     renderPlaying();
     if (won) showScoreFloat(earned);
-
-    // Hold 2 seconds, then automatically advance to the next song
-    autoNextTimer = setTimeout(() => {
-      autoNextTimer = null;
-      if (phase === 'playing' && roundDone) {
-        advanceSong();
-      }
-    }, AUTO_ADVANCE_MS);
   }
 
   function advanceSong() {
-    clearAutoNextTimer();
     playClick();
-    if (currentIndex + 1 < rounds.length) {
-      currentIndex += 1;
+    saveCurrentItemState();
+    if (allItemsAnswered()) {
+      finishRound();
+      return;
+    }
+    const nextIdx = getNextTargetIndex();
+    if (nextIdx !== -1 && nextIdx !== currentIndex) {
+      currentIndex = nextIdx;
       loadSong();
     } else {
       finishRound();
@@ -630,10 +664,24 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   }
 
   function finishRound() {
-    clearAutoNextTimer();
     stopAudio();
     clearScoreFloat();
+    saveCurrentItemState();
     phase = 'results';
+
+    reviewLog = rounds.map((song, idx) => {
+      const st = itemStates[idx];
+      return {
+        songTitle: song.songTitle,
+        movie: song.movie,
+        year: song.year,
+        composer: song.composer,
+        chosen: st.done ? st.pickedMovie : 'Skipped',
+        status: st.done ? (st.won ? 'ok' : 'miss') : 'skip',
+        clueUsed: st.clueLevel,
+        earned: st.earnedPts || 0,
+      };
+    });
 
     const total = rounds.length;
     const accuracy = total > 0 ? Math.round((correctCount / total) * 100) : 0;
@@ -693,7 +741,6 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   }
 
   function renderLobby() {
-    clearAutoNextTimer();
     stopAudio();
     clearScoreFloat();
     phase = 'lobby';
@@ -881,11 +928,19 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
 
     const song = rounds[currentIndex];
     const clueCfg = getClueConfig();
-    const roundPct = Math.round(((currentIndex + (roundDone ? 1 : 0)) / rounds.length) * 100);
+    const answeredCount = getAnsweredCount();
+    const roundPct = Math.round((answeredCount / rounds.length) * 100);
     const maxSec = getMaxClipSeconds();
     const showLyric = shouldShowLyric();
     const hints = buildHintsArray(song);
     const ptUnit = clueCfg.points === 1 ? 'pt' : 'pts';
+    const allDone = allItemsAnswered();
+    const isLast = currentIndex === rounds.length - 1;
+    const primaryNextLabel = allDone
+      ? 'See Results →'
+      : isLast
+        ? 'Finish Round →'
+        : 'Next →';
 
     container.innerHTML = `
       <div class="quiz-shell">
@@ -899,6 +954,25 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
 
           <div class="timer-track">
             <div class="timer-fill" style="width: ${roundPct}%"></div>
+          </div>
+
+          <div class="round-step-nav" aria-label="Question navigation">
+            <button type="button" class="round-nav-btn" id="btn-song-prev" ${currentIndex === 0 ? 'disabled' : ''}>
+              ← Prev
+            </button>
+            <div class="round-step-pills">
+              ${rounds
+                .map((_, idx) => {
+                  const st = itemStates[idx];
+                  const cls = st.done ? (st.won ? 'ok' : 'miss') : '';
+                  const sym = st.done ? (st.won ? '✓' : '✗') : String(idx + 1);
+                  return `<button type="button" class="round-step-pill ${cls} ${idx === currentIndex ? 'current' : ''}" data-song-jump="${idx}" aria-label="Go to song ${idx + 1}">${sym}</button>`;
+                })
+                .join('')}
+            </div>
+            <button type="button" class="round-nav-btn" id="btn-song-nav-next">
+              ${isLast ? (allDone ? 'Results →' : 'Finish →') : 'Next →'}
+            </button>
           </div>
 
           <div class="song-deck">
@@ -988,18 +1062,27 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
             roundDone
               ? `
             <div class="song-reveal-banner ${roundWon ? 'correct' : 'wrong'}">
-              <div class="song-reveal-label">
-                ${
-                  roundWon
-                    ? `Correct · +${lastEarnedPts} ${lastEarnedPts === 1 ? 'pt' : 'pts'}`
-                    : lastPickedMovie && lastPickedMovie !== 'Gave up'
-                      ? `You picked ${escapeSongHtml(lastPickedMovie)} · Movie was`
-                      : 'The movie was'
-                }
-              </div>
-              <div class="song-reveal-movie">${escapeSongHtml(song.movie)}</div>
-              <div class="auto-next-track" aria-hidden="true">
-                <div class="auto-next-fill"></div>
+              <div class="reveal-banner-row">
+                <div class="reveal-banner-copy">
+                  <div class="verdict-pill ${roundWon ? 'correct' : 'wrong'}">
+                    ${
+                      roundWon
+                        ? `✓ That's Correct! · +${lastEarnedPts} ${lastEarnedPts === 1 ? 'pt' : 'pts'}`
+                        : lastPickedMovie && lastPickedMovie !== 'Gave up'
+                          ? '✗ Incorrect'
+                          : 'Revealed'
+                    }
+                  </div>
+                  ${
+                    !roundWon && lastPickedMovie && lastPickedMovie !== 'Gave up'
+                      ? `<div class="song-reveal-label">You picked ${escapeSongHtml(lastPickedMovie)} · Answer:</div>`
+                      : ''
+                  }
+                  <div class="song-reveal-movie">${escapeSongHtml(song.movie)} (${song.year})</div>
+                </div>
+                <button type="button" class="btn btn-primary reveal-next-cta" id="btn-song-banner-next">
+                  ${primaryNextLabel}
+                </button>
               </div>
             </div>
           `
@@ -1036,19 +1119,40 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
             <div class="lifelines-bar">
               <button type="button" class="text-action muted" id="btn-song-quit">Quit</button>
             </div>
-            ${
-              roundDone
-                ? `
-              <button type="button" class="btn btn-primary" id="btn-song-next">
-                ${currentIndex + 1 < rounds.length ? 'Next →' : 'Results →'}
+            <div style="display:flex; gap:10px; align-items:center;">
+              ${
+                currentIndex > 0
+                  ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-song-foot-prev">← Prev</button>`
+                  : ''
+              }
+              <button type="button" class="btn ${roundDone || allDone ? 'btn-primary' : 'btn-secondary'} btn-sm" id="btn-song-next">
+                ${primaryNextLabel}
               </button>
-            `
-                : ''
-            }
+            </div>
           </div>
         </div>
       </div>
     `;
+
+    container.querySelectorAll('[data-song-jump]').forEach((jumpBtn) => {
+      jumpBtn.addEventListener('click', () => {
+        goToSong(Number(jumpBtn.dataset.songJump));
+      });
+    });
+
+    const prevBtn = container.querySelector('#btn-song-prev');
+    if (prevBtn) prevBtn.addEventListener('click', () => goToSong(currentIndex - 1));
+
+    const footPrevBtn = container.querySelector('#btn-song-foot-prev');
+    if (footPrevBtn) footPrevBtn.addEventListener('click', () => goToSong(currentIndex - 1));
+
+    const navNextBtn = container.querySelector('#btn-song-nav-next');
+    if (navNextBtn) {
+      navNextBtn.addEventListener('click', () => {
+        if (isLast) finishRound();
+        else goToSong(currentIndex + 1);
+      });
+    }
 
     const playBtn = container.querySelector('#btn-audio-play');
     if (playBtn) {
@@ -1085,6 +1189,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
       showLyricBtn.addEventListener('click', () => {
         playClick();
         lyricManuallyShown = true;
+        saveCurrentItemState();
         patchClueUI();
       });
     }
@@ -1116,6 +1221,7 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
       });
       inputEl.addEventListener('input', (e) => {
         searchQuery = e.target.value;
+        saveCurrentItemState();
         dropdownOpen = true;
         highlightedIdx = 0;
         dropdownRenderedCount = DROPDOWN_BATCH_SIZE;
@@ -1164,12 +1270,14 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
     const quitBtn = container.querySelector('#btn-song-quit');
     if (quitBtn) {
       quitBtn.addEventListener('click', () => {
-        clearAutoNextTimer();
         playClick();
         stopAudio(true);
         renderLobby();
       });
     }
+
+    const bannerNextBtn = container.querySelector('#btn-song-banner-next');
+    if (bannerNextBtn) bannerNextBtn.addEventListener('click', advanceSong);
 
     const nextBtn = container.querySelector('#btn-song-next');
     if (nextBtn) nextBtn.addEventListener('click', advanceSong);
@@ -1299,7 +1407,6 @@ export function createGuessTheSong({ container, onBackToHub, onStateChange }) {
   return {
     destroy() {
       audioLoadToken += 1;
-      clearAutoNextTimer();
       stopAudio(true);
       clearScoreFloat();
       document.removeEventListener('click', handleGlobalClick);

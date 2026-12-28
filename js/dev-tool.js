@@ -808,7 +808,7 @@ function renderAddTab() {
           <div class="dev-field">
             <label for="fq-era">Era</label>
             <select id="fq-era" class="dev-select">
-              <option value="90s">1990s</option>
+              <option value="90s">1995–99</option>
               <option value="2000s">2000s</option>
               <option value="2010s+" selected>2010s–Now</option>
             </select>
@@ -897,7 +897,7 @@ function renderAddTab() {
           <div class="dev-field">
             <label for="fs-era">Era *</label>
             <select id="fs-era" class="dev-select">
-              <option value="90s">1990s</option>
+              <option value="90s">1995–99</option>
               <option value="2000s">2000s</option>
               <option value="2010s+" selected>2010s–Now</option>
             </select>
@@ -947,7 +947,7 @@ function renderAddTab() {
           <div class="dev-field">
             <label for="fp-era">Era *</label>
             <select id="fp-era" class="dev-select">
-              <option value="90s">1990s</option>
+              <option value="90s">1995–99</option>
               <option value="2000s">2000s</option>
               <option value="2010s+" selected>2010s–Now</option>
             </select>

@@ -12,7 +12,7 @@ export const BADGE_CATALOG = [
     id: 'nineties_nostalgia',
     name: '90s Golden Reel',
     icon: '🎞️',
-    desc: 'Score 80%+ in a 1990s Classics round.',
+    desc: 'Score 80%+ in a 1995–99 Classics round.',
   },
   {
     id: 'mass_rampage',

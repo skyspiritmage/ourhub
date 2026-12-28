@@ -124,6 +124,7 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
   const config = {
     era: 'all',
     length: 5,
+    hideTitleRow: true,
   };
 
   let allMovies = buildTileMoviesList();
@@ -131,8 +132,9 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
   let showCustomize = false;
   let showReview = false;
   let rounds = [];
+  let itemStates = [];
   let currentIndex = 0;
-  let openedTiles = new Set(); // indices 0..15
+  let openedTiles = new Set(); // indices 0..15 for current poster
   let score = 0;
   let streak = 0;
   let bestStreak = 0;
@@ -158,17 +160,9 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
   let dropdownRenderedCount = TILE_DROPDOWN_BATCH;
   let currentMatches = [];
 
-  // Floating +score & 2s auto-advance timers
+  // Floating +score celebration
   let activeScorePop = null;
   let scorePopTimer = null;
-  let autoNextTimer = null;
-
-  function clearAutoNextTimer() {
-    if (autoNextTimer) {
-      clearTimeout(autoNextTimer);
-      autoNextTimer = null;
-    }
-  }
 
   function clearScoreFloat() {
     if (scorePopTimer) {
@@ -190,7 +184,7 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
     pop.setAttribute('aria-hidden', 'true');
     const unit = earned === 1 ? 'pt' : 'pts';
     const sub = openedTiles.size <= 1 ? `<span class="score-float-sub">1-Tile Hit</span>` : '';
-    pop.innerHTML = `<span class="score-float-value">+${earned} ${unit}</span>${sub}`;
+    pop.innerHTML = `<span class="score-float-value">✓ +${earned} ${unit}</span>${sub}`;
 
     document.body.appendChild(pop);
     activeScorePop = pop;
@@ -200,6 +194,33 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
     scorePopTimer = setTimeout(() => {
       if (activeScorePop === pop) clearScoreFloat();
     }, 1200);
+  }
+
+  function saveCurrentItemState() {
+    if (!itemStates[currentIndex]) return;
+    itemStates[currentIndex] = {
+      ...itemStates[currentIndex],
+      openedTiles: new Set(openedTiles),
+      done: roundDone,
+      won: roundWon,
+      pickedMovie: lastPickedMovie,
+      earnedPts: lastEarnedPts,
+      searchQuery,
+    };
+  }
+
+  function getAnsweredCount() {
+    return itemStates.filter((st) => st.done).length;
+  }
+
+  function allItemsAnswered() {
+    return itemStates.length > 0 && itemStates.every((st) => st.done);
+  }
+
+  function getNextTargetIndex() {
+    if (currentIndex + 1 < rounds.length) return currentIndex + 1;
+    const firstOpen = itemStates.findIndex((st) => !st.done);
+    return firstOpen;
   }
 
   function getFilteredMovies(query) {
@@ -233,9 +254,18 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
 
   function handleGlobalKeyDown(e) {
     if (phase !== 'playing') return;
+    const isInput = e.target && e.target.id === 'tile-search-input';
     if (roundDone && e.key === 'Enter') {
       e.preventDefault();
       advancePoster();
+      return;
+    }
+    if (!isInput && e.key === 'ArrowLeft' && currentIndex > 0) {
+      e.preventDefault();
+      goToPoster(currentIndex - 1);
+    } else if (!isInput && e.key === 'ArrowRight' && currentIndex + 1 < rounds.length) {
+      e.preventDefault();
+      goToPoster(currentIndex + 1);
     }
   }
 
@@ -249,6 +279,14 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
     const { pool } = getFilteredTilePool(config.era);
     const count = Math.min(config.length, pool.length);
     rounds = pool.slice(0, count);
+    itemStates = rounds.map(() => ({
+      openedTiles: new Set(),
+      done: false,
+      won: false,
+      pickedMovie: '',
+      earnedPts: 0,
+      searchQuery: '',
+    }));
 
     phase = 'playing';
     currentIndex = 0;
@@ -292,14 +330,14 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
   }
 
   async function loadPoster() {
-    clearAutoNextTimer();
     clearScoreFloat();
-    openedTiles = new Set();
-    roundDone = false;
-    roundWon = false;
-    lastPickedMovie = '';
-    lastEarnedPts = 0;
-    searchQuery = '';
+    const st = itemStates[currentIndex];
+    openedTiles = new Set(st.openedTiles);
+    roundDone = st.done;
+    roundWon = st.won;
+    lastPickedMovie = st.pickedMovie;
+    lastEarnedPts = st.earnedPts;
+    searchQuery = st.searchQuery || '';
     dropdownOpen = false;
     highlightedIdx = 0;
     dropdownRenderedCount = TILE_DROPDOWN_BATCH;
@@ -311,6 +349,14 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
     const token = ++posterLoadToken;
     renderPlaying();
     await resolveAndAttachPoster(entry, token);
+  }
+
+  function goToPoster(targetIdx) {
+    if (targetIdx < 0 || targetIdx >= rounds.length || targetIdx === currentIndex) return;
+    playClick();
+    saveCurrentItemState();
+    currentIndex = targetIdx;
+    loadPoster();
   }
 
   async function retryCurrentPoster() {
@@ -328,11 +374,13 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
   // Opens a single square in place (smoothly unblurs 1/16th of the poster with zero DOM rebuild)
   function openTileAt(idx) {
     if (roundDone || posterStatus !== 'ready') return;
+    if (config.hideTitleRow && idx >= 12) return;
     if (openedTiles.has(idx)) return;
     if (openedTiles.size >= TILE_MAX_OPENS) return;
 
     playClick();
     openedTiles.add(idx);
+    saveCurrentItemState();
 
     const tileEl = container.querySelector(`[data-tile-idx="${idx}"]`);
     if (tileEl) {
@@ -383,13 +431,12 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
   }
 
   function finishSinglePoster(won, finalGuess) {
-    clearAutoNextTimer();
+    if (roundDone) return;
     roundDone = true;
     roundWon = won;
     lastPickedMovie = finalGuess;
     dropdownOpen = false;
 
-    const entry = rounds[currentIndex];
     const tilesUsed = openedTiles.size;
     let earned = 0;
 
@@ -406,32 +453,22 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
       playWrong();
     }
     lastEarnedPts = earned;
-
-    reviewLog.push({
-      movie: entry.movie,
-      year: entry.year,
-      chosen: finalGuess,
-      status: won ? 'ok' : 'miss',
-      tilesUsed,
-      earned,
-    });
+    saveCurrentItemState();
 
     renderPlaying();
     if (won) showScoreFloat(earned);
-
-    autoNextTimer = setTimeout(() => {
-      autoNextTimer = null;
-      if (phase === 'playing' && roundDone) {
-        advancePoster();
-      }
-    }, TILE_AUTO_ADVANCE_MS);
   }
 
   function advancePoster() {
-    clearAutoNextTimer();
     playClick();
-    if (currentIndex + 1 < rounds.length) {
-      currentIndex += 1;
+    saveCurrentItemState();
+    if (allItemsAnswered()) {
+      finishRound();
+      return;
+    }
+    const nextIdx = getNextTargetIndex();
+    if (nextIdx !== -1 && nextIdx !== currentIndex) {
+      currentIndex = nextIdx;
       loadPoster();
     } else {
       finishRound();
@@ -439,9 +476,21 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
   }
 
   function finishRound() {
-    clearAutoNextTimer();
     clearScoreFloat();
+    saveCurrentItemState();
     phase = 'results';
+
+    reviewLog = rounds.map((entry, idx) => {
+      const st = itemStates[idx];
+      return {
+        movie: entry.movie,
+        year: entry.year,
+        chosen: st.done ? st.pickedMovie : 'Skipped',
+        status: st.done ? (st.won ? 'ok' : 'miss') : 'skip',
+        tilesUsed: st.openedTiles.size,
+        earned: st.earnedPts || 0,
+      };
+    });
 
     const total = rounds.length;
     const accuracy = total > 0 ? Math.round((correctCount / total) * 100) : 0;
@@ -473,7 +522,6 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
   }
 
   function renderLobby() {
-    clearAutoNextTimer();
     clearScoreFloat();
     phase = 'lobby';
     showReview = false;
@@ -508,7 +556,7 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
           </div>
 
           <div class="lobby-summary-row">
-            <span class="lobby-summary-text">${config.length} posters · 16 clickable squares · One try per poster</span>
+            <span class="lobby-summary-text">${config.length} posters · ${config.hideTitleRow ? 'Bottom title row masked' : 'All 16 tiles open'} · One try</span>
             <button type="button" class="text-action" id="btn-tile-customize" aria-expanded="${showCustomize}">
               ${showCustomize ? 'Hide options ▴' : 'Customize ▾'}
             </button>
@@ -518,16 +566,25 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
             showCustomize
               ? `
             <div class="customize-drawer">
-              <div class="config-group">
-                <span class="config-label">Posters per Round</span>
-                <div class="pill-selector">
-                  ${[5, 8, 10]
-                    .map(
-                      (len) => `
-                    <button type="button" class="choice-pill ${config.length === len ? 'selected' : ''}" data-tile-len="${len}">${len}</button>
-                  `
-                    )
-                    .join('')}
+              <div class="config-row-2">
+                <div class="config-group">
+                  <span class="config-label">Posters per Round</span>
+                  <div class="pill-selector">
+                    ${[5, 8, 10]
+                      .map(
+                        (len) => `
+                      <button type="button" class="choice-pill ${config.length === len ? 'selected' : ''}" data-tile-len="${len}">${len}</button>
+                    `
+                      )
+                      .join('')}
+                  </div>
+                </div>
+                <div class="config-group">
+                  <span class="config-label">Mask Bottom Title Row</span>
+                  <div class="pill-selector">
+                    <button type="button" class="choice-pill ${config.hideTitleRow ? 'selected' : ''}" data-tile-mask="on">On</button>
+                    <button type="button" class="choice-pill ${!config.hideTitleRow ? 'selected' : ''}" data-tile-mask="off">Off</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -568,6 +625,14 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
       btn.addEventListener('click', () => {
         playClick();
         config.length = Number(btn.dataset.tileLen);
+        renderLobby();
+      });
+    });
+
+    container.querySelectorAll('[data-tile-mask]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playClick();
+        config.hideTitleRow = btn.dataset.tileMask === 'on';
         renderLobby();
       });
     });
@@ -637,11 +702,19 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
     const prevSelEnd = prevInput ? prevInput.selectionEnd : null;
 
     const entry = rounds[currentIndex];
-    const roundPct = Math.round(((currentIndex + (roundDone ? 1 : 0)) / rounds.length) * 100);
+    const answeredCount = getAnsweredCount();
+    const roundPct = Math.round((answeredCount / rounds.length) * 100);
     const used = openedTiles.size;
     const curPts = pointsForOpenedTiles(used);
     const ptUnit = curPts === 1 ? 'pt' : 'pts';
     const maxReached = used >= TILE_MAX_OPENS;
+    const allDone = allItemsAnswered();
+    const isLast = currentIndex === rounds.length - 1;
+    const primaryNextLabel = allDone
+      ? 'See Results →'
+      : isLast
+        ? 'Finish Round →'
+        : 'Next →';
 
     container.innerHTML = `
       <div class="quiz-shell">
@@ -655,6 +728,25 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
 
           <div class="timer-track">
             <div class="timer-fill" style="width: ${roundPct}%"></div>
+          </div>
+
+          <div class="round-step-nav" aria-label="Question navigation">
+            <button type="button" class="round-nav-btn" id="btn-tile-prev" ${currentIndex === 0 ? 'disabled' : ''}>
+              ← Prev
+            </button>
+            <div class="round-step-pills">
+              ${rounds
+                .map((_, idx) => {
+                  const st = itemStates[idx];
+                  const cls = st.done ? (st.won ? 'ok' : 'miss') : '';
+                  const sym = st.done ? (st.won ? '✓' : '✗') : String(idx + 1);
+                  return `<button type="button" class="round-step-pill ${cls} ${idx === currentIndex ? 'current' : ''}" data-tile-jump="${idx}" aria-label="Go to poster ${idx + 1}">${sym}</button>`;
+                })
+                .join('')}
+            </div>
+            <button type="button" class="round-nav-btn" id="btn-tile-nav-next">
+              ${isLast ? (allDone ? 'Results →' : 'Finish →') : 'Next →'}
+            </button>
           </div>
 
           <div class="poster-deck">
@@ -700,14 +792,15 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
                 <div class="tile-grid-overlay ${roundDone ? 'all-open' : ''}" aria-label="16 poster tiles">
                   ${Array.from({ length: TILE_GRID_TOTAL }, (_, idx) => {
                     const isOpen = roundDone || openedTiles.has(idx);
-                    const isLocked = !isOpen && maxReached;
+                    const isTitleMasked = !roundDone && config.hideTitleRow && idx >= 12;
+                    const isLocked = !isOpen && (maxReached || isTitleMasked);
                     return `
                       <button
                         type="button"
-                        class="poster-tile ${isOpen ? 'opened' : ''} ${isLocked ? 'locked' : ''}"
+                        class="poster-tile ${isOpen ? 'opened' : ''} ${isTitleMasked ? 'title-masked' : ''} ${isLocked && !isTitleMasked ? 'locked' : ''}"
                         data-tile-idx="${idx}"
                         ${isOpen || isLocked ? 'disabled' : ''}
-                        aria-label="Reveal square ${idx + 1}"
+                        aria-label="${isTitleMasked ? 'Title zone masked until reveal' : `Reveal square ${idx + 1}`}"
                       ></button>
                     `;
                   }).join('')}
@@ -720,7 +813,7 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
                     <div>Poster unavailable${posterErrorReason ? ` (${escapeTileHtml(posterErrorReason)})` : ''}</div>
                     <div style="display:flex; gap:12px; margin-top:10px;">
                       <button type="button" class="text-action" id="btn-retry-tile">Retry poster</button>
-                      <button type="button" class="text-action muted" id="btn-skip-tile">Skip →</button>
+                      <button type="button" class="text-action muted" id="btn-skip-tile">Reveal →</button>
                     </div>
                   </div>
                 `
@@ -731,7 +824,9 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
               !roundDone && posterStatus === 'ready'
                 ? `<div class="poster-tile-hint" id="tile-tap-hint">${
                     used === 0
-                      ? 'Tap any square to unblur a piece of the poster (1 tile = 5 pts)'
+                      ? config.hideTitleRow
+                        ? 'Tap any of the top 12 squares to unblur faces & clues (bottom title row masked)'
+                        : 'Tap any square to unblur a piece of the poster (1 tile = 5 pts)'
                       : maxReached
                         ? 'Max 5 tiles opened — pick the movie below or Give Up'
                         : `Tap another square to unblur (${TILE_MAX_OPENS - used} left)`
@@ -744,18 +839,27 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
             roundDone
               ? `
             <div class="song-reveal-banner ${roundWon ? 'correct' : 'wrong'}">
-              <div class="song-reveal-label">
-                ${
-                  roundWon
-                    ? `Correct · +${lastEarnedPts} ${lastEarnedPts === 1 ? 'pt' : 'pts'}`
-                    : lastPickedMovie && lastPickedMovie !== 'Gave up'
-                      ? `You picked ${escapeTileHtml(lastPickedMovie)} · Movie was`
-                      : 'The movie was'
-                }
-              </div>
-              <div class="song-reveal-movie">${escapeTileHtml(entry.movie)} (${entry.year})</div>
-              <div class="auto-next-track" aria-hidden="true">
-                <div class="auto-next-fill"></div>
+              <div class="reveal-banner-row">
+                <div class="reveal-banner-copy">
+                  <div class="verdict-pill ${roundWon ? 'correct' : 'wrong'}">
+                    ${
+                      roundWon
+                        ? `✓ That's Correct! · +${lastEarnedPts} ${lastEarnedPts === 1 ? 'pt' : 'pts'}`
+                        : lastPickedMovie && lastPickedMovie !== 'Gave up'
+                          ? '✗ Incorrect'
+                          : 'Revealed'
+                    }
+                  </div>
+                  ${
+                    !roundWon && lastPickedMovie && lastPickedMovie !== 'Gave up'
+                      ? `<div class="song-reveal-label">You picked ${escapeTileHtml(lastPickedMovie)} · Answer:</div>`
+                      : ''
+                  }
+                  <div class="song-reveal-movie">${escapeTileHtml(entry.movie)} (${entry.year})</div>
+                </div>
+                <button type="button" class="btn btn-primary reveal-next-cta" id="btn-tile-banner-next">
+                  ${primaryNextLabel}
+                </button>
               </div>
             </div>
           `
@@ -788,15 +892,16 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
             <div class="lifelines-bar">
               <button type="button" class="text-action muted" id="btn-tile-quit">Quit</button>
             </div>
-            ${
-              roundDone
-                ? `
-              <button type="button" class="btn btn-primary" id="btn-tile-next">
-                ${currentIndex + 1 < rounds.length ? 'Next →' : 'Results →'}
+            <div style="display:flex; gap:10px; align-items:center;">
+              ${
+                currentIndex > 0
+                  ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-tile-foot-prev">← Prev</button>`
+                  : ''
+              }
+              <button type="button" class="btn ${roundDone || allDone ? 'btn-primary' : 'btn-secondary'} btn-sm" id="btn-tile-next">
+                ${primaryNextLabel}
               </button>
-            `
-                : ''
-            }
+            </div>
           </div>
         </div>
       </div>
@@ -818,6 +923,26 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
         openTileAt(Number(tileBtn.dataset.tileIdx));
       });
     });
+
+    container.querySelectorAll('[data-tile-jump]').forEach((jumpBtn) => {
+      jumpBtn.addEventListener('click', () => {
+        goToPoster(Number(jumpBtn.dataset.tileJump));
+      });
+    });
+
+    const prevBtn = container.querySelector('#btn-tile-prev');
+    if (prevBtn) prevBtn.addEventListener('click', () => goToPoster(currentIndex - 1));
+
+    const footPrevBtn = container.querySelector('#btn-tile-foot-prev');
+    if (footPrevBtn) footPrevBtn.addEventListener('click', () => goToPoster(currentIndex - 1));
+
+    const navNextBtn = container.querySelector('#btn-tile-nav-next');
+    if (navNextBtn) {
+      navNextBtn.addEventListener('click', () => {
+        if (isLast) finishRound();
+        else goToPoster(currentIndex + 1);
+      });
+    }
 
     const retryBtn = container.querySelector('#btn-retry-tile');
     if (retryBtn) retryBtn.addEventListener('click', retryCurrentPoster);
@@ -859,6 +984,7 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
       });
       inputEl.addEventListener('input', (e) => {
         searchQuery = e.target.value;
+        saveCurrentItemState();
         dropdownOpen = true;
         highlightedIdx = 0;
         dropdownRenderedCount = TILE_DROPDOWN_BATCH;
@@ -907,11 +1033,13 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
     const quitBtn = container.querySelector('#btn-tile-quit');
     if (quitBtn) {
       quitBtn.addEventListener('click', () => {
-        clearAutoNextTimer();
         playClick();
         renderLobby();
       });
     }
+
+    const bannerNextBtn = container.querySelector('#btn-tile-banner-next');
+    if (bannerNextBtn) bannerNextBtn.addEventListener('click', advancePoster);
 
     const nextBtn = container.querySelector('#btn-tile-next');
     if (nextBtn) nextBtn.addEventListener('click', advancePoster);
@@ -1040,7 +1168,6 @@ export function createPosterTiles({ container, onBackToHub, onStateChange }) {
   return {
     destroy() {
       posterLoadToken += 1;
-      clearAutoNextTimer();
       clearScoreFloat();
       document.removeEventListener('click', handleGlobalClick);
       window.removeEventListener('keydown', handleGlobalKeyDown);

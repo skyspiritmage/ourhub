@@ -182,7 +182,7 @@ function renderHub() {
             <span class="section-meta">5-song burst</span>
           </div>
           <h3>Guess the Song</h3>
-          <p>Hear a 5s clip and pick the movie from 1,900+ Telugu films — seamless 5 / 4 / 3 / 2 / 1 point clues.</p>
+          <p>Hear a 5s clip and pick the movie from 3,000+ Telugu films — seamless 5 / 4 / 3 / 2 / 1 point clues.</p>
           <div class="live-card-foot">
             <span class="section-meta">${TOLLYWOOD_SONGS.length} tracks · 5-Step Audio</span>
             <button type="button" class="btn btn-secondary btn-sm" data-launch="tollywood-beat-drop">Play →</button>
@@ -192,7 +192,7 @@ function renderHub() {
         <article class="live-game-card">
           <div class="live-card-head">
             <span class="live-dot-label">Classic</span>
-            <span class="section-meta">1990s – Now</span>
+            <span class="section-meta">1995 – Now</span>
           </div>
           <h3>Tollywood Quiz</h3>
           <p>Movies, soundtracks, directors, and iconic dialogues with streaks and lifelines.</p>

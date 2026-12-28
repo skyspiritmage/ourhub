@@ -39,6 +39,9 @@ for (const s of TOLLYWOOD_SONGS) {
   if (!s.songTitle || !s.movie || !s.composer || !s.lead || !s.year) {
     errors.push(`[${s.id}] Missing required metadata`);
   }
+  if (s.year < 1995) {
+    errors.push(`[${s.id}] Year ${s.year} is before 1995`);
+  }
   if (!seenMovieTitles.has(norm(s.movie))) {
     errors.push(`[${s.id}] Movie "${s.movie}" missing from TOLLYWOOD_MOVIE_TITLES`);
   }
